@@ -1,0 +1,7 @@
+{
+  "date": "2026-09-25",
+  "authority": "author",
+  "confirmation": "Alcuni Demoni entrano forzatamente nella Cerchia.",
+  "cardsFromCurrentWorkbookCondition": ["VODNIK", "MAZMURELLO", "LEPRECHAUN", "IMP", "LENGHELO"],
+  "implementation": "Quando una di queste carte viene rivelata dal mazzo Evocazioni durante il rabbocco del Limbo, il Magista sceglie uno Slot con spazio; il Demone entra nella Cerchia, risolve il proprio effetto Entrata e il Limbo viene nuovamente rabboccato."
+}

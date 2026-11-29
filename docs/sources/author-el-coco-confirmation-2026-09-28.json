@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-28",
+  "language": "it",
+  "source": "author chat confirmation",
+  "statement": "cambia el coco a inizio turno segli se scartare oppure mandare il coco nel mazzo",
+  "normalizedRule": {
+    "trigger": "start-of-owner-turn",
+    "choiceA": "draw-one-then-discard-two",
+    "choiceB": "shuffle-el-coco-into-invocation-deck"
+  }
+}

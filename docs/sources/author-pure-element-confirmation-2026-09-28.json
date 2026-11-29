@@ -1,0 +1,10 @@
+{
+  "date": "2026-09-28",
+  "language": "it",
+  "source": "author chat confirmation",
+  "statement": "significato di puro elemento è carta elemento quindi non magia / spostastelle / manufatto",
+  "normalizedRule": {
+    "pureElement": "tribute-kind-element",
+    "excludedKinds": ["magic", "starshifter", "artifact"]
+  }
+}

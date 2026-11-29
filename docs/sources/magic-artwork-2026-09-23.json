@@ -1,0 +1,308 @@
+{
+  "date": "2026-09-23",
+  "sourceWorkbook": "docs/sources/author-tributes-2026-09-20.xlsx",
+  "sourceSheet": "rifornimenti",
+  "requestedSourceDirectory": "C:/Users/tomma/Desktop/demo/_due/materiale/10 X MAGIE",
+  "resolvedSourceDirectory": "materiale/10 X MAGIE",
+  "requestedSymbolDirectory": "C:/Users/tomma/Desktop/demo/_due/materiale/55 X ELEMENTI/ASSETS",
+  "resolvedSymbolDirectory": "materiale/55 X ELEMENTI/ASSETS",
+  "notes": [
+    "Original files unchanged.",
+    "The old 1,2,3... Stella! card remains outside both public decks.",
+    "Hocus Pocus is the finished replacement supplied by the author; preserve it without regeneration.",
+    "The nine other Magie use the original Tribute SVG instead of the word TRIBUTO."
+  ],
+  "entries": [
+    {
+      "row": 38,
+      "name": "Bididi Bodidi Bu!",
+      "slug": "bididi-bodidi-bu",
+      "imagePath": "/cards/tributes/magics-20260923/bididi-bodidi-bu.png",
+      "sha256": "40c478824294bc834ea8e16d521d40fa07a49359c0961fafad9bf1ae01de4deb",
+      "source": "materiale/10 X MAGIE/11_BIDIDI BODIDI BU.png",
+      "sourceSha256": "03b42d7b4772d3c8c4b24a1f3b5cabc08a9d28625e444ca3cfc1340629bfd73a",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/bididi-bodidi-bu.svg",
+      "timing": "A",
+      "tribute": "2 Etere",
+      "challenge": "-2 Terra",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Terra",
+          "source": "materiale/55 X ELEMENTI/ASSETS/TERRA.png",
+          "sha256": "30b96d5a2bb715fe05020d3526e82265df09eaa689b463e00723d1cf48cf73c5"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 39,
+      "name": "Pranayama",
+      "slug": "pranayama",
+      "imagePath": "/cards/tributes/magics-20260923/pranayama.png",
+      "sha256": "15136129dc4d332caa07a2f6af733cbabeaeabc672e46c6da9abb903c24424da",
+      "source": "materiale/10 X MAGIE/12_PRANAYAMA.png",
+      "sourceSha256": "75c1dfbc74db88dfaf375315313ec3e71fc80330ddc0e0973b7a95811713b032",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/pranayama.svg",
+      "timing": "P",
+      "tribute": "2 Etere",
+      "challenge": "-2 Aria",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Aria",
+          "source": "materiale/55 X ELEMENTI/ASSETS/VENTO.png",
+          "sha256": "0b64626970e6e2bc529c66eee9d5ed948ab737f212211d6f568922ca290c9d23"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 40,
+      "name": "Abracadabra",
+      "slug": "abracadabra",
+      "imagePath": "/cards/tributes/magics-20260923/abracadabra.png",
+      "sha256": "d88e94552a1d2b2432dc8be0c566810adbaa8bc4e7282fbf0f790bbb09984a47",
+      "source": "materiale/10 X MAGIE/13_ABRACADABRA.png",
+      "sourceSha256": "52b4c2854b2f27cd80acf93ab1dd6d326e76d428a0c0a0d88ed6f72f02174849",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/abracadabra.svg",
+      "timing": "A",
+      "tribute": "2 Etere",
+      "challenge": "-2 Acqua",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Acqua",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ACQUA.png",
+          "sha256": "a13666eb35c2c81887d79d6114797271ad78c20648a0a774aefabd6dcf801e45"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 41,
+      "name": "Karma istantaneo",
+      "slug": "karma-istantaneo",
+      "imagePath": "/cards/tributes/magics-20260923/karma-istantaneo.png",
+      "sha256": "e5a5087dcdfe0c70b16496cb695a2fefaf5af608f74a8e9a386d8c6bb54dfef1",
+      "source": "materiale/10 X MAGIE/14_KARMA ISTANTANEO.png",
+      "sourceSha256": "f520a397062565de452a37ae8b206ddeff423fec16d6990080f364a69f7700e2",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/karma-istantaneo.svg",
+      "timing": "P",
+      "tribute": "2 Etere",
+      "challenge": "-2 Fuoco",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Fuoco",
+          "source": "materiale/55 X ELEMENTI/ASSETS/FUOCO.png",
+          "sha256": "d32df831ceb40c261abd480fda8d6195aca4b48b2dc08202dda8aabb6d120a5b"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 42,
+      "name": "Psicacogia",
+      "slug": "psicacogia",
+      "imagePath": "/cards/tributes/magics-20260923/psicacogia.png",
+      "sha256": "69a7b8cc1d933e93e1283c6d5d44599f3325f791cea92cd9450239971b147445",
+      "source": "materiale/10 X MAGIE/15_PSICACOGIA.png",
+      "sourceSha256": "68b15302caba151904df9c1aae6c3dc722f084512c93f5c99fbbda425e13e11a",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/psicacogia.svg",
+      "timing": "A",
+      "tribute": "2 Etere",
+      "challenge": "-2 Etere",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 43,
+      "name": "Illuminazione",
+      "slug": "illuminazione",
+      "imagePath": "/cards/tributes/magics-20260923/illuminazione.png",
+      "sha256": "0c5017036d6aaef213d4948d4fb0979d77fac96cb262c40e0590a0db42ee2072",
+      "source": "materiale/10 X MAGIE/16_ILLUMINAZIONE.png",
+      "sourceSha256": "775a216c85682a652f606d20a92327e48f6ef322e99107fde5dca9cd0a381aac",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/illuminazione.svg",
+      "timing": "A",
+      "tribute": "2 Etere",
+      "challenge": "-2 Terra",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Terra",
+          "source": "materiale/55 X ELEMENTI/ASSETS/TERRA.png",
+          "sha256": "30b96d5a2bb715fe05020d3526e82265df09eaa689b463e00723d1cf48cf73c5"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 44,
+      "name": "Geomanzia",
+      "slug": "geomanzia",
+      "imagePath": "/cards/tributes/magics-20260923/geomanzia.png",
+      "sha256": "cc07597a13d6617675665688b47d04ceec6b61f0ba9354611c6a5a5406063010",
+      "source": "materiale/10 X MAGIE/17_GEOMANZIA.png",
+      "sourceSha256": "5e3ebd8b7532ba837914429e5cc27821ea189af7ab7c02a2bcc93e13ac589926",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/geomanzia.svg",
+      "timing": "P",
+      "tribute": "2 Etere",
+      "challenge": "-2 Aria",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Aria",
+          "source": "materiale/55 X ELEMENTI/ASSETS/VENTO.png",
+          "sha256": "0b64626970e6e2bc529c66eee9d5ed948ab737f212211d6f568922ca290c9d23"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 45,
+      "name": "Richiamo magico",
+      "slug": "richiamo-magico",
+      "imagePath": "/cards/tributes/magics-20260923/richiamo-magico.png",
+      "sha256": "1aac12418daaaee812907f3f969dbe10858ef3740ac14e0666f2195bc42387e6",
+      "source": "materiale/10 X MAGIE/19_RICHIAMO MAGICO.png",
+      "sourceSha256": "2ee4a90ccb021986f4b5e580eabcf5a2876f0bf92994b84fc520b63c6fb75392",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/richiamo-magico.svg",
+      "timing": "A",
+      "tribute": "2 Etere",
+      "challenge": "-2 Acqua",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Acqua",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ACQUA.png",
+          "sha256": "a13666eb35c2c81887d79d6114797271ad78c20648a0a774aefabd6dcf801e45"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 46,
+      "name": "Venerare altri",
+      "slug": "venerare-altri",
+      "imagePath": "/cards/tributes/magics-20260923/venerare-altri.png",
+      "sha256": "11b80107e7ac21fff62d12fd93e1ef7d9c6f970e859aa9cf24f34e3a7dda4ce5",
+      "source": "materiale/10 X MAGIE/20_VENERARE ALTRI.png",
+      "sourceSha256": "5679adc87b656c77ff46d2c5cfd3e9ce4ff76ada45bafffec58fdb1a58e9c7d8",
+      "svgPath": "output/magic-artwork-2026-09-23/svg/venerare-altri.svg",
+      "timing": "P",
+      "tribute": "2 Etere",
+      "challenge": "-2 Fuoco",
+      "originalIllustrationUnchanged": true,
+      "artworkMethod": "Original artwork embedded unchanged in SVG; updated numeric fields, exact author element and Tribute symbols.",
+      "tributeSymbol": {
+        "source": "ASSETS/SIMBOLO TRIBUTO.svg.svg",
+        "sha256": "0117cad0bd621e4137590695630dd72f4a9944c1f2bc20f35563618efb1c0efa"
+      },
+      "symbols": [
+        {
+          "element": "Fuoco",
+          "source": "materiale/55 X ELEMENTI/ASSETS/FUOCO.png",
+          "sha256": "d32df831ceb40c261abd480fda8d6195aca4b48b2dc08202dda8aabb6d120a5b"
+        },
+        {
+          "element": "Etere",
+          "source": "materiale/55 X ELEMENTI/ASSETS/ETERE.png",
+          "sha256": "8bf1e3f7bac3b14913de60353c8089fc834e35f4fe65fadc30816721385f9245"
+        }
+      ]
+    },
+    {
+      "row": 47,
+      "name": "Hocus Pocus",
+      "slug": "hocus-pocus",
+      "imagePath": "/cards/tributes/magics-20260923/hocus-pocus.png",
+      "sha256": "aeecc7a173364b4aa2968c7ffc64ce8573a2373d10388cd2d8c62359f64aeec0",
+      "source": "docs/sources/author-hocus-pocus-image-2026-09-23.png",
+      "sourceSha256": "aeecc7a173364b4aa2968c7ffc64ce8573a2373d10388cd2d8c62359f64aeec0",
+      "svgPath": null,
+      "timing": "A",
+      "tribute": "2 Etere",
+      "challenge": "-2 Etere",
+      "originalIllustrationUnchanged": true,
+      "authorRevised": true,
+      "artworkMethod": "Finished image replaced by the author on 23 September 2026; copied byte-for-byte without overlays or resizing.",
+      "symbols": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+﻿{
+  "date": "2026-09-27",
+  "source": "Conferme esplicite dell'autore in chat",
+  "decisions": {
+    "artifacts": "I Manufatti fanno parte del mazzo Tributi.",
+    "arpia": "La rivelazione segue la procedura usata quando un Demone passa dal Limbo alla propria Cerchia; se nel Limbo ci sono gia 5 o piu Demoni non si rivelano altre carte.",
+    "belzebu": "Il proprietario guarda privatamente la mano di un altro Magista e sceglie la carta da rubare.",
+    "lilith": "Non richiede un pagamento di Tributi: il costo dell'effetto e scartare una carta Aria. Si sceglie un Magista avversario e poi uno dei suoi Demoni.",
+    "shared_selection": "La scelta Magista avversario -> suo Demone e una meccanica riutilizzabile da Lilith, Tifone, Badalischio e altri effetti con esiti diversi."
+  }
+}

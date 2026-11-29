@@ -1,0 +1,12 @@
+{
+  "date": "2026-09-28",
+  "language": "it",
+  "source": "author chat confirmation",
+  "statement": "il bloccu per ora funziona che le stelle del demone bloccato non contano e non si puo usare il suo effetto si sbloccano i demoni a fine turno senza usare azioni extra",
+  "normalizedRule": {
+    "blockedDemonStarsCount": false,
+    "blockedDemonEffectsUsable": false,
+    "automaticUnblock": "end-of-turn",
+    "unblockActionCost": 0
+  }
+}

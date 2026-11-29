@@ -15,7 +15,7 @@ const roundTrip = (replay: SimulationReplay): SimulationReplay => JSON.parse(JSO
 for (const [index, options] of cases.entries()) test(`simulator ${options.players} ${options.difficulty} ${options.reactionPolicy}: JSON replay reproduces commands, events, history and complete engine state`, () => {
   const run = runs[index];
   assert.equal(run.metadata.formatVersion, 2);
-  assert.equal(run.metadata.codeVersion, 'demonicute-alpha-0.2.0');
+    assert.equal(run.metadata.codeVersion, 'demonicute-alpha-0.3.9');
   assert.equal(run.metadata.preset.id, 'challenge-fixtures');
   assert.equal(run.metadata.options.preset, 'challenge-fixtures');
   assert.equal(run.summary.stopCategory, 'technical-turn-limit');
@@ -43,7 +43,7 @@ test('timeout policy advances only legal optional windows to their exact virtual
   const timeSteps = run.steps.filter(step => step.type === 'time');
   assert.ok(timeSteps.length > 0);
   assert.equal(run.summary.reactionTimeouts, timeSteps.length);
-  assert.ok(run.summary.virtualDuration >= timeSteps.length * 5_000);
+  assert.ok(run.summary.virtualDuration >= timeSteps.length * 10_000);
   assert.ok(run.commands.some(item => item.command.action.type === 'challengeCommit'));
   assert.ok(run.commands.some(item => item.command.action.type === 'challengeReady'));
   assert.ok(run.commands.every(item => item.command.action.type !== 'challengePass' && item.command.action.type !== 'challengeShift'));
@@ -170,12 +170,16 @@ test('CSV and text contain numerical challenge metrics and distinguish challenge
   assert.match(text, /Sfide dichiarate:/);
   assert.match(text, /Boss:/);
   assert.match(text, /Duelli:/);
-  assert.match(text, /Vincitore della partita: non applicabile/);
+  assert.match(text, /Nessun vincitore della partita/);
   assert.doesNotMatch(text, /sfide.*disabilitate/i);
 });
 
-test('CLI accepts explicit reaction policy and meaningful preset-specific audit limits, preserving legacy defaults', () => {
-  const legacy = parseArguments([]);
+test('CLI defaults to author cards and accepts explicit legacy fixture audits', () => {
+  const current = parseArguments([]);
+  assert.equal(current.options.preset, 'author-playtest');
+  assert.equal(current.options.maxEffects, 32);
+  assert.equal(current.options.maxChoices, 5);
+  const legacy = parseArguments(['--preset', 'technical-fixtures']);
   assert.equal(legacy.options.preset, 'technical-fixtures');
   assert.equal(legacy.options.maxEffects, 1);
   assert.equal(legacy.options.maxChoices, 0);

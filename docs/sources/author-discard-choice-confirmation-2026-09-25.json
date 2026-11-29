@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-25",
+  "authority": "author",
+  "confirmation": "Quando un effetto permette di scegliere carte dagli scarti, si apre una finestra con le sole carte negli scarti che rispettano le specifiche dell'effetto; per esempio Vodnik mostra soltanto i Manufatti. Quando viene attivato un nuovo Manufatto, sostituisce quello già attivo. Vodnik gioca automaticamente il Manufatto scelto e sostituisce l'eventuale Manufatto attivo.",
+  "appliedTo": ["VODNIK", "GLASYABO"],
+  "notes": [
+    "La scelta è privata e riprendibile.",
+    "VODNIK gioca direttamente il Manufatto scelto, come specificato dal testo della carta, e manda negli scarti l'eventuale Manufatto precedentemente attivo.",
+    "GLASYABO prende in mano la Magia scelta, come specificato dal testo della carta."
+  ]
+}

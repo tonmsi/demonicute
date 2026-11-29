@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-02",
+  "source": "Conferme esplicite autore nella conversazione Codex",
+  "confirmations": {
+    "pileCondition": "La condizione almeno 1 Demone X nella sua Pila richiede almeno un altro Demone corrispondente; esclude la carta stessa. Si applica a Kraken, Leviatano, Lilith e Orias.",
+    "kraken": "Una pescata facoltativa per effetto che fa prendere almeno una carta dagli scarti, indipendentemente dal numero di carte recuperate.",
+    "sibilla": "Si attiva anche sulle pescate causate dagli effetti delle carte; una sostituzione accettata per turno.",
+    "nekomata": "Gestire i casi limite: pesca fino a quattro, fermandosi al limite mano o a mazzo esaurito; il rimescolamento avviene anche senza pescate.",
+    "orias": "Implementazione autorizzata con altro Demone LV1 nella stessa Pila.",
+    "basan": "Implementazione della ricerca Spostastelle nel mazzo corrente approvata."
+  }
+}

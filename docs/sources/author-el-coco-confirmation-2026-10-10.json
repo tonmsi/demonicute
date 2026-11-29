@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-10",
+  "language": "it",
+  "source": "author chat confirmation",
+  "statement": "A inizio turno se EL COCO è attivo scegli se tenerlo e scartare una carta oppure rimetterlo nel Limbo.",
+  "normalizedRule": {
+    "trigger": "start-of-owner-turn-while-active",
+    "choiceA": "keep-el-coco-and-discard-one-card",
+    "choiceB": "move-el-coco-to-limbo"
+  },
+  "supersedes": "docs/sources/author-el-coco-confirmation-2026-09-28.json"
+}

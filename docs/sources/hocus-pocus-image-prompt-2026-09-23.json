@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-23",
+  "method": "built-in image_gen",
+  "userAuthorization": "Sì, prepara anche Hocus Pocus",
+  "prompt": "Use case: illustration-story. Create one full flat portrait Demonicute card for the new current Magia \"Hocus Pocus\". Reference image 1 is a STYLE AND LAYOUT reference only (the existing Abracadabra card); reference image 2 is the current Etere icon. Match the purple textured background, thin whimsical white ornamental border, white hand-lettered Italian title, small cursive \"magia\" subtitle, black hands with white outlines and white magic flashes. New central illustration: a pair of black gloved magical hands moving two white inactive demon-shaped cards from underneath the top card of one little stack to underneath the top card of another little stack; both stacks keep their top card. Simple bold readable composition, not crowded. Do not reuse the title/effect of Abracadabra. Top-right white pentagon contains ONLY large black \"−2\" beside the Etere icon from image 2. Bottom has ONE centered white rounded tribute pill with black \"2\" and the same Etere icon, little white incense/tribute symbol to its left. No alternatives or \"oppure\". Pink rounded badge with white \"A\" to the left of effect. Exact title: \"HOCUS POCUS\". Exact effect text, white uppercase hand lettering: \"SPOSTA FINO A 2 DEMONI NON ATTIVI IMPILATI IN UN'ALTRA PILA.\" Below it a small legible clarification: \"SOLO FRA LE TUE PILE.\" This adapts the confirmed rules and corrects a spelling typo, no other text. Leave generous separation between effect and bottom tribute. Full opaque portrait card with all border visible, no external mockup, no additional cards outside the illustration.\nFor exact author asset compositing after generation, keep the top-right pentagon and bottom tribute capsule empty white: no numbers or element symbols in those TWO fields. Keep all title, illustration, A timing and effect text as instructed. Match reference card aspect ratio 744:1039.",
+  "references": [
+    "C:/Users/tomma/Desktop/demo_due/materiale/10 X MAGIE/13_ABRACADABRA.png",
+    "C:/Users/tomma/Desktop/demo_due/src/client/public/cards/components/element-etere-20260919.png"
+  ],
+  "finalElementSymbols": "Embedded byte-for-byte from materiale/55 X ELEMENTI/ASSETS during SVG composition; no generated symbols are used."
+}

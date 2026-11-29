@@ -1,0 +1,15 @@
+{
+  "date": "2026-09-25",
+  "authority": "author",
+  "confirmation": "Per Boto Cor de Rosa e Demoni con effetti simili si apre una finestra con i Demoni che rispettano le specifiche dell'effetto; il giocatore sceglie una carta e poi esegue la sostituzione.",
+  "appliedTo": ["BOTO COR DE ROSA", "BABI"],
+  "implementation": {
+    "sourceZone": "invocation deck",
+    "filters": {
+      "BOTO COR DE ROSA": "Demon, Acqua",
+      "BABI": "Demon, Fuoco"
+    },
+    "replacement": "The selected Demon replaces the source as active top in the same pile; the source occupies the selected card's position in the invocation deck.",
+    "entryEffects": false
+  }
+}

@@ -1,0 +1,1045 @@
+{
+  "source": "ale-beta-2026-11-15.pdf",
+  "sha256": "cc64f6dce5c296b6f2ca3cbc00cc572d1e9fc3e31504663bdc0f679aac5f7c66",
+  "assets": [
+    {
+      "name": "ondina",
+      "page": 3,
+      "imageIndex": 0,
+      "crop": [
+        0,
+        0,
+        426,
+        555
+      ],
+      "imagePath": "/cards/ale-beta/ondina.png",
+      "sha256": "4eea138216fd3292d79abbd4d40ff32b3d3aed9997c4c3cf0d8b877f7f4ca0b8"
+    },
+    {
+      "name": "fuocofatuo",
+      "page": 3,
+      "imageIndex": 0,
+      "crop": [
+        426,
+        0,
+        852,
+        555
+      ],
+      "imagePath": "/cards/ale-beta/fuocofatuo.png",
+      "sha256": "ceaba0585cd9c8f421e8a95b9ef883c92171d175714a4e71054a475a9df76e39"
+    },
+    {
+      "name": "salamandra",
+      "page": 3,
+      "imageIndex": 0,
+      "crop": [
+        852,
+        0,
+        1279,
+        555
+      ],
+      "imagePath": "/cards/ale-beta/salamandra.png",
+      "sha256": "ce80d7b7e4d9dedbb9666904826a0b3d5f7cd20b2b801c8a62d0389595cea5eb"
+    },
+    {
+      "name": "torquat",
+      "page": 3,
+      "imageIndex": 0,
+      "crop": [
+        1279,
+        0,
+        1705,
+        555
+      ],
+      "imagePath": "/cards/ale-beta/torquat.png",
+      "sha256": "c7b053b5a8b62aa0d7d6b196b3c0f7cbf8fa615dc209a1f148b2d5899d4e0fcd"
+    },
+    {
+      "name": "scijone",
+      "page": 3,
+      "imageIndex": 0,
+      "crop": [
+        1705,
+        0,
+        2131,
+        555
+      ],
+      "imagePath": "/cards/ale-beta/scijone.png",
+      "sha256": "b0f47a26326667eab28a82e83c434138ad8cd634d168d5877435adde7a16ced4"
+    },
+    {
+      "name": "pdf-leprecauno",
+      "page": 3,
+      "imageIndex": 1,
+      "crop": [
+        0,
+        0,
+        471,
+        613
+      ],
+      "imagePath": "/cards/ale-beta/pdf-leprecauno.png",
+      "sha256": "9a4a768b89fedc102a3918e8b41bbf70f917a39f0fc838bd25c97c961186c747"
+    },
+    {
+      "name": "pdf-domovoy",
+      "page": 3,
+      "imageIndex": 1,
+      "crop": [
+        471,
+        0,
+        943,
+        613
+      ],
+      "imagePath": "/cards/ale-beta/pdf-domovoy.png",
+      "sha256": "990165d018f5aff46426138a50313d87b4dbed846946c3ba4cc6049059fdbee1"
+    },
+    {
+      "name": "pdf-cluricauno",
+      "page": 3,
+      "imageIndex": 1,
+      "crop": [
+        943,
+        0,
+        1414,
+        613
+      ],
+      "imagePath": "/cards/ale-beta/pdf-cluricauno.png",
+      "sha256": "30d93d1c24c5915cc30929cf2d3d465228409f2cc414c0d0207fca6a4130e894"
+    },
+    {
+      "name": "pdf-lenghelo",
+      "page": 3,
+      "imageIndex": 1,
+      "crop": [
+        1414,
+        0,
+        1886,
+        613
+      ],
+      "imagePath": "/cards/ale-beta/pdf-lenghelo.png",
+      "sha256": "d28d453ddb487f10de2e4529d21db5af6333fe848c51bc7d6a448117c389fdb9"
+    },
+    {
+      "name": "pdf-mazmurello",
+      "page": 3,
+      "imageIndex": 1,
+      "crop": [
+        1886,
+        0,
+        2357,
+        613
+      ],
+      "imagePath": "/cards/ale-beta/pdf-mazmurello.png",
+      "sha256": "82cb03f740e82325b16ff82976c36bc47f5ab5fcaedd7887322c8615a25fc3d5"
+    },
+    {
+      "name": "kobolt",
+      "page": 7,
+      "imageIndex": 0,
+      "crop": [
+        0,
+        0,
+        374,
+        491
+      ],
+      "imagePath": "/cards/ale-beta/kobolt.png",
+      "sha256": "cdb0ddea4aa1389d1dfa767ad8d6819a3b55e27f13939217b915b9fa257d8ba8"
+    },
+    {
+      "name": "kukegen",
+      "page": 7,
+      "imageIndex": 0,
+      "crop": [
+        374,
+        0,
+        748,
+        491
+      ],
+      "imagePath": "/cards/ale-beta/kukegen.png",
+      "sha256": "1fa2da2cc2e36c3946433ba0bcfb6168c4905178d01d86f94d31f97e74b503ca"
+    },
+    {
+      "name": "jakalope",
+      "page": 7,
+      "imageIndex": 0,
+      "crop": [
+        748,
+        0,
+        1122,
+        491
+      ],
+      "imagePath": "/cards/ale-beta/jakalope.png",
+      "sha256": "bab8a2489c23a8f8dc1cfb51f415e7d246ee083090f6851aa7c4700c4e3644d3"
+    },
+    {
+      "name": "selkie",
+      "page": 7,
+      "imageIndex": 1,
+      "crop": [
+        0,
+        0,
+        376,
+        471
+      ],
+      "imagePath": "/cards/ale-beta/selkie.png",
+      "sha256": "be4e7290665173c8eeef526e2c65bb2ec6eb3196c2e95d28feefd0961e3e02ad"
+    },
+    {
+      "name": "kappa",
+      "page": 7,
+      "imageIndex": 1,
+      "crop": [
+        376,
+        0,
+        753,
+        471
+      ],
+      "imagePath": "/cards/ale-beta/kappa.png",
+      "sha256": "82a8edf531ce91827c30a355cf059c572cbb50a2b904644dd8ef9bf723fd4b59"
+    },
+    {
+      "name": "zin",
+      "page": 7,
+      "imageIndex": 1,
+      "crop": [
+        753,
+        0,
+        1129,
+        471
+      ],
+      "imagePath": "/cards/ale-beta/zin.png",
+      "sha256": "93288c893425166ba6912a2c32f03cba9d64f5f0191d4504d7d255f702c998be"
+    },
+    {
+      "name": "nue",
+      "page": 7,
+      "imageIndex": 2,
+      "crop": [
+        0,
+        0,
+        354,
+        452
+      ],
+      "imagePath": "/cards/ale-beta/nue.png",
+      "sha256": "4cf75b7d98d00e60fd141f48cc43417d9813fbcc2d28011927ad621424692257"
+    },
+    {
+      "name": "anemos",
+      "page": 7,
+      "imageIndex": 2,
+      "crop": [
+        354,
+        0,
+        707,
+        452
+      ],
+      "imagePath": "/cards/ale-beta/anemos.png",
+      "sha256": "15d0cf08a12acf9e0ca30c288db56583277b1fc9b063914e258e2bcfdbcfb18b"
+    },
+    {
+      "name": "ora",
+      "page": 7,
+      "imageIndex": 2,
+      "crop": [
+        707,
+        0,
+        1061,
+        452
+      ],
+      "imagePath": "/cards/ale-beta/ora.png",
+      "sha256": "455ef51ddc55a4a6670a5d69897dfcc3a892fbd2b4fa3b50309125a2f6dbb7e8"
+    },
+    {
+      "name": "jinn",
+      "page": 7,
+      "imageIndex": 3,
+      "crop": [
+        0,
+        0,
+        351,
+        452
+      ],
+      "imagePath": "/cards/ale-beta/jinn.png",
+      "sha256": "aff23be051c9d28637b254d34265b60580adf032c7b65390eafdde3b53969a4f"
+    },
+    {
+      "name": "imp",
+      "page": 7,
+      "imageIndex": 3,
+      "crop": [
+        351,
+        0,
+        703,
+        452
+      ],
+      "imagePath": "/cards/ale-beta/imp.png",
+      "sha256": "40e5eb097e7520a4b1aaa42da0529e81640223ea6aea53f972175d66d0a1929a"
+    },
+    {
+      "name": "basan",
+      "page": 7,
+      "imageIndex": 3,
+      "crop": [
+        703,
+        0,
+        1054,
+        452
+      ],
+      "imagePath": "/cards/ale-beta/basan.png",
+      "sha256": "cc767c2fe0b95b259dc665343ba390ee44d09dca911c3b17c8166b0e6a899774"
+    },
+    {
+      "name": "gaueko",
+      "page": 7,
+      "imageIndex": 5,
+      "crop": [
+        0,
+        0,
+        351,
+        457
+      ],
+      "imagePath": "/cards/ale-beta/gaueko.png",
+      "sha256": "4e896f5a8ea07cf74b7e60b65d539526d2963387719568feace0797ed7a53d41"
+    },
+    {
+      "name": "baku",
+      "page": 7,
+      "imageIndex": 5,
+      "crop": [
+        351,
+        0,
+        702,
+        457
+      ],
+      "imagePath": "/cards/ale-beta/baku.png",
+      "sha256": "d5d539a2dae78dc048c767bd5b064ce9f87af66c67c40eb5c05641474f06b9fd"
+    },
+    {
+      "name": "puka",
+      "page": 7,
+      "imageIndex": 5,
+      "crop": [
+        702,
+        0,
+        1053,
+        457
+      ],
+      "imagePath": "/cards/ale-beta/puka.png",
+      "sha256": "bef43fc0fbdde85d5153c50cf8070a24195f604dd873a1520fccaad8813b53e0"
+    },
+    {
+      "name": "yowie",
+      "page": 8,
+      "imageIndex": 1,
+      "crop": [
+        0,
+        0,
+        326,
+        423
+      ],
+      "imagePath": "/cards/ale-beta/yowie.png",
+      "sha256": "dc71fced7ce3662c7858b52937346c7f47037ed20c13e9b3eb4d5bfe90b647b5"
+    },
+    {
+      "name": "badalischio",
+      "page": 8,
+      "imageIndex": 1,
+      "crop": [
+        326,
+        0,
+        651,
+        423
+      ],
+      "imagePath": "/cards/ale-beta/badalischio.png",
+      "sha256": "1604c6df98552e628a5937cb68d163998abaecd7b81a4d2f8b006be91395b6ea"
+    },
+    {
+      "name": "kotobuki",
+      "page": 8,
+      "imageIndex": 1,
+      "crop": [
+        651,
+        0,
+        976,
+        423
+      ],
+      "imagePath": "/cards/ale-beta/kotobuki.png",
+      "sha256": "aa6e4c1448df5ed091e6b6c7c2ba996cb7624f23b7cdc8a011012e0ccf524a69"
+    },
+    {
+      "name": "akerbeltz",
+      "page": 8,
+      "imageIndex": 1,
+      "crop": [
+        976,
+        0,
+        1302,
+        423
+      ],
+      "imagePath": "/cards/ale-beta/akerbeltz.png",
+      "sha256": "6ccf59c1ccda9b7c17dee8771ffce7fab4d95739e621933797bf62676f3415bb"
+    },
+    {
+      "name": "boto-cor-de-rosa",
+      "page": 8,
+      "imageIndex": 2,
+      "crop": [
+        0,
+        0,
+        328,
+        421
+      ],
+      "imagePath": "/cards/ale-beta/boto-cor-de-rosa.png",
+      "sha256": "9adfb5a6eb02638139011a6cfce159ef67ff6f80206a443d99d4b89682d5f91b"
+    },
+    {
+      "name": "krampus",
+      "page": 8,
+      "imageIndex": 2,
+      "crop": [
+        328,
+        0,
+        655,
+        421
+      ],
+      "imagePath": "/cards/ale-beta/krampus.png",
+      "sha256": "89132d6bf084e045e4e655283e0e7cf419d41e006f5823d4aa257611408d9f97"
+    },
+    {
+      "name": "medusa",
+      "page": 8,
+      "imageIndex": 2,
+      "crop": [
+        655,
+        0,
+        982,
+        421
+      ],
+      "imagePath": "/cards/ale-beta/medusa.png",
+      "sha256": "e05f22cfa08359c4493de0f4aad31f8c7ec944e571c8d0a18e0ddc6f95434fd0"
+    },
+    {
+      "name": "windigo",
+      "page": 8,
+      "imageIndex": 2,
+      "crop": [
+        982,
+        0,
+        1310,
+        421
+      ],
+      "imagePath": "/cards/ale-beta/windigo.png",
+      "sha256": "a7e2027a9ed96d32b8babd86d34523c43a3ccd3f4e6186632721be06f9e9f0a8"
+    },
+    {
+      "name": "tengu",
+      "page": 8,
+      "imageIndex": 3,
+      "crop": [
+        0,
+        0,
+        275,
+        352
+      ],
+      "imagePath": "/cards/ale-beta/tengu.png",
+      "sha256": "4295e88b1510c607052e4f93e6a9080049ae3c8ae841d391dd70145494613ff6"
+    },
+    {
+      "name": "arpia",
+      "page": 8,
+      "imageIndex": 3,
+      "crop": [
+        275,
+        0,
+        550,
+        352
+      ],
+      "imagePath": "/cards/ale-beta/arpia.png",
+      "sha256": "c79357bd4ecf5a43db9317f06f44b1f4876117159ca223e147a9f7cec72ffb46"
+    },
+    {
+      "name": "banshee",
+      "page": 8,
+      "imageIndex": 3,
+      "crop": [
+        550,
+        0,
+        826,
+        352
+      ],
+      "imagePath": "/cards/ale-beta/banshee.png",
+      "sha256": "449961cbfd058bec3e2e29b0f005128cf2a0f072af4f39f06ba6c7c63f4d5c89"
+    },
+    {
+      "name": "stolas",
+      "page": 8,
+      "imageIndex": 3,
+      "crop": [
+        826,
+        0,
+        1101,
+        352
+      ],
+      "imagePath": "/cards/ale-beta/stolas.png",
+      "sha256": "1b43b97070bff88adb9ded778199382eb3170a0ab24d10ea76109c3d57ec65cd"
+    },
+    {
+      "name": "raktabija",
+      "page": 8,
+      "imageIndex": 4,
+      "crop": [
+        0,
+        0,
+        322,
+        414
+      ],
+      "imagePath": "/cards/ale-beta/raktabija.png",
+      "sha256": "d6d5ed8f3e64b325c4eaf0856a0668c7098ffab7901673d125f1543b551c6337"
+    },
+    {
+      "name": "babi",
+      "page": 8,
+      "imageIndex": 4,
+      "crop": [
+        322,
+        0,
+        645,
+        414
+      ],
+      "imagePath": "/cards/ale-beta/babi.png",
+      "sha256": "c962b4b2496430efadbb15d150d4f9160b2825cc3b50d1fd61215e31a4f1d931"
+    },
+    {
+      "name": "huli",
+      "page": 8,
+      "imageIndex": 4,
+      "crop": [
+        645,
+        0,
+        968,
+        414
+      ],
+      "imagePath": "/cards/ale-beta/huli.png",
+      "sha256": "d49a091676df4b7d6d71c0c8a73e9c00dc2c0d361a0dfffb16e25f2ccdc559b3"
+    },
+    {
+      "name": "ryutou",
+      "page": 8,
+      "imageIndex": 4,
+      "crop": [
+        968,
+        0,
+        1290,
+        414
+      ],
+      "imagePath": "/cards/ale-beta/ryutou.png",
+      "sha256": "d4045d186ce7398617d8fe790e765202da0d9ed9bf759684385454dc3a9537f7"
+    },
+    {
+      "name": "nekomata",
+      "page": 8,
+      "imageIndex": 5,
+      "crop": [
+        0,
+        0,
+        324,
+        415
+      ],
+      "imagePath": "/cards/ale-beta/nekomata.png",
+      "sha256": "64899c87c16131343de11a4e297d21918f7bed989bd2cae915c901ebc2bf0f1b"
+    },
+    {
+      "name": "glasyabo",
+      "page": 8,
+      "imageIndex": 5,
+      "crop": [
+        324,
+        0,
+        648,
+        415
+      ],
+      "imagePath": "/cards/ale-beta/glasyabo.png",
+      "sha256": "705e016221f993b712bc931b981aa22944b5aa8d351e6741973c7ee2a1924c19"
+    },
+    {
+      "name": "ammit",
+      "page": 8,
+      "imageIndex": 5,
+      "crop": [
+        648,
+        0,
+        972,
+        415
+      ],
+      "imagePath": "/cards/ale-beta/ammit.png",
+      "sha256": "a4869444f7928b075a9bed14fc7586c6cc285227391aa8dd86144b22510690ea"
+    },
+    {
+      "name": "sibilla",
+      "page": 8,
+      "imageIndex": 5,
+      "crop": [
+        972,
+        0,
+        1296,
+        415
+      ],
+      "imagePath": "/cards/ale-beta/sibilla.png",
+      "sha256": "5e4683c3710dddf193ed38c9c863423c808ce3e79b46eab3e50e86545662d817"
+    },
+    {
+      "name": "belfagor",
+      "page": 11,
+      "imageIndex": 1,
+      "crop": [
+        0,
+        0,
+        289,
+        387
+      ],
+      "imagePath": "/cards/ale-beta/belfagor.png",
+      "sha256": "7c04b071e8e95da5152fc096acaf0f2391be94ac0067b7c6953c6668aa552a3e"
+    },
+    {
+      "name": "beleth",
+      "page": 11,
+      "imageIndex": 2,
+      "crop": [
+        0,
+        0,
+        309,
+        394
+      ],
+      "imagePath": "/cards/ale-beta/beleth.png",
+      "sha256": "037e9da10d9e8f98b26b4cced242199c443bc35ad31eb927f728a856a698e7bf"
+    },
+    {
+      "name": "behemoth",
+      "page": 11,
+      "imageIndex": 2,
+      "crop": [
+        309,
+        0,
+        618,
+        394
+      ],
+      "imagePath": "/cards/ale-beta/behemoth.png",
+      "sha256": "400b648cd65848420517998c862598f9beef7b381a723c16651580f44c713bd0"
+    },
+    {
+      "name": "golem",
+      "page": 11,
+      "imageIndex": 2,
+      "crop": [
+        618,
+        0,
+        927,
+        394
+      ],
+      "imagePath": "/cards/ale-beta/golem.png",
+      "sha256": "0ed9756d979b7d2db2c594e37f65c97485855f18b967255a3b6ae79ca54c2475"
+    },
+    {
+      "name": "hafgufa",
+      "page": 11,
+      "imageIndex": 3,
+      "crop": [
+        0,
+        0,
+        313,
+        401
+      ],
+      "imagePath": "/cards/ale-beta/hafgufa.png",
+      "sha256": "fd11b9cca4381ffdb038e9f8e158c30c2dc5764422e322fc5b7f423693a5960c"
+    },
+    {
+      "name": "kraken",
+      "page": 11,
+      "imageIndex": 3,
+      "crop": [
+        313,
+        0,
+        626,
+        401
+      ],
+      "imagePath": "/cards/ale-beta/kraken.png",
+      "sha256": "34987798da40b1eaff1ce5b958e893f9120e9368059f010707760f6f6dc05927"
+    },
+    {
+      "name": "bunjip",
+      "page": 11,
+      "imageIndex": 3,
+      "crop": [
+        626,
+        0,
+        940,
+        401
+      ],
+      "imagePath": "/cards/ale-beta/bunjip.png",
+      "sha256": "648afddc098a77a7961bfa92b928f7d9e226d708a21e4a5566d5233c81c968e0"
+    },
+    {
+      "name": "nyami-nyami",
+      "page": 11,
+      "imageIndex": 3,
+      "crop": [
+        940,
+        0,
+        1253,
+        401
+      ],
+      "imagePath": "/cards/ale-beta/nyami-nyami.png",
+      "sha256": "5475bb864be6be52849015f8e59249a04357b90c6c57d7b04eb84a44edd2182f"
+    },
+    {
+      "name": "aamon",
+      "page": 11,
+      "imageIndex": 4,
+      "crop": [
+        0,
+        0,
+        303,
+        384
+      ],
+      "imagePath": "/cards/ale-beta/aamon.png",
+      "sha256": "91b1de6b9f8b176f8a6c91d39ec27ac9ca81354bc85845d18edb297d1cb859dc"
+    },
+    {
+      "name": "lilith",
+      "page": 11,
+      "imageIndex": 4,
+      "crop": [
+        303,
+        0,
+        606,
+        384
+      ],
+      "imagePath": "/cards/ale-beta/lilith.png",
+      "sha256": "3a882407e63ab19014ebfd6d9f5d58c662021eaa150cb9563fbe722873b46f5f"
+    },
+    {
+      "name": "ziz",
+      "page": 11,
+      "imageIndex": 4,
+      "crop": [
+        606,
+        0,
+        910,
+        384
+      ],
+      "imagePath": "/cards/ale-beta/ziz.png",
+      "sha256": "cc981780b00a97eaaaac78c893f3eeb54b0e2a8c7be4d61a59dbdc987f260fbb"
+    },
+    {
+      "name": "camazotz",
+      "page": 11,
+      "imageIndex": 4,
+      "crop": [
+        910,
+        0,
+        1213,
+        384
+      ],
+      "imagePath": "/cards/ale-beta/camazotz.png",
+      "sha256": "2c7cd96e5c2dc11d9ddb91f63a120a925289ecc242c0c1080ede060866cf7914"
+    },
+    {
+      "name": "orias",
+      "page": 11,
+      "imageIndex": 5,
+      "crop": [
+        0,
+        0,
+        304,
+        389
+      ],
+      "imagePath": "/cards/ale-beta/orias.png",
+      "sha256": "ffb60744bd8d4c47ea15019a00cd8478be38faf6f16223fa3eeb9c7fcdcf6fd3"
+    },
+    {
+      "name": "moloch",
+      "page": 11,
+      "imageIndex": 5,
+      "crop": [
+        304,
+        0,
+        608,
+        389
+      ],
+      "imagePath": "/cards/ale-beta/moloch.png",
+      "sha256": "dbe7a3c52660026735d59e374c9a7534d44e3a8487081dab6b1126641e573374"
+    },
+    {
+      "name": "tifone",
+      "page": 11,
+      "imageIndex": 5,
+      "crop": [
+        608,
+        0,
+        912,
+        389
+      ],
+      "imagePath": "/cards/ale-beta/tifone.png",
+      "sha256": "d1cccef78b1200f9d2220bf7f4b85ed5bd35cf89eddec1c7810f64c570d4ef24"
+    },
+    {
+      "name": "bafometto",
+      "page": 11,
+      "imageIndex": 5,
+      "crop": [
+        912,
+        0,
+        1216,
+        389
+      ],
+      "imagePath": "/cards/ale-beta/bafometto.png",
+      "sha256": "efb1589f97fa94fe12ba1544a38df98b6654a4cad1f8bb9cb1184360e4ff62d5"
+    },
+    {
+      "name": "el-coco",
+      "page": 11,
+      "imageIndex": 6,
+      "crop": [
+        0,
+        0,
+        304,
+        387
+      ],
+      "imagePath": "/cards/ale-beta/el-coco.png",
+      "sha256": "cde460049d2e22bb8fff1c986e6678fd5450c3087170f4cbf8659ffd227f24bc"
+    },
+    {
+      "name": "mammon",
+      "page": 11,
+      "imageIndex": 6,
+      "crop": [
+        304,
+        0,
+        608,
+        387
+      ],
+      "imagePath": "/cards/ale-beta/mammon.png",
+      "sha256": "6585b41551ce1839490d7492f89d4f48ad4a0f5d4d831cca13b3f1cff842bac0"
+    },
+    {
+      "name": "orione",
+      "page": 11,
+      "imageIndex": 6,
+      "crop": [
+        608,
+        0,
+        911,
+        387
+      ],
+      "imagePath": "/cards/ale-beta/orione.png",
+      "sha256": "6178c251c7948fa371737c580de148bb8108d9953ca63451b71e10a389d67fbf"
+    },
+    {
+      "name": "dullahan",
+      "page": 11,
+      "imageIndex": 6,
+      "crop": [
+        911,
+        0,
+        1215,
+        387
+      ],
+      "imagePath": "/cards/ale-beta/dullahan.png",
+      "sha256": "5132d207e08ba6a41168c6c36c07e008bbe6588f9ef7978984f249f079d9d2ae"
+    },
+    {
+      "name": "ymir",
+      "page": 16,
+      "imageIndex": 1,
+      "crop": [
+        0,
+        0,
+        560,
+        539
+      ],
+      "imagePath": "/cards/ale-beta/ymir.png",
+      "sha256": "cb09b1f89d9976f047ab2137d63e46e4fdc659d1d3310c191ae94f36fd2c87c1"
+    },
+    {
+      "name": "apep",
+      "page": 16,
+      "imageIndex": 2,
+      "crop": [
+        0,
+        0,
+        961,
+        961
+      ],
+      "imagePath": "/cards/ale-beta/apep.png",
+      "sha256": "49fc56f62742101e01051974a20ac137515e0bf30d120cdf436f68baf3481871"
+    },
+    {
+      "name": "chtulu",
+      "page": 16,
+      "imageIndex": 3,
+      "crop": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "imagePath": "/cards/ale-beta/chtulu.png",
+      "sha256": "a4ab06276b893e77b4d656b5e156aeeac9f224c6863a4b36a7771c47d0e13e98"
+    },
+    {
+      "name": "cipactli",
+      "page": 16,
+      "imageIndex": 4,
+      "crop": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "imagePath": "/cards/ale-beta/cipactli.png",
+      "sha256": "457ca3cd31291d6867528433f4a0269cb7a40d71b9028bb489c7811189f008b0"
+    },
+    {
+      "name": "surtr",
+      "page": 16,
+      "imageIndex": 5,
+      "crop": [
+        0,
+        0,
+        944,
+        944
+      ],
+      "imagePath": "/cards/ale-beta/surtr.png",
+      "sha256": "edda100d228847609cb317cd230e75c1d8c4cc581ce70805746f3ddf04dad3c6"
+    },
+    {
+      "name": "lucifero",
+      "page": 16,
+      "imageIndex": 6,
+      "crop": [
+        0,
+        0,
+        984,
+        984
+      ],
+      "imagePath": "/cards/ale-beta/lucifero.png",
+      "sha256": "1d60162acd1b9eadb5eecb4cbe4a88f0c0ae109ff53363e9f31a56e04c198007"
+    },
+    {
+      "name": "astaroth",
+      "page": 16,
+      "imageIndex": 7,
+      "crop": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "imagePath": "/cards/ale-beta/astaroth.png",
+      "sha256": "f7bb0efaedc5a055058af7867fe43c5b26fea33934d5af0c8b0b69f900791ba7"
+    },
+    {
+      "name": "quetzy",
+      "page": 16,
+      "imageIndex": 8,
+      "crop": [
+        0,
+        0,
+        959,
+        959
+      ],
+      "imagePath": "/cards/ale-beta/quetzy.png",
+      "sha256": "138c28b44a1c843f6c3e0ac3c62d9fc4ee029975a3d91265850e2d778acbac56"
+    },
+    {
+      "name": "baba-yaga",
+      "page": 16,
+      "imageIndex": 9,
+      "crop": [
+        0,
+        0,
+        941,
+        941
+      ],
+      "imagePath": "/cards/ale-beta/baba-yaga.png",
+      "sha256": "2a107181976c48972998ce35ee0f16b5cce44c2e77a6440cf12155eb6215bb00"
+    },
+    {
+      "name": "mahakala",
+      "page": 16,
+      "imageIndex": 10,
+      "crop": [
+        0,
+        0,
+        962,
+        962
+      ],
+      "imagePath": "/cards/ale-beta/mahakala.png",
+      "sha256": "55fc4c8ddb3038cc49853678a71ccf1d098eed4017bce02359fc557444d2bc0b"
+    },
+    {
+      "name": "lenghelo",
+      "source": "ale-beta-sprites-2026-11-29.png",
+      "crop": [
+        9,
+        2,
+        293,
+        403
+      ],
+      "imagePath": "/cards/ale-beta/sprite-lenghelo.png",
+      "sha256": "90d3f5afcd6fe0f7f1a1941efb7b99b60f423890b195c4679e95e1f07aa67d44"
+    },
+    {
+      "name": "bannik",
+      "source": "ale-beta-sprites-2026-11-29.png",
+      "crop": [
+        330,
+        2,
+        615,
+        403
+      ],
+      "imagePath": "/cards/ale-beta/sprite-bannik.png",
+      "sha256": "a68b43876952b240be7912a3688612a09f367250f507805a3d06fff475e1b130"
+    },
+    {
+      "name": "mazmurello",
+      "source": "ale-beta-sprites-2026-11-29.png",
+      "crop": [
+        651,
+        0,
+        937,
+        404
+      ],
+      "imagePath": "/cards/ale-beta/sprite-mazmurello.png",
+      "sha256": "cbf932e4f22ffd1b4ceb0708d5463ad84c915d48f1a67f3f363ae5d7a8fce3ab"
+    },
+    {
+      "name": "imp",
+      "source": "ale-beta-sprites-2026-11-29.png",
+      "crop": [
+        974,
+        2,
+        1259,
+        403
+      ],
+      "imagePath": "/cards/ale-beta/sprite-imp.png",
+      "sha256": "9ff12dae9cde69fd0ae6c20ad3a5204173054c3827edb67f05fc0ea8c2d8d4c9"
+    },
+    {
+      "name": "leprecauno",
+      "source": "ale-beta-sprites-2026-11-29.png",
+      "crop": [
+        1295,
+        2,
+        1580,
+        403
+      ],
+      "imagePath": "/cards/ale-beta/sprite-leprecauno.png",
+      "sha256": "e26c07ef3f2681db501f570348708f91a4e8626229e376115688cbb3d78b9f32"
+    }
+  ],
+  "attachment": {
+    "source": "ale-beta-sprites-2026-11-29.png",
+    "sha256": "b3ed8cf1aa7fa7410d0a2ab3b355241bad65e3229a0849cf751505729a0ef57d"
+  }
+}

@@ -46,7 +46,7 @@ test('setup is reproducible, finite, and uses zero official cards', () => {
   assert.equal(cardIds(state).length, 184);
   assert.equal(new Set(cardIds(state)).size, 184);
   assert.equal(PRESET.officialCardCount, 0);
-  assert.ok(Object.values(CARD_DEFINITIONS).every(card => card.fixture && card.imagePath === null));
+  assert.ok([...state.supply, ...state.invocations, ...state.limbo, ...state.players.flatMap(player => player.hand)].every(card => CARD_DEFINITIONS[card.definitionId].fixture && CARD_DEFINITIONS[card.definitionId].imagePath === null));
   assert.equal(state.winner, null);
   assert.deepEqual(state.capabilities, { bossChallenges: false, magistDuels: false });
 });
@@ -95,11 +95,11 @@ test('draw consumes one action once, preserves every card, and keeps card IDs ou
   assert.deepEqual(cardIds(next), cardIds(initial));
   const publicEvents = JSON.stringify(next.events);
   for (const player of next.players) for (const card of player.hand) assert.equal(publicEvents.includes(card.instanceId), false);
-  const exhaustedActions = act(next, { type: 'draw' });
-  assert.deepEqual(getView(exhaustedActions, 'alice').legalActions, [{ type: 'endTurn' }]);
-  const rejected = applyCommand(exhaustedActions, 'alice', { id: 'extra', expectedVersion: 2, action: { type: 'draw' } }, 3);
+  assert.equal(getView(next, 'alice').legalActions.some(action => action.type === 'draw'), false);
+  assert.equal(getView(next, 'alice').legalActions.some(action => action.type === 'endTurn'), true);
+  const rejected = applyCommand(next, 'alice', { id: 'extra', expectedVersion: 1, action: { type: 'draw' } }, 2);
   assert.equal(rejected.ok, false);
-  assert.strictEqual(rejected.state, exhaustedActions);
+  assert.strictEqual(rejected.state, next);
 });
 
 test('malformed, stale, foreign-turn and challenge commands are atomic', () => {
@@ -155,13 +155,12 @@ test('retries are idempotent per actor and conflicting reuse fails', () => {
   assert.equal(applyCommand(bob.state, 'alice', command, 4).duplicate, true);
 });
 
-test('summoning pays the exact owned generic resources, atomically rejects every invalid cost', () => {
+test('summoning accepts owned generic overpayment without change and rejects invalid costs atomically', () => {
   const state = setup();
   const card = expose(state, 'fixture-action');
   const owned = state.players[0].hand.map(card => card.instanceId);
   const attempts: GameAction[] = [
     { type: 'summon', cardId: card.instanceId, slot: 0, paymentIds: [] },
-    { type: 'summon', cardId: card.instanceId, slot: 0, paymentIds: owned.slice(0, 3) },
     { type: 'summon', cardId: card.instanceId, slot: 0, paymentIds: [owned[0], owned[0]] },
     { type: 'summon', cardId: card.instanceId, slot: 0, paymentIds: [owned[0], state.players[1].hand[0].instanceId] },
     { type: 'summon', cardId: state.invocations[0].instanceId, slot: 0, paymentIds: owned.slice(0, 2) },
@@ -173,6 +172,9 @@ test('summoning pays the exact owned generic resources, atomically rejects every
     assert.strictEqual(result.state, state);
     assert.deepEqual(state, before);
   }
+  const overpaid = act(structuredClone(state), { type: 'summon', cardId: card.instanceId, slot: 0, paymentIds: owned.slice(0, 3) });
+  assert.equal(overpaid.players[0].hand.length, 2);
+  assert.equal(overpaid.discard.length, 3);
   const next = act(state, { type: 'summon', cardId: card.instanceId, slot: 0, paymentIds: owned.slice(0, 2) });
   assert.equal(next.players[0].hand.length, 3);
   assert.equal(next.discard.length, 2);
@@ -194,11 +196,22 @@ test('entry and action fixtures apply real draws and A consumes an action', () =
   assert.equal(entry.events.filter(event => event.type === 'entryEffect').length, 1);
   assert.deepEqual(cardIds(entry), originalIds);
   const withA = summon(setup(), 'fixture-action');
+  withA.actionsRemaining = 2;
   const id = withA.players[0].piles[0][0].instanceId;
   const activated = act(withA, { type: 'activate', cardId: id });
   assert.equal(activated.players[0].hand.length, 4);
-  assert.equal(activated.actionsRemaining, 0);
+  assert.equal(activated.actionsRemaining, 1);
   assert.equal(activated.events.at(-1)!.type, 'actionEffect');
+  const repeated = applyCommand(
+    activated,
+    'alice',
+    { id: 'action-twice', expectedVersion: activated.version, action: { type: 'activate', cardId: id } },
+    activated.lastNow + 1,
+  );
+  assert.equal(repeated.ok, false);
+  assert.match(repeated.error ?? '', /una volta per turno/);
+  assert.strictEqual(repeated.state, activated);
+  assert.equal(getView(activated, 'alice').legalActions.some(action => action.type === 'activate' && action.cardId === id), false);
   assert.deepEqual(cardIds(activated), cardIds(withA));
 });
 
@@ -281,7 +294,7 @@ test('technical limits and host stop end tests without winner; duplicate last co
   assert.throws(() => stopGame(setup(), -1, 'invalid'));
 });
 
-test('legalActions are accepted on independent branches and use minimal exact payments', () => {
+test('legalActions are accepted on independent branches and use the lowest legal payments', () => {
   const state = setup();
   for (const action of getView(state, 'alice').legalActions) {
     if (action.type === 'summon') {

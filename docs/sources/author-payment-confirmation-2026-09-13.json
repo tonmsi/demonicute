@@ -1,0 +1,13 @@
+{
+  "date": "2026-09-13",
+  "source": "Messaggio esplicito dell'autore nella conversazione di sviluppo",
+  "quote": "quando il pagamento eccede il costo del demone non c'è resto.",
+  "scope": "Pagamento del costo di evocazione dei Demoni",
+  "decision": {
+    "overpaymentAllowed": true,
+    "changeReturned": false,
+    "selectedPaymentCardsAreSpent": true,
+    "elementalMinimumStillApplies": true
+  },
+  "implementationNote": "Il pagamento è legale quando il totale è almeno pari al costo e soddisfa il minimo elementale. Tutte le Risorse selezionate sono scartate; l'energia eccedente è persa. La selezione automatica preferisce il totale legale più basso e, a parità, il minor numero di carte."
+}

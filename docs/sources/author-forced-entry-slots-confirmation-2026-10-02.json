@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-02",
+  "source": "Conferma esplicita autore nella conversazione Codex",
+  "demons": [
+    "VODNIK",
+    "MAZMURELLO",
+    "LEPRECHAUN",
+    "LENGHELO",
+    "IMP"
+  ],
+  "rule": "Alla rivelazione, scegliere qualunque Slot della propria Cerchia, anche occupato o con Pila al limite tecnico. Inserire in cima senza liberare o scartare altri Demoni."
+}

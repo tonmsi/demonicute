@@ -1,0 +1,12 @@
+{
+  "date": "2026-09-26",
+  "authority": "author",
+  "confirmation": "Echidna chiede di scegliere una Pila tra le proprie Pile che contengono almeno un Demone LV1, poi il Demone LV1 da portare in cima. Si deve scegliere almeno una Pila e se ne possono scegliere al massimo due.",
+  "implementation": {
+    "minimumSelections": 1,
+    "maximumSelections": 2,
+    "distinctPiles": true,
+    "eligibleDemons": "inactive printed LV1 Demons in the selected own pile",
+    "entryEffect": "activated after moving the selected Demon to the top"
+  }
+}

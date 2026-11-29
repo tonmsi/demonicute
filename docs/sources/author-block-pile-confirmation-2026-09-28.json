@@ -1,0 +1,7 @@
+{
+  "date": "2026-09-28",
+  "language": "it",
+  "scope": "blocco",
+  "confirmation": "Non ci sono differenze al momento quando si parla di Pila e di un Demone quando si blocca.",
+  "implementedRule": "Ogni effetto che blocca un Demone blocca l'intera Pila che lo contiene."
+}

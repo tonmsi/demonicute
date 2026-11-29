@@ -5,6 +5,8 @@ import { Client, type Room } from '@colyseus/sdk';
 import type { RoomView, SessionProfile } from '../src/shared/protocol.js';
 import type { Command, GameAction } from '../src/shared/game.js';
 import { applyCommand, createGame, getView } from '../src/engine/index.js';
+import { CARD_DEFINITIONS } from '../src/content/catalog.js';
+import { REACTION_MS } from '../src/content/challenges.js';
 
 const port = 28000 + process.pid % 1000, base = `http://127.0.0.1:${port}`;
 let child: ChildProcess;
@@ -17,7 +19,7 @@ async function until(check: () => boolean | Promise<boolean>, timeout = 8000) {
   throw new Error(`Condizione rete non raggiunta. Server: ${serverLog.slice(-1200)}`);
 }
 before(async () => {
-  child = spawn(process.execPath, ['dist/runtime/src/server/index.js'], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NODE_ENV: 'test', DEMONICUTE_TEST_SEED: '42', PUBLIC_ORIGIN: base }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  child = spawn(process.execPath, ['dist/runtime/src/server/index.js'], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NODE_ENV: 'test', DEMONICUTE_ALLOW_FIXTURES: '1', DEMONICUTE_TEST_SEED: '42', PUBLIC_ORIGIN: base }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   child.stdout!.on('data', data => { serverLog = (serverLog + data).slice(-5000); });
   child.stderr!.on('data', data => { serverLog = (serverLog + data).slice(-5000); });
   await until(async () => { try { return (await fetch(`${base}/api/health`)).ok; } catch { return false; } });
@@ -66,7 +68,7 @@ async function move(connection: Awaited<ReturnType<typeof connect>>, action: Gam
 test('due client: cookie, privacy, autorità, idempotenza, sfide e rientro', async () => {
   const host = await user('Autore'), guest = await user('Ospite'), outsider = await user('Estraneo');
   assert.notEqual(host.publicId, guest.publicId);
-  const createdResponse = await host.api('/api/rooms', { name: 'Test privato', capacity: 2, isPrivate: true, bots: [], paceMs: 100, maxTurns: 10 });
+  const createdResponse = await host.api('/api/rooms', { name: 'Test privato', capacity: 2, isPrivate: true, bots: [], paceMs: 100, maxTurns: 10, presetId: 'technical-fixtures' });
   assert.equal(createdResponse.status, 201);
   const created = await createdResponse.json() as { roomId: string; code: string };
   const publicListing = await (await fetch(`${base}/api/rooms`)).json();
@@ -150,6 +152,43 @@ test('validazione HTTP, origine e creazione diretta Colyseus', async () => {
   const denied = await fetch(`${base}/api/rooms`, { method: 'POST', headers: { Cookie: owner.cookie, Origin: 'https://estraneo.invalid', 'X-Demonicute-Client': 'web', 'Content-Type': 'application/json' }, body: JSON.stringify({ capacity: 2, bots: [] }) });
   assert.equal(denied.status, 403);
   await assert.rejects(owner.client.create('demonicute', { capacity: 2, hostId: owner.publicId }));
+});
+
+test('nuova partita reale: evocazione, valore Tributo, passiva e viste di rete coincidono con il motore', async () => {
+  const host = await user('Demoni reali'), guest = await user('Secondo Magista');
+  const response = await host.api('/api/rooms', { capacity: 2, bots: [], paceMs: 100, maxTurns: 12 });
+  assert.equal(response.status, 201);
+  const { roomId } = await response.json() as { roomId: string };
+  const a = await connect(host, roomId), b = await connect(guest, roomId);
+  a.room.send('lobby', { type: 'ready', ready: true }); b.room.send('lobby', { type: 'ready', ready: true });
+  await until(() => a.state.view!.seats.every(seat => seat.ready));
+  a.room.send('lobby', { type: 'start' }); await readyToMove(a); await readyToMove(b);
+  const initial = a.state.view!;
+  assert.equal(initial.presetId, 'author-playtest');
+  let replay = createGame(initial.seats.map(({ id, name, kind, difficulty }) => ({ id, name, kind, difficulty })), 42, { preset: 'author-playtest', maxTurns: 12, maxActions: 480, now: 0 });
+  assert.deepEqual(initial.game, getView(replay, host.publicId));
+  for (const card of [...initial.game!.limbo, ...initial.game!.players.find(player => player.id === host.publicId)!.hand!]) assert.equal(CARD_DEFINITIONS[card.definitionId].fixture, false);
+  for (let index = 0; index < 4; index++) {
+    const connection = replay.currentPlayerId === host.publicId ? a : b;
+    const legal = getView(replay, replay.currentPlayerId).legalActions;
+    const action = legal.find(action => action.type === 'summon') ?? legal.find(action => action.type === 'draw') ?? legal.find(action => action.type === 'endTurn') ?? legal[0];
+    assert.ok(action, 'La vista del giocatore corrente deve offrire almeno una scelta legale, incluse le scelte private degli effetti.');
+    const step = await move(connection, action, index === 3);
+    const result = applyCommand(replay, step.actorId, step.command, step.now);
+    assert.equal(result.ok, true, result.error); replay = result.state;
+    await until(() => a.state.view!.game!.version === replay.version && b.state.view!.game!.version === replay.version);
+    assert.deepEqual(a.state.view!.game, getView(replay, host.publicId));
+    assert.deepEqual(b.state.view!.game, getView(replay, guest.publicId));
+  }
+  const summonedPlayer = replay.players.find(player => player.piles.some(pile => pile.length > 0));
+  const summoned = summonedPlayer?.piles.flat()[0];
+  assert.ok(summoned);
+  assert.equal(CARD_DEFINITIONS[summoned.definitionId].fixture, false);
+  assert.ok(replay.discard.reduce((sum, card) => sum + (CARD_DEFINITIONS[card.definitionId].resourceValue ?? 0), 0) >= CARD_DEFINITIONS[summoned.definitionId].cost, 'La somma dei valori delle Risorse raggiunge il costo; l’eventuale eccedenza non dà resto.');
+  const ownerIndex = replay.players.findIndex(player => player.id === summonedPlayer!.id);
+  assert.equal(b.state.view!.game!.players[ownerIndex].stars, getView(replay, guest.publicId).players[ownerIndex].stars, 'La vista di rete coincide con il conteggio del motore.');
+  assert.equal(Object.hasOwn(a.state.view!.game!.players[1], 'hand'), false);
+  a.room.send('lobby', { type: 'stop' }); await until(() => a.state.view!.phase === 'ended');
 });
 
 test('i bot attendono la presentazione e si fermano se l’host si disconnette', async () => {
@@ -300,7 +339,7 @@ test('finestra server: presentazione e disconnessione non consumano il timer; ac
   b = await connect(guest, created.roomId); await until(() => !a.state.view!.paused);
   const optionalVersion = a.state.view!.game!.version;
   const repeats = setInterval(() => a.room.send('presented', { version: optionalVersion }), 70);
-  try { await until(() => a.state.view!.game!.challenge?.phase === 'preparation', 6500); }
+  try { await until(() => a.state.view!.game!.challenge?.phase === 'preparation', REACTION_MS + 1500); }
   finally { clearInterval(repeats); }
   assert.ok(a.state.view!.game!.events.some(event => event.type === 'challengeWindowExpired'));
   const preparedVersion = a.state.view!.game!.version;

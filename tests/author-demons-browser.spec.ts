@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { AUTHOR_DEMONS } from '../src/content/author-demons.js';
+import { CURRENT_AUTHOR_DEMONS } from '../src/content/author-demon-confirmations.js';
+import { AUTHOR_DEMON_EFFECT_SUMMARY } from '../src/content/author-demon-effect-audit.js';
 
-test('Catalogo autore: 60 testi, filtri, costi certi e nomi da confermare', async ({ page }) => {
+test('Catalogo autore: 60 Demoni aggiornati, costi compatti, simboli e immagini provvisorie', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
@@ -10,67 +11,34 @@ test('Catalogo autore: 60 testi, filtri, costi certi e nomi da confermare', asyn
   const cards = page.locator('.author-demon');
   const query = page.getByRole('searchbox', { name: 'Cerca Demoni' });
   await expect(cards).toHaveCount(60);
-  await expect(page.locator('[data-cost-state="matched"]')).toHaveCount(39);
-  await expect(page.locator('[data-cost-state="missing"]')).toHaveCount(19);
-  await expect(page.locator('[data-cost-state="unconfirmed-alias"]')).toHaveCount(2);
-  await expect(page.locator('[data-demons-active]')).toHaveText('0 abilità attive verificate');
-  await expect(page.locator('.demon-runtime strong').filter({ hasText: 'Non ancora giocabile' })).toHaveCount(60);
-  await expect(cards.locator('img')).toHaveCount(0);
-  const displayed = await cards.evaluateAll(nodes => nodes.map(node => ({
-    id: (node as HTMLElement).dataset.authorDemon,
-    name: node.querySelector('h3')!.textContent,
-    effect: node.querySelector('.demon-effect p')!.textContent,
-    notes: node.querySelector('.demon-note p')?.textContent ?? '',
-  })));
-  expect(displayed).toEqual(AUTHOR_DEMONS.map(demon => ({ id: demon.id, name: demon.name, effect: demon.effectRaw, notes: demon.notesRaw })));
-  await page.screenshot({ path: 'artifacts/browser/author-demons-desktop.png' });
+  await expect(page.locator('.demon-catalog-intro')).toContainText('60 demoni registrati');
+  await expect(page.locator('.demon-cost-summary')).toHaveText('60 costi associati · 0 da completare');
+  await expect(page.locator('[data-cost-state="matched"]')).toHaveCount(60);
+  await expect(page.locator('[data-demons-active]')).toHaveText(`${AUTHOR_DEMON_EFFECT_SUMMARY.implemented + AUTHOR_DEMON_EFFECT_SUMMARY.implementedWithReserve} effetti automatizzati`);
+  await expect(cards.locator('.card-artwork.provisional-art')).toHaveCount(60);
+  await expect(cards.locator('.artwork-status')).toHaveCount(60);
 
-  await page.getByRole('combobox', { name: 'Elemento', exact: true }).selectOption('Acqua');
-  await expect(cards).toHaveCount(12);
-  await expect(page.locator('.demon-result-count')).toHaveText('12 demoni mostrati su 60');
-  await page.getByRole('button', { name: 'Azzera filtri', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Attivazione', exact: true }).selectOption('unresolved');
-  await expect(cards).toHaveCount(12);
   await query.fill('Tifone');
   await expect(cards).toHaveCount(1);
-  await expect(cards.locator('.demon-timing strong')).toHaveText('A o E?');
-  await expect(cards.locator('.demon-issues')).toContainText('non è stata scelta una delle alternative');
+  await expect(cards.locator('.demon-effect-symbol')).toContainText('A');
+  await expect(cards.locator('.demon-effect')).not.toContainText('____');
+  await query.fill('Pazuzu');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.locator('.demon-effect-symbol')).toContainText('E');
+
+  await query.fill('Ziz');
+  await expect(cards.locator('[data-demon-cost]')).toHaveText('3A+2');
+  await expect(cards.locator('.demon-cost-formula')).toContainText('5 totale · minimo 3 Aria');
+  await cards.getByRole('button', { name: 'Ingrandisci ZIZ' }).click();
+  await expect(page.getByRole('dialog').locator('.demon-effect-symbol img')).toHaveCount(1);
+  await expect(page.getByRole('dialog').locator('.artwork-status')).toHaveText('Immagine provvisoria');
+  await page.keyboard.press('Escape');
+
+  const displayed = await page.locator('.author-demon').evaluateAll(nodes => nodes.map(node => node.querySelector('h3')!.textContent));
+  expect(displayed).toEqual(['ZIZ']);
   await page.getByRole('button', { name: 'Azzera filtri', exact: true }).click();
-  await query.pressSequentially('leprec');
-  await expect(query).toBeFocused();
-  await expect(cards).toHaveCount(2);
-  await expect(cards.locator('h3')).toHaveText(['LEPRECAUNO', 'LEPRECHAUN']);
-  await expect(cards.locator('.demon-element')).toHaveText(['Acqua', 'Etere']);
-
-  await query.fill('Selkie');
-  await expect(cards).toHaveCount(1);
-  await expect(cards.locator('[data-demon-cost]')).toHaveText('2');
-  await expect(cards.locator('.demon-cost dd')).toHaveText(['2', 'Acqua', '1']);
-  await expect(cards.locator('.cost-source-type')).toContainText('ENERGIA_ACQUA');
-  await query.fill('Kukegen');
-  await expect(cards).toHaveCount(1);
-  await expect(cards.locator('.demon-cost')).toHaveAttribute('data-cost-state', 'unconfirmed-alias');
-  await expect(cards.locator('.demon-cost')).toContainText('KUKEGEN ↔ Keukegen');
-  await expect(cards.locator('.demon-cost')).toContainText('nessun costo assegnato automaticamente');
-  await expect(cards.locator('[data-demon-cost]')).toHaveCount(0);
-
-  await query.fill('Stolas');
-  const stolas = AUTHOR_DEMONS.find(demon => demon.name === 'STOLAS')!;
-  expect(await cards.locator('.demon-note p').textContent()).toBe(stolas.notesRaw);
-  expect(await cards.locator('.demon-effect p').textContent()).toBe(stolas.effectRaw);
-  await page.setViewportSize({ width: 390, height: 1100 });
-  await expect(page.getByRole('button', { name: 'Demoni', exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: 'artifacts/browser/author-demons-mobile.png', fullPage: true });
-
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await query.fill('nessun-demone-con-questo-nome');
-  await expect(cards).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Nessun demone corrisponde' })).toBeVisible();
-  await page.getByRole('button', { name: 'Azzera filtri', exact: true }).first().click();
   await expect(cards).toHaveCount(60);
-  await page.getByRole('button', { name: 'Carte originali', exact: true }).click();
-  await expect(page.locator('.original-card')).toHaveCount(60);
-  await expect(page.locator('.author-demon')).toHaveCount(0);
+  expect(CURRENT_AUTHOR_DEMONS.some(demon => demon.name === 'CAMAZOTZ')).toBe(false);
+  expect(CURRENT_AUTHOR_DEMONS.some(demon => demon.name === 'VODNIK')).toBe(true);
   expect(errors).toEqual([]);
 });

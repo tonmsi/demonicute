@@ -1,3 +1,4 @@
+import { TOM_NO_ARTIFACTS } from '../shared/game.js';
 import express from 'express';
 import { createServer, type IncomingMessage } from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -8,7 +9,12 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { ensureSession, sessionFromHeaders, profile, cleanName, originAllowed, publicOrigin } from './auth.js';
 import { guardMatchmaking, RequestBudget } from './http-security.js';
 import { DemonicuteRoom, rooms, creationTickets, validateOptions } from './room.js';
-import { AUTHOR_DEMON_COST_MATCH_SUMMARY } from '../content/author-demon-costs.js';
+import { AUTHOR_DEMON_ENRICHMENT_SUMMARY } from '../content/author-demon-enrichment.js';
+import { AUTHOR_FATE_IDS, AUTHOR_PLAYTEST_DEMON_IDS, AUTHOR_PLAYTEST_RESOURCE_IDS } from '../content/author-playtest.js';
+import { AUTHOR_PROVISIONAL_BOSSES } from '../content/author-bosses.js';
+import { CURRENT_MAGIC_IDS as AUTHOR_MAGIC_IDS, CURRENT_ARTIFACT_IDS as AUTHOR_ARTIFACT_IDS, AUTHOR_TRIBUTE_CARDS, AUTHOR_TRIBUTE_SUMMARY } from '../content/author-tributes.js';
+const AUTHOR_MAGIC_IMPLEMENTED_IDS = AUTHOR_TRIBUTE_CARDS.filter(card => card.category === 'magic' && card.tribute?.automated).map(card => card.id);
+
 
 publicOrigin(); // Fail early on an invalid production URL instead of rejecting every player.
 const app = express();
@@ -23,7 +29,7 @@ app.use((req, res, next) => {
 });
 const apiBudget = new RequestBudget(300);
 const creatingByOwner = new Map<string, number>();
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '0.2.1', content: 'technical-fixtures', presets: ['technical-fixtures', 'challenge-fixtures'], authorDemons: { registered: AUTHOR_DEMON_COST_MATCH_SUMMARY.authorRows, costsMatched: AUTHOR_DEMON_COST_MATCH_SUMMARY.matched, costsMissing: AUTHOR_DEMON_COST_MATCH_SUMMARY.missing, aliasesPending: AUTHOR_DEMON_COST_MATCH_SUMMARY.unconfirmedAliases, playable: 0 } }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '0.3.9', content: 'author-playtest', presets: ['author-playtest', 'author-manual', TOM_NO_ARTIFACTS, 'ale-beta'], authorDemons: { ...AUTHOR_DEMON_ENRICHMENT_SUMMARY, costsMatched: AUTHOR_DEMON_ENRICHMENT_SUMMARY.costsAvailable, playable: AUTHOR_PLAYTEST_DEMON_IDS.length }, resources: { playable: AUTHOR_PLAYTEST_RESOURCE_IDS.length }, magics: { playable: AUTHOR_MAGIC_IDS.length, automated: AUTHOR_MAGIC_IMPLEMENTED_IDS.length }, tributes: AUTHOR_TRIBUTE_SUMMARY, artifacts: { playable: AUTHOR_ARTIFACT_IDS.length, automated: AUTHOR_TRIBUTE_CARDS.filter(card => card.category === 'artifact' && card.tribute?.automated).length }, fates: { playable: AUTHOR_FATE_IDS.length }, bosses: { provisional: AUTHOR_PROVISIONAL_BOSSES.length } }));
 app.use('/api', (req, res, next) => {
   if (!originAllowed(req.headers) || (!['GET', 'HEAD'].includes(req.method) && req.get('X-Demonicute-Client') !== 'web')) { res.status(403).json({ error: 'Richiesta non consentita.' }); return; }
   const session = sessionFromHeaders(req.headers);
@@ -90,4 +96,4 @@ app.use((error: Error, _req: express.Request, res: express.Response, _next: expr
 });
 const port = Number(process.env.PORT ?? 2567), host = process.env.HOST ?? (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 await server.listen(port, host);
-console.log(`Demonicute alpha · http://${host}:${port} · fixture tecniche`);
+console.log(`Demonicute alpha · http://${host}:${port} · carte autore`);

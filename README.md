@@ -1,10 +1,20 @@
-# Demonicute alpha 0.2.1
+# Demonicute alpha 0.3.9
 
-Un laboratorio web multiplayer in italiano con **Base** e **Sfide TEST**, per 2–5 posti umani/bot, anche con soli bot e host osservatore. L’Addendum 1 abilita lo sviluppo di Boss, duelli e modificatori. Il preset Sfide TEST offre percorsi completi con convenzioni tecniche dichiarate sui punti aperti; le carte attive sono ancora **fixture**, separate dai riferimenti originali. La vittoria di una sfida non conclude la partita. Non è ancora un playtest del regolamento ufficiale completo e non è stato raggiunto il sottoinsieme del 30%.
+Le nuove partite usano **Demoni reali** (`author-playtest`), un mazzo con tutte le **60 identità del workbook del 17 settembre, 46 Risorse originali e 2 carte Fato**. Ogni Demone è estraibile dal Limbo: 18 effetti sono automatizzati e 42 restano neutrali. Le carte fixture sono escluse dalle partite pubbliche. Il gioco supporta 2–5 posti umani/bot, anche con soli bot e host osservatore, con duelli, ricerca delle carte, costi elementali e abilità collegate al motore condiviso.
 
-**Carte ufficiali giocabili: 0.** I 60 gruppi/riferimenti grafici in galleria e le 181 immagini conservate non sono carte abilitate né il denominatore di una percentuale. Il Boss geometrico è un segnaposto di prova.
+La modalità pubblica **Tavolo manuale** (`author-manual`) funziona anche in solitario e raccoglie una copia tecnica di tutte le carte disponibili: **60 Demoni, 73 Tributi, 2 Fato e 20 Boss provvisori**. È una partita completa: ogni Magista parte con 5 Rifornimenti, il Limbo mostra 5 Demoni e sono attivi pesca, pagamento, evocazione, rabbocco, fine turno, sfide e Gemme. Un clic permette inoltre di mostrare, trasferire, scartare o rimescolare una carta; i Demoni possono essere spostati fra Limbo, mazzo e propria Cerchia, con stelle manuali conteggiate; il Boss può essere scoperto, ruotato nei due sensi, rimescolato o scartato. Gli effetti non ancora implementati restano neutri e la modalità non usa bot.
 
-La nuova pagina **Demoni** integra le 60 schede fornite dall'autore il 10 settembre, con ricerca, filtri, nomi, elementi, stelle, timing, note ed effetti preservati. I costi provengono esclusivamente dal JSON successivamente indicato: 39 associazioni certe, 19 nomi mancanti e 2 possibili alias da confermare. Queste schede sono consultabili; le loro abilità non sono ancora abilitate nelle partite. Elenco delle differenze in [docs/DEMON_COST_MATCHES.md](docs/DEMON_COST_MATCHES.md), audit degli effetti in [docs/DEMON_LIST_AUDIT.md](docs/DEMON_LIST_AUDIT.md).
+Gli effetti automatizzati sono **HAFGUFA, SELKIE, PUKA, MOLOCH, HULI, RYUTO, JAKALOPE, STOLAS, SIBILLA, NEKOMATA, ORIAS, BASAN, AMY, KOTOBUKI, BAFOMETTO, KUKEGEN, ORA e BELLETH**. Le riserve e i motivi puntuali dei 42 blocchi sono nel [ciclo effetti](docs/DEMON_EFFECT_IMPLEMENTATION_2026-09-19.md). Il mazzo segue le 73 righe del foglio rifornimenti: 36 Elementi, 10 Magie, 15 Spostastelle e 12 Manufatti. Dettagli e limiti in [Aggiornamento Tributo](docs/TRIBUTE_UPDATE_2026-09-20.md). Sono inoltre giocabili [20 Boss provvisori](docs/PROVISIONAL_BOSSES.md): nome e cinque valori provengono dal file dell'autore, mentre effetti e immagini non sono presenti e non vengono inventati.
+
+La pagina **Demoni** usa le **60 identità e i 60 costi** del workbook sostitutivo. Il costo è mostrato sia in notazione compatta sia espansa, il simbolo E/A/P precede l'effetto e le cinque immagini in `materiale/img` sono indicate chiaramente come provvisorie per elemento.
+
+La lista consolidata di contenuti, regole, immagini, deployment e verifiche ancora mancanti è nel [registro del lavoro aperto](docs/OPEN_WORK.md). La tabella effetti riconsegnata il 13 settembre con intestazione esplicita conferma la struttura delle sei colonne e non altera le 60 righe dati già conservate.
+
+Le Risorse sul tavolo mostrano i **PNG originali**, preservandone testi e modificatori. Le 90 carte delle quattro nuove cartelle Tributo sono state verificate byte per byte contro le copie pubbliche. Catalogo, Limbo, Pile e zoom dei Demoni usano l'immagine provvisoria del rispettivo elemento; le illustrazioni nominali restano da ricevere.
+
+Questa versione è un playtest parziale: composizione dei mazzi, stelle e poste sono convenzioni tecniche dichiarate. **Vince il primo Magista che raggiunge 5 Gemme.** Il mazzo separato contiene [20 Boss provvisori](docs/PROVISIONAL_BOSSES.md) con nome e valori E/W/F/T/A: la carta resta coperta fino alla sfida, la vittoria assegna una Gemma e prepara il Boss successivo. Effetti e immagini Boss non sono disponibili e non vengono inventati. Non si dichiara raggiunto il 30% del catalogo ufficiale, il cui denominatore resta da definire.
+
+Ogni effetto di tipo **A** può essere attivato al massimo una volta per turno per ciascuna copia del Demone, anche se il Magista dispone ancora di azioni o ne ha ottenute di aggiuntive.
 
 ## Avvio
 
@@ -21,17 +31,17 @@ Aprire **http://127.0.0.1:2567**. Se PowerShell blocca `npm.ps1`, usare `npm.cmd
 Su Windows è disponibile anche `Avvia Demonicute.cmd`: installa le dipendenze se necessario, compila e avvia il server. Lasciare aperta la finestra durante la prova.
 
 1. Scegliere il nickname in Profilo.
-2. Creare una stanza scegliendo **Sfide TEST** oppure **Base**, 2–5 posti, visibilità e difficoltà dei bot. Riempire i posti liberi con bot o altri umani.
-3. Ogni umano seleziona Pronto. L'host avvia il test quando tutti sono pronti.
-4. Cliccare una carta per ingrandirla; usare i comandi esterni alla carta per evocare o attivare. Il turno termina con il comando dedicato, anche dopo aver consumato le due azioni.
-5. Nel preset Sfide TEST usare il pannello delle sfide: dichiarare Boss o avversario/posta, rispondere alle eventuali finestre Spostastelle, impegnare carta e alternativa coperte, sostituire le cime desiderate e selezionare Pronto. Il perdente sceglie la cima da rimandare nel mazzo quando la posta lo richiede.
-6. Il Boss si trova a sinistra del Limbo, in un cerchio con un pentagono rotante. Sono visibili orientamento, valori dei cinque lati e conteggi dettagliati. L'host può interrompere il test; il limite configurato termina la sessione senza vincitore della partita.
+2. Creare una stanza con il mazzo Demoni reali, oppure aprire il Tavolo manuale dal riquadro introduttivo. Il Tavolo manuale accetta 1–5 Magisti umani e non usa bot.
+3. Ogni umano seleziona Pronto. L'host avvia la partita quando tutti sono pronti.
+4. Cliccare una carta per ingrandirla; usare i comandi esterni alla carta per evocare o attivare. Il costo è pagato sommando i valori Tributo e rispettando il minimo elementale. Per esempio, una sola carta da 2 Fuoco paga BASAN.
+5. Quando JAKALOPE o BASAN richiedono una ricerca, scegliere fra le carte disponibili nel pannello privato. Le altre azioni attendono questa scelta.
+6. Per un duello scegliere avversario e posta, rispondere alle eventuali finestre Spostastelle, preparare le scelte coperte e selezionare Pronto. La partita termina quando un giocatore raggiunge 5 Gemme. L'host può interrompere il playtest.
 
 Per un secondo giocatore sullo stesso PC usare un altro profilo browser o una finestra privata. Due schede con lo stesso cookie rappresentano la stessa persona: la connessione più recente sostituisce quella precedente. Le stanze pubbliche sono ricercabili dal menu; le private richiedono il codice.
 
-**Per giocare online senza account:** pubblicare il progetto su GitHub e collegarlo a un Web Service Render. È inclusa la configurazione [`render.yaml`](render.yaml); seguire la [guida GitHub e Render](docs/DEPLOY_RENDER.md). Basta aprire il link HTTPS, scegliere un nickname e condividere il codice della stanza privata. In lobby l'host può usare **Chiudi stanza** per chiudere il tavolo e riportare tutti al menu.
+Per giocare online senza account sono inclusi [`render.yaml`](render.yaml) e la [guida GitHub e Render](docs/DEPLOY_RENDER.md). Dopo la pubblicazione basta aprire il link HTTPS, scegliere un nickname e condividere il codice della stanza privata. In lobby l'host può usare **Chiudi stanza** per riportare tutti al menu.
 
-`npm run dev` compila il server e avvia Vite per il frontend. Le modifiche client si aggiornano tramite Vite; riavviare il comando dopo modifiche server/motore. Il canale di aggiornamento Vite usa la porta separata 24678, configurabile con `HMR_PORT`. `npm start` usa il frontend compilato se presente.
+`npm run dev` compila il server e avvia Vite per il frontend. Le modifiche client si aggiornano tramite Vite; riavviare il comando dopo modifiche server/motore. Il canale Vite usa la porta separata 24678, configurabile con `HMR_PORT`. `npm start` usa il frontend compilato se presente.
 
 ## Verifiche e simulazioni
 
@@ -42,32 +52,31 @@ npm run build
 npm run test:browser
 npm run simulate -- --sessions 10 --players 3 --seed 42
 npm run simulate -- --replay artifacts/simulations/session-0001.replay.json
-npm run simulate -- --sessions 10 --players 3 --seed 42 --preset challenge-fixtures --max-turns 30 --out artifacts/simulations-challenges
-npm run simulate -- --replay artifacts/simulations-challenges/session-0001.replay.json
-npm run simulate -- --sessions 3 --players 3 --seed 42 --preset challenge-fixtures --reactions timeout --max-turns 12 --out artifacts/simulations-timeouts
 ```
 
-`npm test` comprende test del motore e integrazione con un server locale dedicato e client indipendenti. Il server di test viene avviato/chiuso automaticamente. I test browser richiedono Chrome o un eseguibile Chromium indicato da `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`; la configurazione prevista è in `playwright.config.ts`.
+Il simulatore da comando usa **author-playtest** per default e lo stesso motore delle stanze, senza browser né attese reali. Parametri principali: `--sessions`, `--players`, `--difficulty easy|medium|hard`, `--seed`, `--max-turns`, `--max-actions`, `--out`, `--reactions decide|timeout`. Con `timeout` avanza il tempo virtuale delle sole finestre facoltative. Una sessione può terminare a 5 Gemme oppure per un limite tecnico dichiarato.
 
-Verifiche 0.2.0: **84/84 test automatici**, typecheck e build superati; **8/8 test rete ripetuti** dopo il controllo `inputReady`; audit npm **0 vulnerabilità**. Browser finale: **9/9 superati** in circa 1,2 minuti, inclusi nuovo flusso Boss/duello, scelta coperta con rientro, posta mista, layout e assenza di sovrapposizioni. `npm start` 0.2.0 verificato localmente con health e preset disponibili. Playwright avvia per default un server dedicato su **2571**, con `NODE_ENV=test` e seed 42, distinto dal server ordinario su 2567; `TEST_BASE_URL` è un override esplicito per un server di test già preparato.
+I report JSON/CSV/testo distinguono transizioni, sfide, scelte, scarti e stop; i replay comprendono seed, comandi, avanzamenti del tempo e hash/versioni del codice, delle regole e del catalogo. Sono debug locale riservato, non dati pubblicati dal server. Un replay richiede versioni compatibili; i tempi misurano il calcolo, non la durata percepita online.
 
-Batch verificati: Sfide TEST **300 sfide in 10 sessioni**, timeout **36 sfide e 30 scadenze virtuali in 3 sessioni**, Base **3.000 turni e 4.176 comandi in 10 sessioni**, tutti senza errori. La prima sessione di ciascun batch è stata riprodotta identicamente. Dettagli e limiti in [COVERAGE](docs/COVERAGE.md).
+`npm test` include motore e integrazione con un server dedicato e client indipendenti. Playwright richiede Chrome o `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`; per default avvia un server di test su **2571**, distinto da quello ordinario su 2567. Il seed riproducibile resta confinato al processo di test.
 
-Il simulatore usa lo stesso motore delle stanze, senza browser né attese. Parametri: `--sessions`, `--players`, `--difficulty easy|medium|hard`, `--preset technical-fixtures|challenge-fixtures`, `--seed`, `--max-turns`, `--max-actions`, `--out`, `--reactions decide|timeout`. `timeout` fa avanzare il tempo virtuale fino alla scadenza delle sole reazioni facoltative. L’audit `--max-effects` misura eventi emessi per transizione (default 1 Base, 32 Sfide TEST), `--max-choices` attori con decisioni pendenti (0 Base, 5 Sfide TEST); sono limiti tecnici, non conteggi di effetti ufficiali. `max-actions` conta tutti i comandi accettati, inclusi preparazione e fine turno. Nelle stanze i limiti comandi sono 4 per turno configurato per Base, 40 per Sfide TEST.
+I vecchi preset `technical-fixtures` e `challenge-fixtures` sono conservati esclusivamente per le regressioni automatiche. Il server li accetta solo con **entrambi** `NODE_ENV=test` e `DEMONICUTE_ALLOW_FIXTURES=1`; non sono disponibili in produzione o nei normali menu. I test che ne hanno bisogno li richiedono esplicitamente.
 
-Nella cartella `--out` vengono prodotti JSON/CSV/testo del batch e replay per ogni sessione. I report distinguono sfide dichiarate/rifiutate/deviate/interrotte, poste, rotazioni, modificatori, sostituzioni, stelle prima/dopo, esiti, Gemme e rimozioni. I replay formato 2 contengono seed, comandi, avanzamenti del tempo, versione/hash del codice, regole e catalogo: sono debug privato, non pubblicato dal server. Le versioni precedenti richiedono il codice con cui furono generate. I tempi misurano il calcolo, non la durata percepita online; le vittorie dei confronti sono separate dalla vittoria della partita e non attestano bilanciamento ufficiale.
+Le verifiche della 0.3.9 sono registrate nel [CHANGELOG](docs/CHANGELOG.md); gli esiti precedenti restano storici.
 
-## Regole e contenuti
+## Regole, fonti e limiti
 
-Il preset Base conserva come proposte GDD: 2 azioni, 4 slot, Pile massimo 3, Limbo 5 e mano iniziale 5. Pesca singola, pagamento esatto con risorse generiche, limite mano 20, quantità dei mazzi e assenza di Famigli/Fato sono **fixture tecniche**, non decisioni dell'autore. Gli effetti E, A e P presenti sono esempi funzionanti. Sfide TEST aggiunge un setup di prova con due Pile da due Demoni e una Gemma per partecipante; usa mazzi e Boss sintetici descritti nelle convenzioni del tavolo e in `src/content/challenges.ts`.
+Il pagamento somma i valori Tributo: il totale deve raggiungere almeno il costo e rispettare il minimo dell'elemento richiesto; **Etere soddisfa qualunque minimo come jolly**. Il sovrapagamento è consentito senza resto: tutte le Risorse selezionate vengono scartate e l'energia eccedente è persa. Il server valida il pagamento indipendentemente dalla proposta del client e la selezione automatica minimizza prima l'eccedenza, poi conserva Spostastelle e modificatori strategicamente più preziosi. Magie e Manufatti non sono ancora pagamenti giocabili; la loro priorità sarà applicata quando entreranno nel catalogo attivo. Le ricerche obbligatorie rivelano solo al proprietario i tipi e le quantità disponibili, senza ordine del mazzo o identificativi delle copie nascoste.
 
-Il conteggio elementale applica giallo > X > modifiche numeriche, per singolo Demone e con minimo zero. Gli effetti sono globali, il confronto riguarda i soli partecipanti. Le carte modificatore vengono scartate senza abilità principale. Una scelta coperta e la sua alternativa restano private anche dopo un rientro. Le sostituzioni avvengono nella stessa Pila, senza azioni né Entrata, e Pronto le blocca prima della risposta avversaria/Boss.
+Il setup di prova usa 16 copie tecniche di ciascuna delle 60 identità Demone, 120 Risorse distribuite ciclicamente tra le 46 varianti, mano iniziale 5, Limbo 5, 4 postazioni e massimo 3 Demoni per Pila, 2 azioni per turno e mano massima 20. Non ci sono Pile iniziali; ogni partecipante inizia con una Gemma da una riserva di 60. Ogni Magista riceve un elemento casuale distinto, ordinato in senso orario secondo il ciclo Etere → Acqua → Fuoco → Terra → Aria. Queste quantità non costituiscono una lista mazzo ufficiale o una misura del bilanciamento.
 
-Restano da definire per il percorso ufficiale: riferimento delle stelle protette rispetto ai passivi, formula `−1 per Gemma` (bloccata), mazzo/formula della risposta Boss e dati dei lati, dettagli delle poste e dei pareggi, priorità/catene delle interruzioni. Le convenzioni TEST su questi punti non li trasformano in regole confermate. Il Boss geometrico ha cinque lati di prova; nessun valore o passivo di Ymir è stato dedotto da un’immagine mancante.
+Nei duelli il conteggio elementale applica protezione gialla > X > modifiche numeriche, per singolo Demone e con minimo zero. Le scelte coperte restano private anche dopo un rientro. Le sostituzioni avvengono nella stessa Pila, senza azioni né Entrata; Pronto le blocca prima della risposta. Poste, pareggio, priorità e riferimento delle stelle protette rispetto ai passivi conservano le convenzioni dichiarate nel [perimetro del playtest](docs/REAL_DEMON_PLAYTEST.md).
 
-La cartella `esempi di carte` contiene il PDF Tributo, due JPEG e i nuovi originali in `DEMONICUTE 2026_SFIDE`: 90 carte PNG e il workbook Tributi. La galleria presenta 60 riferimenti con 181 immagini/varianti conservate, fonte e stato dell'implementazione. Per la nuova pagina Demoni prevalgono la lista incollata dall'autore e il JSON indicato per i soli costi, conservati in `docs/sources`. Non si usano immagini ufficiali per rappresentare effetti sintetici delle fixture.
+Sono esclusi 10 Elementi con modificatore Gemma incompleto, 14 varianti Spostastelle, Magie e Manufatti. Lo Spostastelle 31 può ruotare i Boss provvisori e, nei duelli, rifiutare o deviare con la pescata prevista dal testo. Nessuna carta esclusa viene distribuita con un effetto cancellato.
 
-Fonti, ambiguità, manifest e copertura sono in [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/RULES_MATRIX.md](docs/RULES_MATRIX.md) e [docs/COVERAGE.md](docs/COVERAGE.md). [Addendum 1](docs/addendum-1.md) prevale sui punti incompatibili della [specifica iniziale](docs/specification.md). I soli chiarimenti ancora necessari sono nell’[audit Addendum](docs/ADDENDUM_1_AUDIT.md); avanzamento in [PLAN.md](PLAN.md). Il vecchio `../demo` e i materiali originali non sono modificati.
+Per i Demoni prevalgono la lista incollata dall'autore e le successive conferme esplicite dei soli campi indicati. Il JSON autorizzato fornisce i 39 costi già associati; il workbook completa i costi assenti e i riferimenti sprite. Per le Risorse collegate sono trascritti i PNG originali, preservando le varianti dei pentagoni. La galleria conserva i 60 gruppi/riferimenti e le 181 immagini: questi numeri non sono equivalenti ai tipi meccanici attivi.
+
+Fonti e dipendenze sono in [SOURCE_AUDIT](docs/SOURCE_AUDIT.md), [RULES_MATRIX](docs/RULES_MATRIX.md), [COVERAGE](docs/COVERAGE.md), [REAL_DEMON_PLAYTEST](docs/REAL_DEMON_PLAYTEST.md) e [REAL_RESOURCE_AUDIT](docs/REAL_RESOURCE_AUDIT.md). L'[Addendum 1](docs/addendum-1.md) prevale sui punti incompatibili della [specifica iniziale](docs/specification.md). Il prototipo `../demo` e i materiali originali restano in sola lettura.
 
 ## Architettura e sessioni
 
@@ -82,7 +91,7 @@ Il server usa un cookie casuale HttpOnly/SameSite Strict; l'ID pubblico e il nic
 
 La disconnessione di un umano o dell'host sospende l'avanzamento. Il server aspetta la presentazione degli eventi a tutti prima della mossa successiva; un client in ritardo porta a una pausa esplicita. Non si sostituiscono automaticamente persone con bot. L'host può chiudere il test. Seed, ordine dei mazzi e mani avversarie non sono inviati nelle viste di rete.
 
-Il clock delle reazioni conta solo tempo attivo, escludendo presentazione e pause. La finestra facoltativa dura 5 secondi; preparazione e scelta obbligatoria del perdente non scadono automaticamente. I bot decidono anche fuori turno dalla sola propria vista filtrata. I test di rete usano `NODE_ENV=test` e `DEMONICUTE_TEST_SEED=42` nel processo dedicato: questo seed non è accettato dalle API né usato in produzione.
+Il clock delle reazioni conta solo tempo attivo, escludendo presentazione e pause. Tutti ricevono priorità in senso orario; ogni risposta riavvia il giro, che termina dopo un’orbita completa senza risposte. La finestra facoltativa dura 5 secondi; preparazione e scelta obbligatoria del perdente non scadono automaticamente. I bot decidono anche fuori turno dalla sola propria vista filtrata. I test di rete usano `NODE_ENV=test` e `DEMONICUTE_TEST_SEED=42` nel processo dedicato: questo seed non è accettato dalle API né usato in produzione.
 
 ## Server remoto
 
@@ -95,3 +104,8 @@ Per le prove coordinate non servono registrazione o database. **Riavvii e deploy
 I controlli HTTP verificano il cookie e i permessi anche prima della prenotazione di un posto Colyseus. Limiti tecnici: 300 richieste API al minuto per sessione (prima del cookie, per indirizzo del collegamento), 30 tentativi matchmaking al minuto per sessione, corpo HTTP massimo 8 KiB e WebSocket massimo 16 KiB. I controlli di salute restano disponibili anche quando una sessione supera la quota. Non si usano header IP inviati dal browser per identificare i giocatori.
 
 Le API Colyseus sono state confrontate con la [documentazione server](https://docs.colyseus.io/server), [autenticazione](https://docs.colyseus.io/auth/room) e [SDK](https://docs.colyseus.io/sdk). Le versioni esatte sono nel lockfile; gli override `nanoid` e `qs` mantengono le dipendenze transitive alle versioni corrette verificate con il progetto.
+## Helper bot Python
+
+`bots.ai` provides a tiny negamax-based bot that can be reused across games by
+implementing the `GameState` protocol. See `tests/test_ai.py` for an example
+Tic-Tac-Toe implementation and how the bot chooses strong moves.

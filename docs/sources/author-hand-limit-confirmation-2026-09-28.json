@@ -1,0 +1,9 @@
+{
+  "date": "2026-09-28",
+  "language": "it",
+  "source": "author chat confirmation",
+  "statement": "limite carte in mano di 6",
+  "normalizedRule": {
+    "maximumHandSize": 6
+  }
+}

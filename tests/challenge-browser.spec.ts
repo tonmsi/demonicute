@@ -83,7 +83,8 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
   try {
     await openHome(page, 'Host Sfide QA');
     await page.locator('[data-page="create"]').click();
-    await expect(page.locator('select[name="presetId"]')).toHaveValue('challenge-fixtures');
+    await expect(page.locator('select[name="presetId"]')).toHaveCount(0);
+    await expect(page.locator('#create-form')).toContainText('Tom Beta');
     await page.getByRole('button', { name: 'Annulla', exact: true }).click();
     const created = await createFastRoom(page, 2, 0, 'Sfide due browser QA');
     await openHome(guest, 'Ospite Sfide QA');
@@ -105,8 +106,9 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await command(page, 'challengeShift', 'Ruota il Boss');
     await expect(page.locator('.boss-arena')).toHaveAttribute('data-boss-orientation', '1');
     await expect(guest.locator('.boss-arena')).toHaveAttribute('data-boss-orientation', '1');
-    await expect(page.locator('.boss-active-side')).toContainText('Lato II');
-    await expect(page.locator('.boss-active-side')).toContainText('6 ★ Fuoco');
+    await expect(page.locator('.boss-active-side')).toContainText('Host Sfide QA');
+    await expect(page.locator('.boss-center-value')).toHaveText('6 ★');
+    await expect(page.locator('.boss-change')).toContainText('4 → 6 ★');
     await expect(page.locator('.boss-rotor')).toHaveAttribute('style', /--boss-to:72deg/);
     await expect.poll(async () => page.locator('.boss-side-node').evaluateAll(nodes => {
       const selected = nodes.find(node => node.classList.contains('selected'))!.getBoundingClientRect();
@@ -130,7 +132,7 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await page.locator('.last-challenge .count-detail').first().locator('summary').click();
     await expect(page.locator('.last-challenge .star-breakdown').first()).toBeVisible();
     await expect(page.locator('.last-challenge')).toContainText('Modifiche ignorate');
-    await expect(page.locator('.action-panel > .hint').first()).toHaveText('1 / 2 azioni disponibili');
+    await expect(page.locator('.action-panel > .hint').first()).toHaveText('1 azione disponibile');
     await page.screenshot({ path: 'artifacts/browser/challenge-boss-result.png', fullPage: true });
 
     // Declare the stake before any secret decision. The guest acts outside the host's turn.
@@ -138,14 +140,14 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await command(page, 'challengeMagist', 'posta 2 tesori');
     await expect(page.locator('.challenge-panel')).toHaveAttribute('data-challenge-phase', 'preparation');
     await expect(guest.locator('.challenge-panel')).toHaveAttribute('data-challenge-phase', 'preparation');
-    await expect(page.locator('.action-panel > .hint').first()).toHaveText('0 / 2 azioni disponibili');
+    await expect(page.locator('.action-panel > .hint').first()).toHaveText('0 azioni disponibili');
 
     await page.locator('[data-challenge-section="replace-piles"] > summary').click();
     const handBeforeReplacements = await page.locator('.self-station .hand .card').count();
     await command(page, 'challengeReplace', 'Slot 1');
     await command(page, 'challengeReplace', 'Slot 2');
     await expect(page.locator('.self-station .hand .card')).toHaveCount(handBeforeReplacements);
-    await expect(page.locator('.action-panel > .hint').first()).toHaveText('0 / 2 azioni disponibili');
+    await expect(page.locator('.action-panel > .hint').first()).toHaveText('0 azioni disponibili');
     await expect(page.locator('.challenge-panel')).toContainText('Sostituzioni effettuate: Host Sfide QA, Slot 1; Host Sfide QA, Slot 2');
     await guest.locator('[data-challenge-section="replace-piles"] > summary').click();
     await command(guest, 'challengeReplace', 'Slot 1');
@@ -171,8 +173,8 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await expect(page.locator('.challenge-panel')).toContainText('Host Sfide QA vince la sfida');
     await expect(guest.locator('.challenge-panel [data-challenge-action="challengeLoseDemon"]')).toHaveCount(2);
     await expect(page.locator('.challenge-panel [data-challenge-action="challengeLoseDemon"]')).toHaveCount(0);
-    await expect(guest.locator('.self-station .gem-count')).toHaveText('◇ 0');
-    await expect(page.locator('.self-station .gem-count')).toHaveText('◇ 2');
+    await expect(guest.locator('.self-station .gem-count')).toHaveText('◇ 0/5');
+    await expect(page.locator('.self-station .gem-count')).toHaveText('◇ 2/5');
     await command(guest, 'challengeLoseDemon', 'Demone Fuoco');
     await expect(guest.locator('.self-station .pile[data-pile-slot="0"] .pile-count').last()).toHaveText('1 / 3 carte');
     await expect(page.locator('.self-station .pile[data-pile-slot="0"] .pile-count').last()).toHaveText('2 / 3 carte');

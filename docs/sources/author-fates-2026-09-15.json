@@ -1,0 +1,15 @@
+{
+  "date": "2026-09-15",
+  "kind": "explicit-author-card-list",
+  "cards": [
+    {
+      "nome": "Buon Samaritano",
+      "descrizione": "Dai una carta a un altro magista."
+    },
+    {
+      "nome": "Santa Inquisizione",
+      "descrizione": "Rimetti un tuo demone attivo nel mazzo"
+    }
+  ],
+  "authorityBoundary": "La fonte fornisce soltanto nome e descrizione. Quantità, grafica e dettagli tecnici di risoluzione non sono dati dell'autore e devono restare dichiarati separatamente."
+}

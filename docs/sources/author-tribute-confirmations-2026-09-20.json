@@ -1,0 +1,33 @@
+{
+  "date": "2026-09-20",
+  "kind": "explicit_author_confirmation",
+  "workbook": "author-tributes-2026-09-20.xlsx",
+  "sheet": "rifornimenti",
+  "confirmations": {
+    "stoppastella_value": {
+      "cells": "B60:B62",
+      "answerRaw": "2 Etere",
+      "value": 2,
+      "element": "Etere"
+    },
+    "gem_scope": {
+      "answerRaw": "+1 oppure +2 stelle al conto generale per ogni gemma posseduta da quel magista",
+      "interpretation": "Apply the modifier once to each Magista's total, counting that Magista's own Gems, not once per Demon."
+    },
+    "gem_sign_followup": {
+      "rows": [22, 27],
+      "answerRaw": "−2 stelle per ogni propria Gemma, come nel foglio",
+      "amount": -2
+    },
+    "hocus_scope": {
+      "row": 47,
+      "answerRaw": "Solo fra le proprie pile",
+      "interpretation": "Move up to two inactive Demons between the owner's piles, under the destination's active Demon."
+    },
+    "mix_payment": {
+      "source": "Earlier user message in the same task",
+      "answerRaw": "nei mix quando la scarti la carta puo valere come tibuto per un elemento o per un altro, quindi mix1 e mix6 virutalmente sono la stessa carta e valgono o 3 aria oppure 3 acqua",
+      "interpretation": "The full value of each Mix pays as one of its two elements; it is never split or added twice."
+    }
+  }
+}

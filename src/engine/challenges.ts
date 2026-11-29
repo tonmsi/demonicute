@@ -1,7 +1,15 @@
+import { isAuthorPreset, TOM_NO_ARTIFACTS } from '../shared/game.js';
 import type { BossView, CardInstance, ChallengeModifier, ChallengeView, GameAction, PlayerStarCount, StarBreakdown } from '../shared/game.js';
 import { CARD_DEFINITIONS, PRESET } from '../content/catalog.js';
 import { CHALLENGE_BLOCKERS, CHALLENGE_POLICY, REACTION_MS } from '../content/challenges.js';
 import type { GameState, PlayerState } from './index.js';
+import { passiveStars } from './author-effects.js';
+import { AUTHOR_PLAYTEST_BLOCKERS, TOM_NO_ARTIFACTS_BLOCKERS } from '../content/author-playtest.js';
+import { random, shuffle } from './rng.js';
+import { releaseActiveDemonMutable } from './demon-release.js';
+import { artifactSources, artifactEffect } from './payments.js';
+import { bossSideIndex } from '../shared/boss.js';
+import { aleHas, aleHasBoss, asleepCount, aleHandLimit } from './ale-effects.js';
 
 export interface ChallengeState extends Omit<ChallengeView, 'ownCommit'> {
   commitments: Record<string, { cardId: string | null; elementChoice?: string }>;
@@ -28,17 +36,29 @@ export function countElementalStars(input: { cardId: string; definitionId: strin
     final: protectedStars ? input.reference : zero ? 0 : Math.max(0, input.reference + numeric),
   };
 }
-export function countPlayerStars(player: Pick<PlayerState, 'id' | 'piles'>, modifiers: ChallengeModifier[] = []): PlayerStarCount {
-  const demons = player.piles.flatMap(pile => {
-    const card = pile.at(-1);
-    if (!card) return [];
+export function countPlayerStars(player: Pick<PlayerState, 'id' | 'piles'> & Partial<Pick<PlayerState, 'gems' | 'temporaryTotalStars' | 'acquiredBosses' | 'element' | 'familiar'>>, modifiers: ChallengeModifier[] = []): PlayerStarCount {
+  const countSleeping = aleHas(player, 'belfagor');
+  const ymirBonus = aleHasBoss(player, 'ymir') ? asleepCount(player) : 0;
+  const demons = player.piles.flatMap(pile => pile.flatMap((card, index) => {
+    const active = index === pile.length - 1 && !card.blocked;
+    if (!active && !(countSleeping && card.blocked) && (index < pile.length - 1 || card.definitionId.startsWith('ale-'))) return [];
     const definition = CARD_DEFINITIONS[card.definitionId];
-    const passive = definition.effect === 'passive-star' ? 1 : 0;
-    return [countElementalStars({ cardId: card.instanceId, definitionId: card.definitionId, element: definition.element, printed: definition.stars, passive, reference: definition.stars + passive }, modifiers)];
-  });
-  return { playerId: player.id, before: demons.reduce((sum, card) => sum + card.reference, 0), after: demons.reduce((sum, card) => sum + card.final, 0), demons };
+    const passive = active ? passiveStars(player, pile) + (definition.element === player.element ? ymirBonus : 0) : 0;
+    const base = !active && !countSleeping ? 0 : card.temporaryBaseStars ?? definition.stars;
+    const manual = !active && !countSleeping ? 0 : (card.bonusStars ?? 0) + (card.temporaryBonusStars ?? 0);
+    return [countElementalStars({ cardId: card.instanceId, definitionId: card.definitionId, element: definition.element, printed: base + manual, passive, reference: base + manual + passive }, modifiers)];
+  }));
+  if (player.familiar && !player.familiar.blocked) {
+    const card = player.familiar, definition = CARD_DEFINITIONS[card.definitionId];
+    const passive = 0;
+    demons.push(countElementalStars({ cardId: card.instanceId, definitionId: card.definitionId, element: definition.element, printed: definition.stars, passive, reference: definition.stars + passive }, modifiers));
+  }
+  const gemAdjustment = modifiers.reduce((sum, modifier) => sum + (modifier.kind === 'per-gem' ? modifier.amount * (player.gems?.length ?? 0) : 0), 0);
+  const ownActive = player.piles.filter(p => p.at(-1) && !p.at(-1)!.blocked && CARD_DEFINITIONS[p.at(-1)!.definitionId].element === player.element).length;
+  const chtulu = aleHasBoss(player, 'chtulu') && ownActive >= 2 ? 2 : 0;
+  const temporaryAdjustment = (player.temporaryTotalStars ?? 0) + chtulu;
+  return { playerId: player.id, before: demons.reduce((sum, card) => sum + card.reference, 0) + temporaryAdjustment, after: demons.reduce((sum, card) => sum + card.final, 0) + gemAdjustment + temporaryAdjustment, demons, ...(gemAdjustment ? { gemAdjustment } : {}), ...(temporaryAdjustment ? { temporaryAdjustment } : {}) };
 }
-const hasShifter = (player: PlayerState): boolean => player.hand.some(card => CARD_DEFINITIONS[card.definitionId].starshifter);
 const treasureCount = (player: PlayerState): number => player.gems.length + player.piles.filter(pile => pile.length).length + player.hand.length;
 function stakePlan(player: PlayerState, quantity: number): { gems: number; demons: number; hand: number } {
   const gems = Math.min(quantity, player.gems.length);
@@ -47,6 +67,7 @@ function stakePlan(player: PlayerState, quantity: number): { gems: number; demon
 }
 export function mayDeclareDuel(state: GameState, attacker: PlayerState, defender: PlayerState, quantity: number): boolean {
   if (attacker.id === defender.id || treasureCount(attacker) < quantity || treasureCount(defender) < quantity) return false;
+  if (isAuthorPreset(state.presetId)) return true;
   return attacker.hand.length + stakePlan(defender, quantity).hand <= PRESET.handLimit && defender.hand.length + stakePlan(attacker, quantity).hand <= PRESET.handLimit;
 }
 export function challengeView(state: GameState, viewerId: string): ChallengeView | null {
@@ -57,29 +78,53 @@ export function challengeView(state: GameState, viewerId: string): ChallengeView
 }
 function shiftActions(state: GameState, player: PlayerState): GameAction[] {
   const challenge = state.challenge!;
+  if (challenge.starshiftersBlocked) return [];
+  if (state.presetId === 'ale-beta') {
+    const attacker = state.players.find(p => p.id === challenge.attackerId)!;
+    if (challenge.kind === 'boss' && attacker.aleTurn?.forbiddenPlayerId === player.id) return [];
+    if (challenge.kind === 'boss' && aleHas(attacker, 'puka')) {
+      const index = state.players.indexOf(attacker), n = state.players.length;
+      if (player.id !== state.players[(index + 1) % n].id && player.id !== state.players[(index + n - 1) % n].id) return [];
+    }
+  }
   const actions: GameAction[] = [];
   for (const card of player.hand) {
     const definition = CARD_DEFINITIONS[card.definitionId];
     if (!definition.starshifter) continue;
-    if (challenge.kind === 'boss') actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'rotate' });
-    else if (player.id === challenge.defenderId && definition.starshifter.refuseOrRedirectAndDraw && state.supply.length > 0 && player.hand.length <= PRESET.handLimit) {
-      actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'refuse' });
-      for (const target of state.players) if (target.id !== player.id && mayDeclareDuel(state, state.players.find(candidate => candidate.id === challenge.attackerId)!, target, challenge.stake!)) actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'redirect', targetId: target.id });
+    const shifter = definition.starshifter;
+    if (challenge.kind === 'boss') {
+      if (shifter.rotationSteps) for (const steps of shifter.rotationSteps) actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'rotate', steps });
+      else actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'rotate' });
+    } else if (player.id === challenge.defenderId && (!shifter.refuseOrRedirectAndDraw || state.supply.length > 0) && player.hand.length <= aleHandLimit(player)) {
+      if ((shifter.canRefuse ?? shifter.refuseOrRedirectAndDraw) && !aleHasBoss(state.players.find(p => p.id === challenge.attackerId)!, 'lucifero')) actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'refuse' });
+      if (shifter.canRedirect ?? shifter.refuseOrRedirectAndDraw) for (const target of state.players) if (target.id !== player.id && mayDeclareDuel(state, state.players.find(candidate => candidate.id === challenge.attackerId)!, target, challenge.stake!)) actions.push({ type: 'challengeShift', cardId: card.instanceId, mode: 'redirect', targetId: target.id });
     }
   }
   return actions;
+}
+function challengeMagicActions(state: GameState, player: PlayerState): Extract<GameAction, { type: 'challengeMagic' }>[] {
+  const challenge = state.challenge!;
+  if (challenge.kind !== 'boss') return [];
+  if (state.presetId === 'ale-beta' && state.players.find(p => p.id === challenge.attackerId)?.aleTurn?.forbiddenPlayerId === player.id) return [];
+  return player.hand.flatMap(card => {
+    const effect = CARD_DEFINITIONS[card.definitionId].effect;
+    if (effect === 'author-magic-venerare' && challenge.phase === 'intervention') return [{ type: 'challengeMagic' as const, cardId: card.instanceId }];
+    if (effect === 'author-magic-geomanzia' && challenge.phase === 'intervention') return [{ type: 'challengeMagic' as const, cardId: card.instanceId }];
+    return [];
+  });
 }
 export function challengeLegalActions(state: GameState, viewerId: string): GameAction[] {
   const challenge = state.challenge;
   const player = state.players.find(player => player.id === viewerId);
   if (!challenge || !player || state.phase !== 'playing') return [];
-  if (challenge.phase === 'intervention') return challenge.window?.actorId === viewerId ? [...shiftActions(state, player), { type: 'challengePass' }] : [];
+  if (challenge.phase === 'intervention') return challenge.window?.actorId === viewerId ? [...shiftActions(state, player), ...challengeMagicActions(state, player), { type: 'challengePass' }] : [];
+  const interruptingMagics = challengeMagicActions(state, player);
   if (challenge.phase === 'stake') {
-    if (challenge.result?.loserId !== viewerId) return [];
-    return player.piles.flatMap((pile, slot): GameAction[] => pile.length && !challenge.lostSlots.includes(slot) ? [{ type: 'challengeLoseDemon', cardId: pile.at(-1)!.instanceId }] : []);
+    if (challenge.result?.loserId !== viewerId) return interruptingMagics;
+    return [...interruptingMagics, ...player.piles.flatMap((pile, slot): GameAction[] => pile.length && !challenge.lostSlots.includes(slot) ? [{ type: 'challengeLoseDemon', cardId: pile.at(-1)!.instanceId }] : [])];
   }
-  if (!challenge.participantIds.includes(viewerId) || challenge.readyIds.includes(viewerId)) return [];
-  const actions: GameAction[] = [];
+  if (!challenge.participantIds.includes(viewerId) || challenge.readyIds.includes(viewerId)) return interruptingMagics;
+  const actions: GameAction[] = [...interruptingMagics];
   if (!Object.hasOwn(challenge.commitments, viewerId)) {
     actions.push({ type: 'challengeCommit', cardId: null });
     for (const card of player.hand) {
@@ -97,7 +142,20 @@ function beginPreparation(state: GameState, now: number): void {
   const challenge = state.challenge!;
   challenge.phase = 'preparation';
   delete challenge.window;
+  for (const playerId of challenge.participantIds) {
+    const player = state.players.find(candidate => candidate.id === playerId)!;
+    if (artifactSources(player).some(c => artifactEffect(c) === 'author-artifact-necronomicon')) {
+      const blocked = [...player.piles.flat(), ...(player.familiar ? [player.familiar] : [])].filter(card => card.blocked);
+      for (const card of blocked) { delete card.blocked; delete card.karmaCircleId; }
+      if (blocked.length) challengeEvent(state, 'artifactPassive', `Necronomicon risveglia ${blocked.length} ${blocked.length === 1 ? 'Demone' : 'Demoni'} quando ${player.name} accetta la sfida.`, now, player.id, { challengeId: challenge.id, cardIds: blocked.map(card => card.instanceId) });
+    }
+  }
   challengeEvent(state, 'challengePreparation', 'Preparazione: scelte coperte e sostituzioni nelle proprie Pile; nessuna scadenza della scelta obbligatoria.', now, undefined, { challengeId: challenge.id, participantIds: challenge.participantIds, bossOrientation: state.boss?.orientation });
+}
+function clockwiseReactionOrder(state: GameState, actorId: string, includeActor: boolean): string[] {
+  const actorIndex = state.players.findIndex(player => player.id === actorId);
+  if (actorIndex < 0) return [];
+  return state.players.map((_, offset) => state.players[(actorIndex + offset + (includeActor ? 0 : 1)) % state.players.length].id);
 }
 function nextWindow(state: GameState, now: number): void {
   const challenge = state.challenge!;
@@ -105,32 +163,34 @@ function nextWindow(state: GameState, now: number): void {
   while (challenge.reactionQueue.length) {
     const actorId = challenge.reactionQueue.shift()!;
     const player = state.players.find(player => player.id === actorId)!;
-    if (!shiftActions(state, player).length) continue;
+    if (!shiftActions(state, player).length && !challengeMagicActions(state, player).length) continue;
     challenge.window = { actorId, expiresAt: now + REACTION_MS, durationMs: REACTION_MS };
-    challengeEvent(state, 'challengeWindow', 'Finestra facoltativa Spostastelle: 5 secondi di tempo di gioco.', now, actorId, { challengeId: challenge.id, expiresAt: challenge.window.expiresAt });
+    challengeEvent(state, 'challengeWindow', `Finestra facoltativa di reazione: ${REACTION_MS / 1000} secondi di tempo di gioco.`, now, actorId, { challengeId: challenge.id, expiresAt: challenge.window.expiresAt });
     return;
   }
   beginPreparation(state, now);
 }
 export function declareChallengeMutable(state: GameState, actorId: string, action: Extract<GameAction, { type: 'challengeBoss' | 'challengeMagist' }>, now: number): void {
   const duel = action.type === 'challengeMagist';
+  const authorCards = isAuthorPreset(state.presetId);
+  if (!duel && state.boss?.provisional) state.boss.revealed = true;
   state.challenge = {
     id: `challenge-${state.challengeHistory.length + 1}`, kind: duel ? 'duel' : 'boss', phase: 'intervention', attackerId: actorId,
     ...(duel ? { defenderId: action.targetId!, stake: action.stake! } : {}), participantIds: duel ? [actorId, action.targetId!] : [actorId],
     committedIds: [], readyIds: [], revealed: [], counts: [], substitutions: [], rotations: [], remainingDemonLosses: 0,
-    policy: 'challenge-fixtures/Addendum-1; aperti risolti soltanto dalle policy tecniche pubbliche', blockedDependencies: [...CHALLENGE_BLOCKERS],
-    commitments: {}, reactionQueue: duel ? [action.targetId!] : state.players.filter(hasShifter).map(player => player.id), lostSlots: [], handLosses: 0,
+    policy: `${state.presetId}/Addendum-1; aperti risolti soltanto dalle policy tecniche pubbliche`, blockedDependencies: [...(state.presetId === 'ale-beta' ? [] : state.presetId === TOM_NO_ARTIFACTS ? TOM_NO_ARTIFACTS_BLOCKERS : authorCards ? AUTHOR_PLAYTEST_BLOCKERS : CHALLENGE_BLOCKERS)],
+    commitments: {}, reactionQueue: clockwiseReactionOrder(state, actorId, true), lostSlots: [], handLosses: 0,
   };
-  challengeEvent(state, 'challengeDeclared', duel ? `Duello dichiarato: posta ${action.stake} tesori.` : 'Sfida al Boss dichiarata.', now, actorId, { challengeId: state.challenge.id, kind: state.challenge.kind, participantIds: state.challenge.participantIds, ...(duel ? { stake: action.stake } : {}), fixture: true });
+  challengeEvent(state, 'challengeDeclared', duel ? `Duello dichiarato: posta ${action.stake} tesori.` : `Sfida dichiarata: ${state.boss?.name ?? 'Boss'}.`, now, actorId, { challengeId: state.challenge.id, kind: state.challenge.kind, participantIds: state.challenge.participantIds, ...(duel ? { stake: action.stake } : {}), fixture: !authorCards, ...(state.boss?.provisional ? { bossId: state.boss.id, provisional: true } : {}) });
   nextWindow(state, now);
 }
 function rotateBoss(state: GameState, actorId: string, steps: number, source: 'intervention' | 'boss-response', now: number): void {
   const boss = state.boss!;
   const from = boss.orientation;
-  boss.orientation = (from + steps) % boss.sides.length;
+  boss.orientation = (from + steps + boss.sides.length) % boss.sides.length;
   const rotation = { actorId, from, to: boss.orientation, source };
   state.challenge!.rotations.push(rotation);
-  challengeEvent(state, 'bossRotated', `Il Boss ruota di ${steps} posizione/i in senso orario: lato ${boss.sides[boss.orientation].label}.`, now, actorId, { challengeId: state.challenge!.id, ...rotation });
+  challengeEvent(state, 'bossRotated', `Il Boss ruota di ${Math.abs(steps)} posizione/i in senso ${steps < 0 ? 'antiorario' : 'orario'}: lato ${boss.sides[boss.orientation].label}.`, now, actorId, { challengeId: state.challenge!.id, ...rotation });
 }
 function completeChallenge(state: GameState, now: number): void {
   const challenge = state.challenge!;
@@ -145,13 +205,15 @@ function transferHandAndFinish(state: GameState, now: number): void {
   if (challenge.handLosses) {
     const loser = state.players.find(player => player.id === result.loserId)!;
     const winner = state.players.find(player => player.id === result.winnerId)!;
-    const selected = [...loser.hand].sort((a, b) => a.instanceId.localeCompare(b.instanceId)).slice(0, challenge.handLosses);
+    const candidates = [...loser.hand].sort((a, b) => a.instanceId.localeCompare(b.instanceId));
+    const selected: CardInstance[] = [];
+    for (let index = 0; index < challenge.handLosses; index++) selected.push(candidates.splice(isAuthorPreset(state.presetId) ? Math.floor(random(state) * candidates.length) : 0, 1)[0]);
     const ids = new Set(selected.map(card => card.instanceId));
     loser.hand = loser.hand.filter(card => !ids.has(card.instanceId));
     winner.hand.push(...selected);
     const transfer = { from: loser.id, to: winner.id, count: selected.length };
     result.handTransfers.push(transfer);
-    challengeEvent(state, 'challengeHandTransferred', `${selected.length} carte della mano trasferite secondo la policy fixture; identità riservate.`, now, loser.id, { challengeId: challenge.id, ...transfer });
+    challengeEvent(state, 'challengeHandTransferred', `${selected.length} carte della mano trasferite secondo la policy tecnica; identità riservate.`, now, loser.id, { challengeId: challenge.id, ...transfer });
   }
   completeChallenge(state, now);
 }
@@ -161,11 +223,11 @@ function resolveStake(state: GameState, now: number): void {
   const loser = state.players.find(player => player.id === result.loserId)!;
   const winner = state.players.find(player => player.id === result.winnerId)!;
   const plan = stakePlan(loser, challenge.stake!);
-  if (treasureCount(loser) < challenge.stake! || winner.hand.length + plan.hand > PRESET.handLimit) {
+  if (treasureCount(loser) < challenge.stake! || ((!isAuthorPreset(state.presetId)) && winner.hand.length + plan.hand > PRESET.handLimit)) {
     result.outcome = 'interrupted';
     delete result.winnerId;
     delete result.loserId;
-    challengeEvent(state, 'challengeInterrupted', 'Risoluzione posta bloccata: disponibilità/capienza insufficiente secondo la policy fixture; nessun trasferimento.', now, undefined, { challengeId: challenge.id });
+    challengeEvent(state, 'challengeInterrupted', 'Risoluzione posta bloccata: disponibilità/capienza insufficiente secondo la policy tecnica; nessun trasferimento.', now, undefined, { challengeId: challenge.id });
     completeChallenge(state, now);
     return;
   }
@@ -199,7 +261,7 @@ function revealAndResolve(state: GameState, now: number): void {
     if (card) state.discard.push(card);
     challenge.revealed.push({ actorId, source: 'player', card, ...(commitment.elementChoice ? { elementChoice: commitment.elementChoice } : {}), ...(normalizedModifier(card, commitment.elementChoice) ? { modifier: normalizedModifier(card, commitment.elementChoice) } : {}) });
   }
-  if (challenge.kind === 'boss') {
+  if (challenge.kind === 'boss' && state.bossDeck.length) {
     const card = state.bossDeck.shift()!;
     bossResponse = card;
     state.discard.push(card);
@@ -211,7 +273,7 @@ function revealAndResolve(state: GameState, now: number): void {
       const attacker = state.players.find(player => player.id === challenge.attackerId)!;
       for (const candidate of definition.modifier.elements) {
         const modifiers = [...challenge.revealed.flatMap(item => item.modifier ? [item.modifier] : []), normalizedModifier(card, candidate)!];
-        const margin = countPlayerStars(attacker, modifiers).after - bossCount(state.boss!, modifiers).final;
+        const margin = countPlayerStars(attacker, modifiers).after - bossCount(state.boss!, modifiers, attacker.element).final;
         if (margin < worst) { worst = margin; elementChoice = candidate; }
       }
     }
@@ -225,10 +287,15 @@ function revealAndResolve(state: GameState, now: number): void {
   const modifiers = challenge.revealed.flatMap(item => item.modifier ? [item.modifier] : []);
   challengeEvent(state, 'challengeModifiersApplied', 'Effetti globali per elemento: protezione gialla > X > numerici; minimo 0 per ciascun Demone.', now, undefined, { challengeId: challenge.id, modifiers });
   challenge.counts = state.players.map(player => countPlayerStars(player, modifiers));
+  if (state.presetId === 'ale-beta') for (const player of state.players) {
+    const ownFire = challenge.revealed.some(r => r.actorId === player.id && r.card && (CARD_DEFINITIONS[r.card.definitionId].tribute?.elements ?? [CARD_DEFINITIONS[r.card.definitionId].element]).includes('Fuoco'));
+    if (ownFire && aleHas(player, 'orias')) { const count = challenge.counts.find(c => c.playerId === player.id)!; count.before += 2; count.after += 2; count.temporaryAdjustment = (count.temporaryAdjustment ?? 0) + 2; }
+  }
   const attackerStars = challenge.counts.find(count => count.playerId === challenge.attackerId)!.after;
   let defenderStars: number;
   if (challenge.kind === 'boss') {
-    challenge.bossCount = bossCount(state.boss!, modifiers);
+    const attacker = state.players.find(player => player.id === challenge.attackerId)!;
+    challenge.bossCount = bossCount(state.boss!, modifiers, attacker.element);
     defenderStars = challenge.bossCount.final;
   } else defenderStars = challenge.counts.find(count => count.playerId === challenge.defenderId)!.after;
   challengeEvent(state, 'challengeCounted', `Conteggio finale: attaccante ${attackerStars}, ${challenge.kind === 'boss' ? 'Boss' : 'difensore'} ${defenderStars}.`, now, undefined, { challengeId: challenge.id, counts: challenge.counts, ...(challenge.bossCount ? { bossCount: challenge.bossCount, orientation: state.boss!.orientation } : {}) });
@@ -236,21 +303,28 @@ function revealAndResolve(state: GameState, now: number): void {
   const winnerId = outcome === 'tie' ? undefined : outcome === 'attacker-wins' ? challenge.attackerId : challenge.defenderId;
   const loserId = outcome === 'tie' ? undefined : outcome === 'attacker-wins' ? challenge.defenderId : challenge.attackerId;
   challenge.result = { outcome, ...(winnerId ? { winnerId } : {}), ...(loserId ? { loserId } : {}), gemsAwarded: 0, removedDemonIds: [], gemTransfers: [], handTransfers: [] };
-  challengeEvent(state, 'challengeOutcome', outcome === 'tie' ? 'Parità: nessuna Gemma Boss e nessuna posta nel duello fixture.' : outcome === 'attacker-wins' ? 'L’attaccante vince la sfida.' : 'Il difensore vince il confronto; nessuna vittoria della partita.', now, undefined, { challengeId: challenge.id, outcome, ...(winnerId ? { winnerId } : {}), ...(loserId ? { loserId } : {}) });
+  challengeEvent(state, 'challengeOutcome', outcome === 'tie' ? 'Parità: nessuna Gemma Boss e nessuna posta nel duello secondo la policy tecnica.' : outcome === 'attacker-wins' ? 'L’attaccante vince la sfida.' : 'Il difensore vince il confronto.', now, undefined, { challengeId: challenge.id, outcome, ...(winnerId ? { winnerId } : {}), ...(loserId ? { loserId } : {}) });
   if (challenge.kind === 'boss') {
     if (outcome === 'attacker-wins') {
       const gemId = state.gemSupply.shift()!;
       state.players.find(player => player.id === challenge.attackerId)!.gems.push(gemId);
       challenge.result.gemsAwarded = 1;
-      challengeEvent(state, 'bossGemAwarded', 'Boss superato: ottenuta 1 Gemma fixture.', now, challenge.attackerId, { challengeId: challenge.id, gemId });
+      challengeEvent(state, 'bossGemAwarded', `Boss superato: ottenuta 1 Gemma${state.boss?.provisional ? ' con la carta provvisoria' : ' fixture'}.`, now, challenge.attackerId, { challengeId: challenge.id, gemId });
+      if (state.boss?.provisional) {
+        const conquered = state.boss;
+        if (state.presetId === 'ale-beta') state.players.find(player => player.id === challenge.attackerId)!.acquiredBosses!.push(structuredClone(conquered));
+        challengeEvent(state, 'bossConquered', `${conquered.name} conquistato; il prossimo Boss resta coperto.`, now, challenge.attackerId, { challengeId: challenge.id, bossId: conquered.id });
+        state.boss = state.bossDrawPile.shift() ?? null;
+      }
     }
     completeChallenge(state, now);
   } else if (outcome === 'tie') completeChallenge(state, now);
   else resolveStake(state, now);
 }
-function bossCount(boss: BossView, modifiers: ChallengeModifier[]): StarBreakdown {
-  const side = boss.sides[boss.orientation];
-  return countElementalStars({ cardId: `${boss.id}/side-${boss.orientation}`, definitionId: boss.id, element: side.element, printed: side.stars, reference: side.stars }, modifiers);
+function bossCount(boss: BossView, modifiers: ChallengeModifier[], attackerElement?: string): StarBreakdown {
+  const sideIndex = bossSideIndex(boss, attackerElement);
+  const side = boss.sides[sideIndex];
+  return countElementalStars({ cardId: `${boss.id}/side-${sideIndex}`, definitionId: boss.id, element: side.element, printed: side.stars, reference: side.stars }, modifiers);
 }
 export function applyChallengeMutable(state: GameState, actorId: string, action: GameAction, now: number): void {
   const challenge = state.challenge!;
@@ -262,26 +336,30 @@ export function applyChallengeMutable(state: GameState, actorId: string, action:
       break;
     case 'challengeShift': {
       const [card] = player.hand.splice(player.hand.findIndex(card => card.instanceId === action.cardId), 1);
-      const shifter = CARD_DEFINITIONS[card.definitionId].starshifter!;
       state.discard.push(card);
-      challengeEvent(state, 'challengeStarshifter', `Spostastelle: modalità ${action.mode}.`, now, actorId, { challengeId: challenge.id, card, mode: action.mode });
-      if (action.mode === 'rotate') { rotateBoss(state, actorId, shifter.clockwiseSteps, 'intervention', now); nextWindow(state, now); }
-      else {
-        // Legality guarantees this mandatory draw; spending the Shifter already freed a hand slot.
-        player.hand.push(state.supply.shift()!);
-        challengeEvent(state, 'challengeShiftDraw', 'Modalità rifiuto/deviazione: pescata una carta.', now, actorId, { challengeId: challenge.id });
-        if (action.mode === 'refuse') {
-          challenge.result = { outcome: 'refused', gemsAwarded: 0, removedDemonIds: [], gemTransfers: [], handTransfers: [] };
-          challengeEvent(state, 'challengeRefused', 'Il difensore rifiuta la sfida.', now, actorId, { challengeId: challenge.id });
-          completeChallenge(state, now);
-        } else {
-          const previousDefenderId = challenge.defenderId;
-          challenge.defenderId = action.targetId!;
-          challenge.participantIds = [challenge.attackerId, action.targetId!];
-          challengeEvent(state, 'challengeRedirected', 'Sfida deviata verso un altro Magista; nessuna nuova catena nella fixture tecnica.', now, actorId, { challengeId: challenge.id, previousDefenderId, defenderId: action.targetId });
-          challenge.reactionQueue = [];
-          beginPreparation(state, now);
+      resolveChallengeShiftMutable(state, actorId, card, action.mode, action.targetId, now, action.steps);
+      break;
+    }
+    case 'challengeMagic': {
+      const [card] = player.hand.splice(player.hand.findIndex(card => card.instanceId === action.cardId), 1);
+      const definition = CARD_DEFINITIONS[card.definitionId];
+      state.discard.push(card);
+      if (definition.effect === 'author-magic-geomanzia') {
+        rotateBoss(state, actorId, 2, 'intervention', now);
+        challenge.starshiftersBlocked = true;
+        challengeEvent(state, 'challengeMagic', 'Geomanzia: Boss ruotato di 2 posizioni; nessuno può usare Spostastelle durante questa sfida.', now, actorId, { challengeId: challenge.id, card });
+        challenge.reactionQueue = clockwiseReactionOrder(state, actorId, false);
+        nextWindow(state, now);
+      } else if (definition.effect === 'author-magic-venerare') {
+        if (state.boss) {
+          state.boss.revealed = false;
+          state.bossDrawPile = shuffle([state.boss, ...state.bossDrawPile], state);
+          state.boss = state.bossDrawPile.shift() ?? null;
+          if (state.boss) state.boss.revealed = false;
         }
+        challenge.result = { outcome: 'interrupted', gemsAwarded: 0, removedDemonIds: [], gemTransfers: [], handTransfers: [] };
+        challengeEvent(state, 'challengeMagic', 'Venerare altri: mazzo Boss rimescolato e coperto; la sfida si conclude.', now, actorId, { challengeId: challenge.id, card });
+        completeChallenge(state, now);
       }
       break;
     }
@@ -306,17 +384,72 @@ export function applyChallengeMutable(state: GameState, actorId: string, action:
       if (challenge.readyIds.length === challenge.participantIds.length) revealAndResolve(state, now);
       break;
     case 'challengeLoseDemon': {
-      const slot = player.piles.findIndex(pile => pile.at(-1)?.instanceId === action.cardId);
-      const card = player.piles[slot].pop()!;
-      state.invocations.push(card);
+      const selected = player.piles.flat().find(card => card.instanceId === action.cardId)!;
+      if (CARD_DEFINITIONS[selected.definitionId].effect === 'author-raktabija' && player.hand.length > 0) {
+        state.pendingEffect = { actorId, sourceCardId: selected.instanceId, sourceDefinitionId: selected.definitionId, kind: 'raktabija-save', targetCardId: selected.instanceId, targetPlayerId: player.id, releaseContext: 'challenge' };
+        challengeEvent(state, 'raktabijaPrompt', 'Raktabija dovrebbe essere liberato: puoi scartare una carta per lasciarlo attivo nella tua Cerchia.', now, actorId, { challengeId: challenge.id, card: selected });
+        break;
+      }
+      const { card, slot, returnsToLimbo } = releaseActiveDemonMutable(state, player, action.cardId);
       challenge.lostSlots.push(slot);
       challenge.remainingDemonLosses--;
       challenge.result!.removedDemonIds.push(card.instanceId);
-      challengeEvent(state, 'challengeDemonReturned', `Cima della Pila ${slot + 1} rimandata in fondo al mazzo evocazioni fixture; il resto della Pila rimane.`, now, actorId, { challengeId: challenge.id, card, slot, remaining: challenge.remainingDemonLosses });
+      challengeEvent(state, 'challengeDemonReturned', returnsToLimbo ? `Kukegen liberato dalla Pila ${slot + 1}: torna nel Limbo; il resto della Pila rimane.` : `Cima della Pila ${slot + 1} rimandata in fondo al mazzo evocazioni; il resto della Pila rimane.`, now, actorId, { challengeId: challenge.id, card, slot, remaining: challenge.remainingDemonLosses });
       if (!challenge.remainingDemonLosses) transferHandAndFinish(state, now);
       break;
     }
   }
+}
+
+export function completeRaktabijaChallengeLossMutable(state: GameState, actorId: string, cardId: string, prevented: boolean, now: number): void {
+  const challenge = state.challenge!;
+  const player = state.players.find(candidate => candidate.id === actorId)!;
+  challenge.lostSlots.push(player.piles.findIndex(pile => pile.at(-1)?.instanceId === cardId));
+  challenge.remainingDemonLosses--;
+  if (!prevented) {
+    const { card, slot, returnsToLimbo } = releaseActiveDemonMutable(state, player, cardId);
+    challenge.result!.removedDemonIds.push(card.instanceId);
+    challengeEvent(state, 'challengeDemonReturned', returnsToLimbo ? `Kukegen liberato dalla Pila ${slot + 1}: torna nel Limbo; il resto della Pila rimane.` : `Cima della Pila ${slot + 1} rimandata in fondo al mazzo evocazioni; il resto della Pila rimane.`, now, actorId, { challengeId: challenge.id, card, slot, remaining: challenge.remainingDemonLosses });
+  } else challengeEvent(state, 'raktabijaSaved', 'Raktabija resta attivo nella Cerchia dopo lo scarto sostitutivo.', now, actorId, { challengeId: challenge.id, cardId, remaining: challenge.remainingDemonLosses });
+  if (!challenge.remainingDemonLosses) transferHandAndFinish(state, now);
+}
+
+/** Resolves a Spostastelle that has already been removed from hand and discarded. */
+export function resolveChallengeShiftMutable(state: GameState, actorId: string, card: CardInstance, mode: 'rotate' | 'refuse' | 'redirect', targetId: string | undefined, now: number, steps?: number): void {
+  const challenge = state.challenge!;
+  const player = state.players.find(player => player.id === actorId)!;
+  const shifter = CARD_DEFINITIONS[card.definitionId].starshifter!;
+  challengeEvent(state, 'challengeStarshifter', `Spostastelle: modalità ${mode}.`, now, actorId, { challengeId: challenge.id, card, mode });
+  if (mode === 'rotate') {
+    rotateBoss(state, actorId, steps ?? shifter.clockwiseSteps, 'intervention', now);
+    challenge.reactionQueue = clockwiseReactionOrder(state, actorId, false);
+    nextWindow(state, now);
+    return;
+  }
+  // Legality guarantees this mandatory draw; spending the Shifter already freed a hand slot.
+  if (shifter.refuseOrRedirectAndDraw) {
+    player.hand.push(state.supply.shift()!);
+    challengeEvent(state, 'challengeShiftDraw', 'Modalità rifiuto/deviazione: pescata una carta.', now, actorId, { challengeId: challenge.id });
+  }
+  if (mode === 'refuse') {
+    challenge.result = { outcome: 'refused', gemsAwarded: 0, removedDemonIds: [], gemTransfers: [], handTransfers: [] };
+    challengeEvent(state, 'challengeRefused', 'Il difensore rifiuta la sfida.', now, actorId, { challengeId: challenge.id });
+    completeChallenge(state, now);
+    return;
+  }
+  const previousDefenderId = challenge.defenderId;
+  challenge.defenderId = targetId!;
+  challenge.participantIds = [challenge.attackerId, targetId!];
+  challengeEvent(state, 'challengeRedirected', 'Sfida deviata verso un altro Magista; il giro di reazioni prosegue in senso orario.', now, actorId, { challengeId: challenge.id, previousDefenderId, defenderId: targetId });
+  challenge.reactionQueue = clockwiseReactionOrder(state, actorId, false);
+  nextWindow(state, now);
+}
+
+/** Restarts normal challenge priority after a nested reaction cancels a Spostastelle. */
+export function cancelChallengeShiftMutable(state: GameState, actorId: string, now: number): void {
+  if (!state.challenge) return;
+  state.challenge.reactionQueue = clockwiseReactionOrder(state, actorId, false);
+  nextWindow(state, now);
 }
 export function expireChallengeWindowMutable(state: GameState, now: number): void {
   const challenge = state.challenge;

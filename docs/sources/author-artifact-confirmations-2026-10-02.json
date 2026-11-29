@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-02",
+  "request": "Implementare i cinque Manufatti rimanenti della lista Tributo del 20 settembre 2026.",
+  "authorConfirmation": {
+    "Specchio nero": {
+      "included": [
+        "effetti di demoni",
+        "magie",
+        "spostastelle",
+        "altri manufatti"
+      ],
+      "excluded": [
+        "pagamenti",
+        "carte fato"
+      ],
+      "verbatim": "effetti di demoni, magie, spostastelle, altri manufatti, no pagamenti e no carte fato"
+    }
+  },
+  "implementation": {
+    "Abadir": "Ispezione privata del Boss coperto; sostituzione facoltativa del Boss scoperto in fondo al mazzo, prossimo voltato; prima delle azioni, gratuita, una volta per turno.",
+    "Amuleto protettivo": "Immunita a blocco e liberazione da Demoni avversari; nessuna immunita a Magie, Manufatti, propria liberazione o conseguenze di sfida.",
+    "L'unto": "Bersagli nella Cerchia dei Magisti senza Demoni addormentati, compresa la propria; blocco ordinario della Pila.",
+    "Succo di demone": "Pesca e rivela; solo una carta di tipo Elemento offre il risveglio facoltativo di una Pila a scelta.",
+    "Specchio nero": "Scelte private circolari; annullamento e scarto di bersaglio e Specchio; pagamenti e costo azione non restituiti; una rinuncia riprende la stessa attivazione."
+  },
+  "classification": "Testi dei cinque Manufatti dal workbook autorizzato; copertura Specchio confermata dall autore, altre scelte applicano le regole correnti del motore."
+}

@@ -11,10 +11,10 @@ export interface OriginalAsset {
   status: 'reference-only'; category: string; nameStatus: string;
   printedText: string | null; printedIcon?: string; bottomSymbols?: string;
   visibleSymbol?: string; visibleValue?: number; sourceNotice?: string; sourceElementName?: string;
-  disabledReason: string; ambiguity: string; variants: OriginalAssetVariant[];
+  disabledReason: string; ambiguity: string; variants: readonly OriginalAssetVariant[];
 }
-export const ORIGINAL_ASSETS_VERSION = 'original-references-3';
-export const ORIGINAL_ASSETS: readonly OriginalAsset[] = [
+export const ORIGINAL_ASSETS_VERSION = 'original-references-4';
+const RAW_ORIGINAL_ASSETS: readonly OriginalAsset[] = [
   {
     "id": "original-l-unto",
     "name": "L'unto",
@@ -1759,11 +1759,11 @@ export const ORIGINAL_ASSETS: readonly OriginalAsset[] = [
     "name": "Spostastelle · p4 r3 c2",
     "imagePath": "/cards/source-32.png",
     "source": "DEMONICUTE 2026_SFIDE · 15 X SPOSTASTELLE · 32_SPOSTASTELLE.png",
-    "description": "Il Boss ruota di 1 posizione in senso antiorario. Oppure: Rifiuta una sfida o indirizzala verso un altro Magista. Pesca una carta. Simboli inferiori: 1 [gocce blu]. Variante originale di riferimento. Addendum 1 distingue rotazione e rifiuto/deviazione; verificare testo e finestra di questa variante.",
+    "description": "Il Boss ruota di 1 posizione in senso antiorario. Oppure: Rifiuta una sfida e pesca una carta. Simboli inferiori: 1 [gocce blu]. Variante originale di riferimento. Addendum 1 distingue rotazione e rifiuto/deviazione; verificare testo e finestra di questa variante.",
     "status": "reference-only",
     "category": "spostastelle",
     "nameStatus": "title-with-source-location",
-    "printedText": "Il Boss ruota di 1 posizione in senso antiorario. Oppure: Rifiuta una sfida o indirizzala verso un altro Magista. Pesca una carta.",
+    "printedText": "Il Boss ruota di 1 posizione in senso antiorario. Oppure: Rifiuta una sfida e pesca una carta.",
     "bottomSymbols": "1 [gocce blu]",
     "disabledReason": "La singola variante richiede trascrizione dei modificatori e verifica delle finestre legali. Le sfide di prova usano carte TEST separate.",
     "ambiguity": "Le varianti differiscono per rotazione, opzione alternativa o simboli. Non sono un denominatore ufficiale di tipi.",
@@ -1871,11 +1871,11 @@ export const ORIGINAL_ASSETS: readonly OriginalAsset[] = [
     "name": "Spostastelle · p4 r2 c1",
     "imagePath": "/cards/source-34.png",
     "source": "DEMONICUTE 2026_SFIDE · 15 X SPOSTASTELLE · 34_SPOSTASTELLE.png",
-    "description": "Il Boss ruota di 1 posizione in senso orario. Oppure: Rifiuta una sfida o indirizzala verso un altro Magista. Pesca una carta. Simboli inferiori: 1 [simbolo verde]. Variante originale di riferimento. Addendum 1 distingue rotazione e rifiuto/deviazione; verificare testo e finestra di questa variante.",
+    "description": "Il Boss ruota di 1 posizione in senso orario. Oppure: Rifiuta una sfida e pesca una carta. Simboli inferiori: 1 [simbolo verde]. Variante originale di riferimento. Addendum 1 distingue rotazione e rifiuto/deviazione; verificare testo e finestra di questa variante.",
     "status": "reference-only",
     "category": "spostastelle",
     "nameStatus": "title-with-source-location",
-    "printedText": "Il Boss ruota di 1 posizione in senso orario. Oppure: Rifiuta una sfida o indirizzala verso un altro Magista. Pesca una carta.",
+    "printedText": "Il Boss ruota di 1 posizione in senso orario. Oppure: Rifiuta una sfida e pesca una carta.",
     "bottomSymbols": "1 [simbolo verde]",
     "disabledReason": "La singola variante richiede trascrizione dei modificatori e verifica delle finestre legali. Le sfide di prova usano carte TEST separate.",
     "ambiguity": "Le varianti differiscono per rotazione, opzione alternativa o simboli. Non sono un denominatore ufficiale di tipi.",
@@ -4629,3 +4629,20 @@ export const ORIGINAL_ASSETS: readonly OriginalAsset[] = [
     "sourceElementName": "Fuoco"
   }
 ];
+
+function deliveredFolder(number: number): string {
+  if (number <= 10) return '12 X MANUFATTI';
+  if (number <= 20) return '10 X MAGIE';
+  if (number <= 35) return '15 X SPOSTASTELLE';
+  return '55 X ELEMENTI';
+}
+
+/** Same verified bytes, now traced to the four folders supplied directly in materiale/. */
+export const ORIGINAL_ASSETS: readonly OriginalAsset[] = Object.freeze(RAW_ORIGINAL_ASSETS.map(asset => Object.freeze({
+  ...asset,
+  variants: Object.freeze(asset.variants.map(variant => {
+    if (!variant.id.startsWith('source-png-') || variant.sourceCardNumber === undefined) return Object.freeze(variant);
+    const fileName = variant.sourceFile.split(/[\\/]/).at(-1)!;
+    return Object.freeze({ ...variant, sourceFile: `materiale/${deliveredFolder(variant.sourceCardNumber)}/${fileName}` });
+  })),
+})));

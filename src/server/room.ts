@@ -2,7 +2,8 @@ import { Room, ServerError, type Client, type AuthContext } from '@colyseus/core
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { createGame, applyCommand, advanceTime, getView, stopGame, type GameState } from '../engine/index.js';
 import { chooseAction } from '../bots/index.js';
-import type { Command, Difficulty } from '../shared/game.js';
+import type { Command, Difficulty, PresetId } from '../shared/game.js';
+import { isAuthorPreset } from '../shared/game.js';
 import type { CreateOptions, RoomView, Seat, SessionProfile } from '../shared/protocol.js';
 import { cleanName, originAllowed, sessionFromHeaders } from './auth.js';
 
@@ -12,12 +13,16 @@ export const isDifficulty = (x: unknown): x is Difficulty => x === 'easy' || x =
 export function validateOptions(raw: unknown): CreateOptions {
   if (!raw || typeof raw !== 'object') throw new Error('Configurazione stanza non valida.');
   const x = raw as Record<string, unknown>;
-  if (!Number.isInteger(x.capacity) || Number(x.capacity) < 2 || Number(x.capacity) > 5) throw new Error('Scegli da 2 a 5 posti.');
+  const presetId = x.presetId ?? 'author-playtest';
+  const manual = presetId === 'author-manual';
+  if (!Number.isInteger(x.capacity) || Number(x.capacity) < (manual ? 1 : 2) || Number(x.capacity) > 5) throw new Error(manual ? 'Scegli da 1 a 5 posti.' : 'Scegli da 2 a 5 posti.');
   if (!Array.isArray(x.bots) || !x.bots.every(isDifficulty) || x.bots.length > Number(x.capacity) - (x.botsOnly === true ? 0 : 1)) throw new Error('Configurazione bot non valida.');
   if (x.botsOnly === true && x.bots.length !== x.capacity) throw new Error('Nelle sessioni tra bot riempi tutti i posti.');
   const paceMs = x.paceMs ?? 800, maxTurns = x.maxTurns ?? 60;
-  const presetId = x.presetId ?? 'technical-fixtures';
-  if (presetId !== 'technical-fixtures' && presetId !== 'challenge-fixtures') throw new Error('Preset non disponibile.');
+  const testFixture = process.env.NODE_ENV === 'test' && process.env.DEMONICUTE_ALLOW_FIXTURES === '1'
+    && (presetId === 'technical-fixtures' || presetId === 'challenge-fixtures');
+  if (!isAuthorPreset(presetId) && !testFixture) throw new Error('Mazzo non disponibile.');
+  if (manual && (x.bots.length > 0 || x.botsOnly === true)) throw new Error('Il tavolo manuale accetta soltanto Magisti umani.');
   if (!Number.isInteger(paceMs) || Number(paceMs) < 100 || Number(paceMs) > 3000) throw new Error('Ritmo consentito: 100–3000 ms.');
   if (!Number.isInteger(maxTurns) || Number(maxTurns) < 2 || Number(maxTurns) > 500) throw new Error('Limite tecnico: 2–500 turni.');
   return { capacity: Number(x.capacity), name: cleanName(x.name, 'Cerchia di playtest'), bots: x.bots, botsOnly: x.botsOnly === true, isPrivate: x.isPrivate === true, paceMs: Number(paceMs), maxTurns: Number(maxTurns), presetId };
@@ -27,7 +32,7 @@ export class DemonicuteRoom extends Room {
   code = ''; title = ''; capacity = 2; privateRoom = false; hostId = ''; botsOnly = false;
   seats: Seat[] = []; game: GameState | null = null; revision = 0;
   paceMs = 800; maxTurns = 60; presentationUntil = 0;
-  presetId: 'technical-fixtures' | 'challenge-fixtures' = 'technical-fixtures';
+  presetId: PresetId = 'author-playtest';
   private gameNow = 0;
   private lastClockWall = Date.now();
   private lastClockPublish = 0;
@@ -51,7 +56,7 @@ export class DemonicuteRoom extends Room {
     this.hostId = owner.publicId; this.title = config.name; this.capacity = config.capacity;
     this.privateRoom = config.isPrivate; this.botsOnly = !!config.botsOnly;
     this.paceMs = config.paceMs ?? 800; this.maxTurns = config.maxTurns ?? 60;
-    this.presetId = config.presetId ?? 'technical-fixtures';
+    this.presetId = config.presetId ?? 'author-playtest';
     do { this.code = randomBytes(4).toString('hex').toUpperCase(); } while ([...rooms.values()].some(r => r.code === this.code));
     this.admitted.add(owner.publicId);
     if (!this.botsOnly) this.seats.push({ id: owner.publicId, name: owner.nickname, kind: 'human', connected: false, ready: false });
@@ -175,7 +180,7 @@ export class DemonicuteRoom extends Room {
         this.gameNow = 0; this.lastClockWall = Date.now();
         // Deterministic integration harness only: never accepted over HTTP or in production.
         const seed = process.env.NODE_ENV === 'test' && process.env.DEMONICUTE_TEST_SEED !== undefined ? Number(process.env.DEMONICUTE_TEST_SEED) : randomInt(0, 0x100000000);
-        this.game = createGame(this.seats.map(({ id, name, kind, difficulty }) => ({ id, name, kind, difficulty })), seed, { maxTurns: this.maxTurns, maxActions: this.maxTurns * (this.presetId === 'challenge-fixtures' ? 40 : 4), now: this.gameNow, preset: this.presetId });
+        this.game = createGame(this.seats.map(({ id, name, kind, difficulty }) => ({ id, name, kind, difficulty })), seed, { maxTurns: this.maxTurns, maxActions: this.maxTurns * (this.presetId === 'technical-fixtures' ? 4 : 40), now: this.gameNow, preset: this.presetId });
         this.beginPresentation(0);
       } else return this.fail(client, 'Comando di stanza sconosciuto.');
     }
@@ -219,7 +224,7 @@ export class DemonicuteRoom extends Room {
   private advanceClock(now: number): boolean {
     const previousWall = this.lastClockWall;
     this.lastClockWall = now;
-    if (!this.game || this.game.phase !== 'playing' || this.pauseReason() || !this.allPresented() || now < this.presentationUntil) return false;
+    if (!this.game || this.game.phase !== 'playing' || this.game.pendingEffect || this.pauseReason() || !this.allPresented() || now < this.presentationUntil) return false;
     this.gameNow += Math.max(0, now - Math.max(previousWall, this.presentationUntil));
     const result = advanceTime(this.game, this.gameNow);
     if (!result.ok) throw new Error(result.error);
@@ -235,7 +240,7 @@ export class DemonicuteRoom extends Room {
     if (this.lastInputReady !== this.inputReady()) this.publish();
     if (this.game.challenge?.window && Date.now() - this.lastClockPublish >= 250) {
       this.lastClockPublish = Date.now();
-      const clock = { gameNow: this.gameNow, challengeId: this.game.challenge.id, expiresAt: this.game.challenge.window.expiresAt, running: !this.pauseReason() && this.allPresented() && Date.now() >= this.presentationUntil };
+      const clock = { gameNow: this.gameNow, challengeId: this.game.challenge.id, expiresAt: this.game.challenge.window.expiresAt, running: !this.game.pendingEffect && !this.pauseReason() && this.allPresented() && Date.now() >= this.presentationUntil };
       for (const client of this.peers.values()) client.send('reactionClock', clock);
     }
     if (timeTransition) return;

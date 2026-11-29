@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-02",
+  "source": "Conferme esplicite autore nella conversazione Codex",
+  "confirmations": {
+    "amy": "Il bonus continua finche Amy non lascia la Cerchia o viene coperta da un altra carta nella Pila.",
+    "kotobuki": "DEUS = Boss.",
+    "bafometto": "Implementazione corretta.",
+    "kukegen": "Implementazione approvata.",
+    "ora": "Nel proprio turno, a ogni rabbocco viene chiesto se sostituire la carta rivelata. Rifiutare conserva la possibilita per un rabbocco successivo; al massimo una sostituzione accettata per turno.",
+    "beleth": "Nome corretto BELETH con una sola L; effetto approvato. ID storico belleth conservato per compatibilita.",
+    "handOverflow": "Quando si supera il massimo, anche pescando, il proprietario sceglie gli scarti fino a tornare al limite.",
+    "nue": "Completare pesca e furto; le carte in eccesso vanno subito scartate con scelta privata.",
+    "ziz": "Prima furto, poi pesca compensativa, poi scarti per il limite mano.",
+    "vodnik": "Entrata automatica alla rivelazione, con scelta dello Slot e risoluzione dell effetto."
+  }
+}

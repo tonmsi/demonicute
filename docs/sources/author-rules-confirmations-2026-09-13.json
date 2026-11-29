@@ -1,0 +1,34 @@
+{
+  "date": "2026-09-13",
+  "kind": "explicit_author_rules_confirmation",
+  "scope": [
+    "BELLETH",
+    "SIBILLA",
+    "ORIAS",
+    "ORA",
+    "Etere nei pagamenti",
+    "sovrapagamento e bot",
+    "stati dei Demoni",
+    "priorita delle reazioni",
+    "struttura Boss",
+    "vittoria",
+    "elementi dei giocatori"
+  ],
+  "confirmations": {
+    "inactive_demon": "Un Demone non attivo e un Demone che non si trova in cima alla Pila; sopra di lui si trova almeno il Demone attivo.",
+    "belleth": "BELLETH non puo usare l'effetto se la Pila di destinazione contiene gia altre due carte oltre a BELLETH, perche il limite e tre.",
+    "sibilla": "Si innesca per ogni Risorsa pescata durante il turno del proprietario, incluse le pescate da effetti. La carta pescata deve essere ispezionabile. Il giocatore sceglie si/no; il no non consuma l'uso, il si puo essere scelto una volta per proprio turno e il contatore si resetta quando il turno torna al proprietario.",
+    "orias": "Si innesca anche per Spostastelle giocati fuori turno. ORIAS deve essere il Demone attivo e deve avere sotto di se, nella stessa Pila, almeno un Demone di livello 1.",
+    "ora": "Dopo avere preso un Demone dal Limbo e rivelato la carta Evocazione sostitutiva, il proprietario puo rimischiare quella carta nel mazzo senza attivarla e rivelare la successiva. Il mazzo Evocazioni conterra anche carte Fato.",
+    "ether": "Al momento Etere puo soddisfare ogni altra Risorsa come un jolly.",
+    "overpayment": "Tutte le carte selezionate vengono scartate, il minimo elementale resta obbligatorio e non esiste resto.",
+    "bot_payment": "Il bot deve cercare la combinazione piu conveniente, evitando eccedenze e considerando il valore strategico del tipo di carta; una Magia e piu preziosa di un Elemento dello stesso valore.",
+    "statuses": "Bloccato e addormentato sono sinonimi e devono essere unificati. Inattivo indica soltanto un Demone nella Pila che non e in cima.",
+    "reactions": "La priorita parte dall'ultimo giocatore che ha giocato una carta e procede in senso orario. E possibile reagire a una reazione; dopo una reazione il giro riparte in senso orario.",
+    "boss_structure": "I Boss formano un mazzo separato di carte pentagonali. Ogni Boss ha nome, effetto, cinque valori e un elemento che determina la disposizione iniziale dei valori rispetto ai giocatori. Il Boss e inizialmente coperto e privato per tutti; puo ruotare cambiando l'associazione valori-giocatori.",
+    "victory": "Vince chi conquista cinque Gemme. Una Gemma viene assegnata quando le stelle del giocatore superano quelle del Boss sfidato.",
+    "player_elements": "Ogni giocatore riceve casualmente un elemento a inizio partita. L'ordine al tavolo deve rispettare il ciclo Etere, Acqua, Fuoco, Terra, Aria; sono validi, per esempio, Acqua-Fuoco-Aria e Fuoco-Aria-Etere, ma non Etere-Aria-Acqua."
+  },
+  "implementation_boundary": "Le conferme definiscono le regole ma non forniscono ancora le singole carte Boss, i loro nomi, effetti e cinque valori. Nessun Boss ufficiale puo essere inventato.",
+  "authority": "Messaggio esplicito dell'autore nella conversazione; prevale sui campi e sulle policy qui confermati senza riscrivere le fonti storiche."
+}

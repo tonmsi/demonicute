@@ -1,9 +1,13 @@
 import type { CardDefinition } from '../shared/game.js';
 import { CHALLENGE_CARD_DEFINITIONS } from './challenges.js';
+import { AUTHOR_PLAYTEST_CARD_DEFINITIONS } from './author-playtest.js';
+import { AUTHOR_FATE_CARD_DEFINITIONS } from './author-fates.js';
+import { AUTHOR_MANUAL_CARD_DEFINITIONS } from './author-manual.js';
+import { ALE_BETA_CARD_DEFINITIONS } from './ale-beta.js';
 
-/** No official cards: the authoritative Excel sheet has not been supplied. */
-export const CATALOG_VERSION = 'technical-fixtures-plus-challenges-2';
-export const RULES_VERSION = 'addendum-1-plus-declared-fixture-policies-2';
+/** Author playtest is public; legacy fixtures remain only for automated regression tests. */
+export const CATALOG_VERSION = 'author-tributes-ale-beta-2026-11-29-v14';
+export const RULES_VERSION = 'addendum-1-ale-beta-confirmations-14';
 export const PRESET = Object.freeze({
   id: 'technical-fixtures',
   label: 'Fixture tecniche · nessuna carta ufficiale',
@@ -15,14 +19,14 @@ export const PRESET = Object.freeze({
   limboSize: 5,
   startingHandSize: 5,
   drawCount: 1,
-  handLimit: 20,
+  handLimit: 6,
   resourceCopies: 120,
   demonCopiesPerDefinition: 16,
   defaultMaxTurns: 300,
   defaultMaxActions: 1_000,
   maxActionsMetric: 'accepted commands, including endTurn',
   exhaustionPolicy: 'finite decks; no recycling',
-  paymentPolicy: 'exact cost in generic one-unit resources',
+  paymentPolicy: 'at least the cost; every selected resource is spent and excess has no change',
   sources: {
     actionsPerTurn: 'Proposta GDD, Appendice A',
     slotsPerPlayer: 'Proposta GDD, plancia personale',
@@ -32,8 +36,8 @@ export const PRESET = Object.freeze({
     everythingElse: 'Fixture tecnica: non è un regolamento ufficiale',
   },
   notes: [
-    'Evocazione dal Limbo; costo esatto in risorse generiche da 1 unità.',
-    'Pesca di 1 risorsa; mano massima 20; nessun Famiglio.',
+    'Evocazione dal Limbo; il totale può superare il costo, tutte le risorse scelte sono spese e non esiste resto.',
+    'Pesca di 1 risorsa; mano massima 6; nessun Famiglio.',
     'Solo il demone in cima contribuisce stelle ed effetti; la fixture P aggiunge 1 stella a sé stessa.',
     'Le azioni E e A pescano una risorsa, se disponibile e se la mano non è piena.',
     'Un effetto E senza risorse disponibili non annulla l’evocazione; A non è attivabile se non può pescare.',
@@ -48,6 +52,10 @@ const fixture = (definition: Omit<CardDefinition, 'imagePath' | 'source' | 'fixt
   Object.freeze({ ...definition, imagePath: null, source: 'Fixture tecnica locale; nessuna fonte ufficiale', fixture: true });
 
 export const CARD_DEFINITIONS: Readonly<Record<string, CardDefinition>> = Object.freeze({
+  ...ALE_BETA_CARD_DEFINITIONS,
+  ...AUTHOR_MANUAL_CARD_DEFINITIONS,
+  ...AUTHOR_PLAYTEST_CARD_DEFINITIONS,
+  ...AUTHOR_FATE_CARD_DEFINITIONS,
   ...CHALLENGE_CARD_DEFINITIONS,
   'fixture-resource': fixture({ id: 'fixture-resource', name: 'Risorsa fixture · 1', category: 'resource', element: 'generico', stars: 0, cost: 0, description: 'Fixture: paga una unità di costo generico.', effect: 'none' }),
   'fixture-none': fixture({ id: 'fixture-none', name: 'Fixture N · Nessun effetto', category: 'demon', element: 'fixture', stars: 1, cost: 0, description: 'Fixture tecnica: 1 stella, costo 0, nessun effetto.', effect: 'none' }),

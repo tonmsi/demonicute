@@ -1,0 +1,870 @@
+{
+  "source": "C:\\Users\\tomma\\Desktop\\demo_due\\materiale\\lista_carte_2020260917.xlsx",
+  "sha256": "ede0b5f7795de35d8916604ce62e6102a801c034de891fd734cfbc65ebe9b7c0",
+  "sheet": "rifornimenti",
+  "rows": [
+    {
+      "row": 1,
+      "cells": {
+        "A": "categoria",
+        "B": "Valore",
+        "C": "Tipo1",
+        "D": "Tipo2",
+        "E": "nome",
+        "F": "tipo effetto",
+        "G": "Effetto ",
+        "H": "Sfida"
+      }
+    },
+    {
+      "row": 2,
+      "cells": {
+        "A": "aria6",
+        "B": "6",
+        "C": "Aria",
+        "D": "Aria",
+        "H": "Aria protetta"
+      }
+    },
+    {
+      "row": 3,
+      "cells": {
+        "A": "aria4",
+        "B": "4",
+        "C": "Aria",
+        "D": "Aria",
+        "H": "Terra con X"
+      }
+    },
+    {
+      "row": 4,
+      "cells": {
+        "A": "aria4",
+        "B": "4",
+        "C": "Aria",
+        "D": "Aria",
+        "H": "Terra con X"
+      }
+    },
+    {
+      "row": 5,
+      "cells": {
+        "A": "aria4",
+        "B": "4",
+        "C": "Aria",
+        "D": "Aria",
+        "H": " +1 per Gemma "
+      }
+    },
+    {
+      "row": 6,
+      "cells": {
+        "A": "acqua6",
+        "B": "6",
+        "C": "Acqua",
+        "D": "Acqua",
+        "H": "Acqua protetta"
+      }
+    },
+    {
+      "row": 7,
+      "cells": {
+        "A": "acqua4",
+        "B": "4",
+        "C": "Acqua",
+        "D": "Acqua",
+        "H": "Fuoco con X"
+      }
+    },
+    {
+      "row": 8,
+      "cells": {
+        "A": "acqua4",
+        "B": "4",
+        "C": "Acqua",
+        "D": "Acqua",
+        "H": "Fuoco con X"
+      }
+    },
+    {
+      "row": 9,
+      "cells": {
+        "A": "acqua4",
+        "B": "4",
+        "C": "Acqua",
+        "D": "Acqua",
+        "H": " +1 per Gemma "
+      }
+    },
+    {
+      "row": 10,
+      "cells": {
+        "A": "fuoco6",
+        "B": "6",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "H": "Fuoco protetto"
+      }
+    },
+    {
+      "row": 11,
+      "cells": {
+        "A": "fuoco4",
+        "B": "4",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "H": " Acqua con X "
+      }
+    },
+    {
+      "row": 12,
+      "cells": {
+        "A": "fuoco4",
+        "B": "4",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "H": " Acqua con X "
+      }
+    },
+    {
+      "row": 13,
+      "cells": {
+        "A": "fuoco4",
+        "B": "4",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "H": " +1 per Gemma "
+      }
+    },
+    {
+      "row": 14,
+      "cells": {
+        "A": "terra6",
+        "B": "6",
+        "C": "Terra",
+        "D": "Terra",
+        "H": "Terra protetta"
+      }
+    },
+    {
+      "row": 15,
+      "cells": {
+        "A": "terra4",
+        "B": "4",
+        "C": "Terra",
+        "D": "Terra",
+        "H": " Aria con X "
+      }
+    },
+    {
+      "row": 16,
+      "cells": {
+        "A": "terra4",
+        "B": "4",
+        "C": "Terra",
+        "D": "Terra",
+        "H": " Aria con X "
+      }
+    },
+    {
+      "row": 17,
+      "cells": {
+        "A": "terra4",
+        "B": "4",
+        "C": "Terra",
+        "D": "Terra",
+        "E": "",
+        "F": "",
+        "G": "",
+        "H": " +1 per Gemma "
+      }
+    },
+    {
+      "row": 18,
+      "cells": {
+        "A": "mix1",
+        "B": "3",
+        "C": "Aria",
+        "D": "Acqua",
+        "H": " +1 Acqua oppure +1 Aria "
+      }
+    },
+    {
+      "row": 19,
+      "cells": {
+        "A": "mix2",
+        "B": "3",
+        "C": "Aria",
+        "D": "Terra",
+        "H": "Etere con X"
+      }
+    },
+    {
+      "row": 20,
+      "cells": {
+        "A": "mix3",
+        "B": "3",
+        "C": "Aria",
+        "D": "Fuoco",
+        "H": " +1 Aria oppure +1 Fuoco "
+      }
+    },
+    {
+      "row": 21,
+      "cells": {
+        "A": "mix4",
+        "B": "3",
+        "C": "Acqua",
+        "D": "Terra",
+        "H": " +1 Acqua oppure +1 Terra "
+      }
+    },
+    {
+      "row": 22,
+      "cells": {
+        "A": "mix5",
+        "B": "3",
+        "C": "Acqua",
+        "D": "Fuoco",
+        "H": " -2 per Gemma"
+      }
+    },
+    {
+      "row": 23,
+      "cells": {
+        "A": "mix6",
+        "B": "3",
+        "C": "Acqua",
+        "D": "Aria",
+        "H": " +1 Acqua oppure +1 Aria "
+      }
+    },
+    {
+      "row": 24,
+      "cells": {
+        "A": "mix7",
+        "B": "3",
+        "C": "Fuoco",
+        "D": "Terra",
+        "H": " +1 Terra oppure +1 Fuoco "
+      }
+    },
+    {
+      "row": 25,
+      "cells": {
+        "A": "mix8",
+        "B": "3",
+        "C": "Fuoco",
+        "D": "Acqua",
+        "H": "Etere con X"
+      }
+    },
+    {
+      "row": 26,
+      "cells": {
+        "A": "mix9",
+        "B": "3",
+        "C": "Fuoco",
+        "D": "Aria",
+        "H": " +1 Aria oppure +1 Fuoco "
+      }
+    },
+    {
+      "row": 27,
+      "cells": {
+        "A": "mix10",
+        "B": "3",
+        "C": "Terra",
+        "D": "Aria",
+        "H": " - 2 per Gemma"
+      }
+    },
+    {
+      "row": 28,
+      "cells": {
+        "A": "mix11",
+        "B": "3",
+        "C": "Terra",
+        "D": "Acqua",
+        "H": " +1 Acqua oppure +1 Terra "
+      }
+    },
+    {
+      "row": 29,
+      "cells": {
+        "A": "mix12",
+        "B": "3",
+        "C": "Terra",
+        "D": "Fuoco",
+        "E": "",
+        "F": "",
+        "G": "",
+        "H": " +1 Terra oppure +1 Fuoco "
+      }
+    },
+    {
+      "row": 30,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": " +2 Etere"
+      }
+    },
+    {
+      "row": 31,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": " +2 Etere"
+      }
+    },
+    {
+      "row": 32,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": " +2 Etere"
+      }
+    },
+    {
+      "row": 33,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": "Etere protetto"
+      }
+    },
+    {
+      "row": 34,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": " +1 Acqua oppure +1 Etere "
+      }
+    },
+    {
+      "row": 35,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": " +1 Terra oppure +1 Etere "
+      }
+    },
+    {
+      "row": 36,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "H": " +1 Fuoco oppure +1 Etere "
+      }
+    },
+    {
+      "row": 37,
+      "cells": {
+        "A": "jolly",
+        "B": "3",
+        "C": "Etere",
+        "D": "Etere",
+        "E": "",
+        "F": "",
+        "G": "",
+        "H": " +1 Aria oppure +1 Etere "
+      }
+    },
+    {
+      "row": 38,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Bididi Bodidi Bu! ",
+        "F": " A ",
+        "G": " Scarta almeno 3 [icona verde] per rubare una Gemma a un Magista avversario. Non puoi usare questa magia per vincere la partita. ",
+        "H": " -2 Terra"
+      }
+    },
+    {
+      "row": 39,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Pranayama ",
+        "F": " P ",
+        "G": " Se un Magista avversario sta per pescare una o più carte Tributo, rivela le prime 2: scegline 1 per te e una per lui. ",
+        "H": " -2 Aria "
+      }
+    },
+    {
+      "row": 40,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Abracadabra ",
+        "F": "A",
+        "G": " Scambia la tua mano con quella di un Magista a tua scelta, poi dagli una carta della tua nuova mano. ",
+        "H": " -2 Acqua "
+      }
+    },
+    {
+      "row": 41,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Karma istantaneo ",
+        "F": " P ",
+        "G": " Quando un Magista prova ad attivare l’effetto di un suo demone, annulla tutti gli effetti di quel demone finché non lascia quella Cerchia. ",
+        "H": " -2 Fuoco"
+      }
+    },
+    {
+      "row": 42,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Psicacogia ",
+        "F": " A ",
+        "G": " Scarta almeno 1 [icona fiamma]: sposta un demone dal Limbo alla tua Cerchia senza pagarne il costo. ",
+        "H": " -2 Etere"
+      }
+    },
+    {
+      "row": 43,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Illuminazione ",
+        "F": " A ",
+        "G": " Scegli un demone nella tua Cerchia: egli attiva l’abilità A o P di un altro demone in gioco fino a fine turno. Può ancora usare la sua abilità originale. ",
+        "H": " -2 Terra"
+      }
+    },
+    {
+      "row": 44,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Geomanzia ",
+        "F": " P ",
+        "G": " Se il Boss viene sfidato ruotalo di 2 posizioni. Nessun Magista può usare Spostastelle durante questa sfida. ",
+        "H": " -2 Aria "
+      }
+    },
+    {
+      "row": 45,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Richiamo magico ",
+        "F": " A ",
+        "G": " Scopri il Boss se coperto, poi ruotalo di 1 posizione e porta a 3★ il LV del tuo Famiglio fino a fine turno. ",
+        "H": " -2 Acqua "
+      }
+    },
+    {
+      "row": 46,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": " Venerare altri ",
+        "F": " P ",
+        "G": " In qualsiasi momento, durante la sfida a un Boss, mischia e copri il mazzo Boss. L’azione di gioco si conclude. ",
+        "H": " -2 Fuoco"
+      }
+    },
+    {
+      "row": 47,
+      "cells": {
+        "A": "magie",
+        "B": "2",
+        "C": "Etere",
+        "D": "Etere",
+        "E": "Hocus Pocus",
+        "F": "A",
+        "G": "Sposta fino a 2 demoni non attivi implilati in un'altra pila.",
+        "H": " -2 Etere"
+      }
+    },
+    {
+      "row": 48,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Aria",
+        "D": "Aria",
+        "E": "spostastella",
+        "F": "P",
+        "G": " Massimo 2 posizioni, entrambe le direzioni",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 49,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Aria",
+        "D": "Aria",
+        "E": "spostastella",
+        "F": "P",
+        "G": " Massimo 2 posizioni, entrambe le direzioni",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 50,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Aria",
+        "D": "Aria",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 2 posizioni, entrambe le direzioni",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 51,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Acqua",
+        "D": "Acqua",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 1 posizione, entrambe le direzioni",
+        "H": " rifiuto o deviazione "
+      }
+    },
+    {
+      "row": 52,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Acqua",
+        "D": "Acqua",
+        "E": "spostastella",
+        "F": "P",
+        "G": " Massimo 2 posizioni antiorarie",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 53,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Acqua",
+        "D": "Acqua",
+        "E": "spostastella",
+        "F": "P",
+        "G": " Massimo 2 posizioni orarie",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 54,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 2 posizioni antiorarie",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 55,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 2 posizioni orarie",
+        "H": " rifiuto senza deviazione "
+      }
+    },
+    {
+      "row": 56,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 1 posizione antioraria",
+        "H": " rifiuto o deviazione "
+      }
+    },
+    {
+      "row": 57,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Terra",
+        "D": "Terra",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 1 posizione antioraria",
+        "H": " rifiuto o deviazione "
+      }
+    },
+    {
+      "row": 58,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Terra",
+        "D": "Terra",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 1 posizione oraria",
+        "H": " rifiuto o deviazione "
+      }
+    },
+    {
+      "row": 59,
+      "cells": {
+        "A": "spostastelle",
+        "B": "2",
+        "C": "Terra",
+        "D": "Terra",
+        "E": "spostastella",
+        "F": "P",
+        "G": " 1 posizione oraria",
+        "H": " rifiuto o deviazione "
+      }
+    },
+    {
+      "row": 60,
+      "cells": {
+        "A": "spostastelle",
+        "B": "",
+        "C": "Etere",
+        "D": "Etere",
+        "E": "stoppastella",
+        "F": "P",
+        "G": " Annulla l’attivazione dell'ultimo Spostastelle e scartalo. ",
+        "H": "deviazione"
+      }
+    },
+    {
+      "row": 61,
+      "cells": {
+        "A": "spostastelle",
+        "B": "",
+        "C": "Etere",
+        "D": "Etere",
+        "E": "stoppastella",
+        "F": "P",
+        "G": " Annulla l’attivazione dell'ultimo Spostastelle e scartalo. ",
+        "H": "deviazione"
+      }
+    },
+    {
+      "row": 62,
+      "cells": {
+        "A": "spostastelle",
+        "B": "",
+        "C": "Etere",
+        "D": "Etere",
+        "E": "stoppastella",
+        "F": "P",
+        "G": " Annulla l’attivazione dell'ultimo Spostastelle e scartalo. ",
+        "H": "deviazione"
+      }
+    },
+    {
+      "row": 63,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Acqua",
+        "D": "Acqua",
+        "E": " Specchio nero ",
+        "F": " P ",
+        "G": " Quando un Magista attiva l’effetto di una carta, puoi annullarlo e far scartare quella carta. Scarta lo Specchio nero. ",
+        "H": " +2 Acqua "
+      }
+    },
+    {
+      "row": 64,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "E": " Necronomicon ",
+        "F": " P ",
+        "G": " Non usi azioni per sostituire i tuoi demoni. Se accetti una sfida i tuoi demoni addormentati si risvegliano. ",
+        "H": " +2 Fuoco "
+      }
+    },
+    {
+      "row": 65,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Terra",
+        "D": "Terra",
+        "E": " Abadir ",
+        "F": " P ",
+        "G": " Nel tuo turno, prima di svolgere azioni, se il demone Boss è coperto puoi guardarlo; se è scoperto puoi rimetterlo in fondo al mazzo e voltare il prossimo. ",
+        "H": " +2 Terra "
+      }
+    },
+    {
+      "row": 66,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Aria",
+        "D": "Aria",
+        "E": " Bacchetta magica ",
+        "F": " P ",
+        "G": " Tutti i demoni LV 1★ della tua Cerchia sono considerati LV 2★. ",
+        "H": " +2 Aria "
+      }
+    },
+    {
+      "row": 67,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Acqua",
+        "D": "Acqua",
+        "E": " Sfera di cristallo ",
+        "F": " P ",
+        "G": " Nel tuo turno, prima di svolgere azioni, puoi guardare le prime 2 carte del mazzo Risorse e metterle nell’ordine che desideri. ",
+        "H": " +2 Acqua "
+      }
+    },
+    {
+      "row": 68,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "E": " Amuleto protettivo ",
+        "F": " P ",
+        "G": " I demoni della tua Cerchia non possono essere addormentati o liberati per effetto di demoni nella Cerchia di altri Magisti. ",
+        "H": " +2 Fuoco "
+      }
+    },
+    {
+      "row": 69,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Terra",
+        "D": "Terra",
+        "E": " L'unto ",
+        "F": " A ",
+        "G": " Addormenta il demone di un Magista che non ha altri demoni addormentati.",
+        "H": " +2 Terra "
+      }
+    },
+    {
+      "row": 70,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Aria",
+        "D": "Aria",
+        "E": " Kit Goetia del Magista ",
+        "F": " P ",
+        "G": " Una volta per turno puoi usare qualsiasi elemento per pagare il tributo di un demone. ",
+        "H": " +2 Aria "
+      }
+    },
+    {
+      "row": 71,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Acqua",
+        "D": "Acqua",
+        "E": " Succo di demone ",
+        "F": " A ",
+        "G": " Pesca e rivela una carta Tributo: se si tratta di un elemento puoi risvegliare un demone addormentato. ",
+        "H": " +2 Acqua "
+      }
+    },
+    {
+      "row": 72,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Fuoco",
+        "D": "Fuoco",
+        "E": " Distributore di caramelle ",
+        "F": " P ",
+        "G": "Riduci di 1 il Tributo 💧🔮🔥🪨🍃 richiesto dai demoni nel Limbo.",
+        "H": " +2 Fuoco "
+      }
+    },
+    {
+      "row": 73,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Terra",
+        "D": "Terra",
+        "E": "Grimorium Verum",
+        "F": "A",
+        "G": "I tuoi demoni lv 1 sono 3 fino a fine turno",
+        "H": " +2 Terra "
+      }
+    },
+    {
+      "row": 74,
+      "cells": {
+        "A": "manufatto",
+        "B": "2",
+        "C": "Aria",
+        "D": "Aria",
+        "E": "Anello di salomone",
+        "F": "A",
+        "G": "Scarta una magia e rivela la prima carta evocazioni se è un demone entra nella tua cerchia se è una carta fato la attivi",
+        "H": " +2 Aria "
+      }
+    }
+  ]
+}

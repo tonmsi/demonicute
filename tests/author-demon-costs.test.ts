@@ -52,9 +52,9 @@ test('name comparison accepts only case, spacing and apostrophes and never guess
   assert.equal(findAuthorDemonCost('author-demon-boto-cor-de-rosa')!.sourceName, 'Boto Cor De Rosa');
 });
 
-test('39 certain cost matches and 21 gaps exactly partition the author list, while 21 extras partition the cost source', () => {
-  assert.deepEqual(AUTHOR_DEMON_COST_MATCH_SUMMARY, { authorRows: 60, sourceRows: 60, matched: 39, gaps: 21, missing: 19, unconfirmedAliases: 2, ambiguousNames: 0, sourceExtras: 21 });
-  assert.equal(new Set(AUTHOR_DEMON_COSTS.map(match => match.authorDemonId)).size, 39);
+test('the historical cost source partitions the replacement author list without synthetic matches', () => {
+  assert.deepEqual(AUTHOR_DEMON_COST_MATCH_SUMMARY, { authorRows: 60, sourceRows: 60, matched: 40, gaps: 20, missing: 18, unconfirmedAliases: 2, ambiguousNames: 0, sourceExtras: 20 });
+  assert.equal(new Set(AUTHOR_DEMON_COSTS.map(match => match.authorDemonId)).size, 40);
   assert.deepEqual([...AUTHOR_DEMON_COSTS.map(match => match.authorDemonId), ...AUTHOR_DEMON_COST_GAPS.map(gap => gap.authorDemonId)].sort(), AUTHOR_DEMONS.map(demon => demon.id).sort());
   assert.deepEqual([...AUTHOR_DEMON_COSTS.map(match => match.source.jsonPointer), ...SOURCE_COST_EXTRAS.map(row => row.source.jsonPointer)].sort(), SOURCE_COST_ROWS.map(row => row.source.jsonPointer).sort());
   for (const match of AUTHOR_DEMON_COSTS) {
@@ -64,9 +64,9 @@ test('39 certain cost matches and 21 gaps exactly partition the author list, whi
   }
 });
 
-test('all nineteen missing names and both unconfirmed aliases are reported explicitly without synthetic matches', () => {
+test('all historical-source gaps and both unconfirmed aliases are reported explicitly', () => {
   assert.deepEqual(AUTHOR_DEMON_COST_GAPS.filter(gap => gap.status === 'missing').map(gap => gap.name), [
-    'MEDUSA', 'LEPRECAUNO', 'BAKU', 'LEPRECHAUN', 'BUNJIP', 'AMMIT', 'PUKA', 'MOLOCH', 'PASAN', 'IMP', 'RYUTO', 'LENGHELO', 'KOTOBUKI', 'NUE', 'MAZMURELLO', 'ZIZ', 'ARPIA', 'ANEMOS', 'CAMAZOTZ',
+    'VODNIK', 'MEDUSA', 'BUNJIP', 'ANEMOS', 'MAZMURELLO', 'NUE', 'ARPIA', 'ZIZ', 'BAKU', 'LEPRECHAUN', 'AMMIT', 'PUKA', 'BASAN', 'IMP', 'RYUTO', 'MOLOCH', 'LENGHELO', 'KOTOBUKI',
   ]);
   assert.deepEqual(AUTHOR_DEMON_COST_GAPS.filter(gap => gap.status === 'unconfirmed-alias').map(gap => [gap.name, gap.candidateSourceNames]), [['KUKEGEN', ['Keukegen']], ['BELLETH', ['Beleth']]]);
   assert.equal(UNCONFIRMED_AUTHOR_DEMON_COST_ALIASES.length, 2);
@@ -93,13 +93,14 @@ test('zero stays zero in its source record while absent optional costs stay null
   assert.equal(AUTHOR_DEMON_COST_SOURCE.minimumUnit, 'not-specified-in-json');
 });
 
-test('cost overlay does not replace author names, stars, effects or the TSV missing-cost value and exports readonly data', () => {
+test('historical cost JSON stays preserved but does not override the newer author workbook', () => {
   const badalischio = AUTHOR_DEMONS.find(demon => demon.id === 'author-demon-badalischio')!;
   assert.equal(badalischio.stars, 2);
   assert.equal(badalischio.effectRaw, 'Blocca un demone.');
-  assert.equal(badalischio.cost, null);
+  assert.equal(badalischio.costTotal, 5);
+  assert.equal(badalischio.costRaw, '2T+3');
   assert.equal(findAuthorDemonCost(badalischio.id)!.costo, 1);
-  assert.ok(AUTHOR_DEMONS.every(demon => demon.cost === null));
+  assert.ok(AUTHOR_DEMONS.every(demon => Number.isSafeInteger(demon.costTotal)));
   for (const list of [SOURCE_COST_ROWS, AUTHOR_DEMON_COSTS, AUTHOR_DEMON_COST_GAPS, SOURCE_COST_EXTRAS]) assert.ok(Object.isFrozen(list));
   for (const row of SOURCE_COST_ROWS) {
     assert.ok(Object.isFrozen(row));

@@ -1,0 +1,22 @@
+{
+  "date": "2026-09-13",
+  "kind": "explicit_author_confirmations",
+  "scope": "Secondo ciclo: Boss provvisori, reazioni e interazione ORA/Fato",
+  "confirmations": {
+    "bossCodes": { "E": "Etere", "W": "Acqua", "F": "Fuoco", "T": "Terra", "A": "Aria" },
+    "bossOwnElement": "Ogni Boss ha un elemento proprio separato, non necessario nella fase corrente e non presente nel file provvisorio.",
+    "bossEffects": "Non esiste ancora un file degli effetti.",
+    "bossImages": "Nessuna immagine disponibile per ora.",
+    "initialOrientation": "A rotazione zero ogni valore guarda il Magista dello stesso elemento; la rotazione oraria sposta ogni valore verso il Magista successivo nel ciclo Etere, Acqua, Fuoco, Terra, Aria.",
+    "bossTieOrLoss": "Il Boss rimane scoperto e nella rotazione raggiunta.",
+    "bossWin": "Il Boss conquistato viene rimosso; il successivo entra coperto a rotazione zero. Il bonus del Boss sarà implementato in seguito.",
+    "bossDeckExhaustion": "La partita continua senza Boss.",
+    "bossChallengeCost": "La sfida costa sempre una delle due azioni del turno.",
+    "reactions": "Per ora possono reagire tutti. Dopo una risposta il giro prosegue in senso orario e termina soltanto dopo un giro completo senza risposte.",
+    "oraFate": "Se ORA cambia una carta Fato, quella carta non si risolve. Se anche la carta successiva è Fato, la nuova carta si risolve."
+  },
+  "limits": [
+    "Elemento proprio, effetti, immagini e bonus dei Boss non sono ancora disponibili e non vanno inventati.",
+    "La fonte Fato non è ancora disponibile; la regola ORA/Fato resta registrata ma non è attivabile nel mazzo corrente."
+  ]
+}

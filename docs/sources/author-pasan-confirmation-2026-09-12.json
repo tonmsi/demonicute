@@ -1,0 +1,16 @@
+{
+  "id": "author-pasan-confirmation-2026-09-12",
+  "kind": "explicit-author-message",
+  "date": "2026-09-12",
+  "authorMessage": ", PASAN/BASAN  1 sella, costo  2 F",
+  "confirmation": {
+    "names": ["PASAN", "BASAN"],
+    "sameIdentity": true,
+    "stars": 1,
+    "cost": 2,
+    "costElement": "Fuoco",
+    "minimum": 2,
+    "costRaw": "2 F",
+    "minimumUnit": "energy"
+  }
+}

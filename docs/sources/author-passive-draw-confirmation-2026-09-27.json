@@ -1,0 +1,13 @@
+﻿{
+  "date": "2026-09-27",
+  "source": "Richiesta esplicita dell'autore in chat",
+  "request": "Implementa Mammon e le carte come lui.",
+  "implementation_scope": {
+    "mammon": "Dopo l'uso di una Magia da parte di qualunque Magista, ogni Mammon attivo idoneo propone privatamente una pescata facoltativa.",
+    "kraken": "Dopo che un Magista prende una o più carte dagli scarti, ogni Kraken attivo idoneo propone privatamente una sola pescata facoltativa per l'evento.",
+    "banshee": "Dopo che una o più carte vengono rubate dalla mano di un Magista, ogni Banshee attiva idonea propone privatamente una sola pescata facoltativa per l'evento.",
+    "priority": "Le proposte multiple seguono l'ordine circolare a partire dal Magista successivo a quello che ha prodotto l'evento.",
+    "hand_limit": "La proposta non viene aperta a mano piena o con mazzo Tributi esaurito."
+  },
+  "excluded": "Raktabija non condivide la pescata facoltativa: richiede il distinto flusso di ritorno dopo la liberazione."
+}

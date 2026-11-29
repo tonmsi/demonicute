@@ -1,0 +1,11 @@
+{
+  "id": "author-demon-confirmations-2026-09-12",
+  "kind": "explicit-author-message",
+  "date": "2026-09-12",
+  "authorMessage": "LEPRECHAUN  = leprecauno. BUNJIP/BUNYIP è un livello 3 stelle, costo  6 di cui almeno 4 acqua (2 + 4W ) .BELLETH/BELETH 3 stelle,  costo 6 di cui almeno 3 terra (3 + 3T).",
+  "confirmations": [
+    { "names": ["LEPRECHAUN", "LEPRECAUNO"], "sameIdentity": true },
+    { "names": ["BUNJIP", "BUNYIP"], "sameIdentity": true, "stars": 3, "cost": 6, "minimum": 4, "costElement": "Acqua", "costRaw": "2 + 4W", "minimumUnit": "energy" },
+    { "names": ["BELLETH", "BELETH"], "sameIdentity": true, "stars": 3, "cost": 6, "minimum": 3, "costElement": "Terra", "costRaw": "3 + 3T", "minimumUnit": "energy" }
+  ]
+}

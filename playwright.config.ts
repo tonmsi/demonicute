@@ -14,6 +14,6 @@ export default defineConfig({
   webServer: {
     command: 'node dist/runtime/src/server/index.js', url: `${baseURL}/api/health`,
     reuseExistingServer: Boolean(process.env.TEST_BASE_URL), timeout: 30000,
-    env: { NODE_ENV: 'test', DEMONICUTE_TEST_SEED: '42', PORT: new URL(baseURL).port || '2571', HOST: '127.0.0.1', PUBLIC_ORIGIN: baseURL },
+    env: { NODE_ENV: 'test', DEMONICUTE_ALLOW_FIXTURES: '1', DEMONICUTE_TEST_SEED: '42', PORT: new URL(baseURL).port || '2571', HOST: '127.0.0.1', PUBLIC_ORIGIN: baseURL },
   },
 });

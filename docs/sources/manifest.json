@@ -1,11 +1,15 @@
 {
-  "audit_date": "2026-09-10",
+  "audit_date": "2026-09-13",
   "search_scope": [
     "../demo",
-    "."
+    ".",
+    "C:/Users/tomma/Desktop/TUTTE LE CARTE.xlsx",
+    "C:/Users/tomma/Desktop",
+    "C:/Users/tomma/Dropbox/Pictures/Art/demonicute",
+    "G:/Il mio Drive"
   ],
   "official_catalog_denominator": null,
-  "official_card_types_implemented_verified": 0,
+  "official_card_types_implemented_verified": 54,
   "fixture_types_count_toward_official_coverage": false,
   "sources": [
     {
@@ -20,16 +24,16 @@
       "id": "specification",
       "path": "docs/specification.md",
       "status": "available_read",
-      "bytes": 23361,
-      "sha256": "ef380d0d8a99c36d1277e5953295a50deb48ed99fbe5a458bbc381a6fc16ad87",
-      "authority": "Nota corrente: Addendum 1, lista autore del 10 settembre per i 60 Demoni, JSON indicato per i soli costi; bozza storica preservata"
+      "bytes": 28323,
+      "sha256": "c6de4c6148cd1159b947be17c5402c56ad6283b3587710e6201c0d5045097b91",
+      "authority": "Nota corrente: Addendum 1; TSV autore e riconsegna con intestazione; fonti costi e conferme; risposte di regola e Boss provvisori del 13 settembre. Fonti e bozza storiche preservate"
     },
     {
       "id": "demons_excel",
       "expected_name": "cutes 26-07-12.xlsx",
       "status": "not_found_in_project_directories",
       "sha256": null,
-      "authority": "Precedente fonte richiesta: vincolo superato per i60Demoni dalla nuova lista autore e JSON dei soli costi"
+      "authority": "Precedente fonte richiesta: vincolo superato per i 60 Demoni dalla lista autore, dal JSON dei soli costi e dal workbook del 12 settembre per completamento e riferimenti sprite"
     },
     {
       "id": "tribute_pdf",
@@ -166,7 +170,7 @@
       "formula_count": 0,
       "error_cells": [],
       "active_game_content": false,
-      "authority": "Solo riferimento per confronto; non sostituisce cutes/Demoni e non abilita sfide o regole",
+      "authority": "Solo riferimento Tributi per confronto; distinto dalle fonti Demoni autorizzate, non abilita da solo sfide o regole",
       "extraction_markdown": "docs/sources/tributes-extracted.md",
       "extraction_json": "docs/sources/tributes-extracted.json"
     },
@@ -188,10 +192,13 @@
       ],
       "gallery_reference_count": 60,
       "preserved_card_image_file_count": 181,
-      "active_game_content": false,
+      "active_game_content": true,
       "authority": "Immagini e asset di supporto; SFIDE nel nome non modifica regole",
-      "review_document": "docs/CARD_ASSETS.md",
-      "detailed_image_manifest": "src/client/public/cards/manifest.json"
+      "review_document": "docs/REAL_RESOURCE_AUDIT.md",
+      "detailed_image_manifest": "src/client/public/cards/manifest.json",
+      "active_original_card_png_count": 46,
+      "active_complete_element_variants": 45,
+      "active_partial_spostastelle_variants": 1
     },
     {
       "id": "base_specification_v1_original",
@@ -229,7 +236,55 @@
       "sha256": "73782cecc9c0a4ca4ae9e4170f84f72d4d5e37bb9b002dc4f717be3fbe421e25",
       "bytes": 6977,
       "copied_byte_identical": true,
-      "active_game_content": false
+      "active_game_content": true,
+      "active_identity_count": 8,
+      "active_identity_names": [
+        "SELKIE",
+        "NEKOMATA",
+        "PUKA",
+        "MOLOCH",
+        "RYUTO",
+        "JAKALOPE",
+        "PASAN",
+        "HULI"
+      ],
+      "review_document": "docs/REAL_DEMON_PLAYTEST.md"
+    },
+    {
+      "id": "author_demons_with_header_2026_09_13",
+      "path": "docs/sources/author-demons-with-header-2026-09-13.tsv",
+      "original_path": "C:/Users/tomma/.codex/attachments/f1947fa3-f297-4ba1-9b1a-b723bd6a24cc/pasted-text.txt",
+      "authority": "Riconsegna esplicita dell'autore con intestazione Nome, Elemento, Stelle, tipo di effetto, Trigger, Effetto; le 60 righe dati confermano senza modifiche la lista del 10 settembre",
+      "row_count": 60,
+      "header_count": 1,
+      "status": "available_read_and_copied",
+      "sha256": "c79a9e191c8abf7f38361c6359b3c5f19242bfdb34e5db4927660852ec01b517",
+      "bytes": 7031,
+      "copied_byte_identical": true,
+      "data_rows_identical_to": "author_demons_2026_09_10",
+      "active_game_content": true
+    },
+    {
+      "id": "author_payment_confirmation_2026_09_13",
+      "path": "docs/sources/author-payment-confirmation-2026-09-13.json",
+      "authority": "Conferma esplicita dell'autore: il pagamento che eccede il costo del Demone non produce resto",
+      "status": "available_read",
+      "date": "2026-09-13",
+      "active_game_content": true,
+      "bytes": 708,
+      "sha256": "f4eb35f212a2a92b64f92896825c71ec198651ef8a217ada0ee28e577e43a813",
+      "review_document": "docs/REAL_DEMON_PLAYTEST.md"
+    },
+    {
+      "id": "author_brand_logo_scri",
+      "path": "src/client/public/cards/branding/scri.png",
+      "authority": "Asset indicato esplicitamente dall'autore come logo iniziale",
+      "status": "available_published",
+      "active_game_content": true,
+      "bytes": 490322,
+      "sha256": "fe6c6a49b51fb0341c5b2b92fc909642337a1febb63ac7e3c208c0b396b88d58",
+      "width": 1402,
+      "height": 236
     },
     {
       "id": "author_demon_costs_2026_09_10",
@@ -241,20 +296,269 @@
       "sha256": "1e6875f41c8d0d523b84c9500dfcdd11af87e0ade9f3b9f11298b3155f011478",
       "bytes": 20288,
       "copied_byte_identical": true,
-      "active_game_content": false
+      "active_game_content": true,
+      "active_cost_identity_names": [
+        "SELKIE",
+        "NEKOMATA",
+        "JAKALOPE"
+      ]
+    },
+    {
+      "id": "all_cards_workbook_2026_09_12",
+      "path": "docs/sources/tutte-le-carte-2026-09-12.xlsx",
+      "original_path": "C:/Users/tomma/Desktop/TUTTE LE CARTE.xlsx",
+      "authority": "Richiesta esplicita del 12 settembre: completare costi mancanti e associare filename illustrazione ai nomi certi; campi TSV e costi JSON esistenti conservati; conflitti e alias non risolti automaticamente",
+      "status": "available_read_and_copied",
+      "copied_byte_identical": true,
+      "row_count": 60,
+      "sheet_names": [
+        "Foglio1"
+      ],
+      "range": "A1:N61",
+      "nonempty_cells": 564,
+      "formula_count": 0,
+      "hyperlink_count": 0,
+      "embedded_images_count": 0,
+      "sprite_filename_count": 60,
+      "sprite_files_found": 0,
+      "matched_author_names": 52,
+      "extra_names": 8,
+      "new_certain_costs": 17,
+      "existing_cost_conflicts": 26,
+      "extraction_json": "docs/sources/tutte-le-carte-2026-09-12.json",
+      "review_document": "docs/ALL_CARDS_WORKBOOK_AUDIT.md",
+      "active_game_content": true,
+      "bytes": 15258,
+      "sha256": "90017f74e5ec8900118e2cadb29ea20c1ac82c9f0641847e58e8535c48092096",
+      "baseline_matched_author_names_before_confirmations": 49,
+      "baseline_extra_names_before_confirmations": 11,
+      "confirmed_alias_matches": 3,
+      "active_cost_identity_names": [
+        "PUKA",
+        "MOLOCH",
+        "RYUTO"
+      ]
+    },
+    {
+      "id": "original_card_symbols_2026_09_12",
+      "path": "src/client/public/cards/components/manifest.json",
+      "status": "available_copied_and_hash_verified",
+      "authority": "Nove componenti grafici originali per caratteristiche: 5 elementi, E/A/P e stella. Non sono illustrazioni Demoni e non confermano regole o effetti fixture",
+      "asset_count": 9,
+      "detailed_image_manifest": "src/client/public/cards/components/manifest.json",
+      "review_document": "docs/CARD_SPRITE_AUDIT.md",
+      "active_presentation_content": true,
+      "active_rule_content": false,
+      "demon_illustration_count": 0,
+      "bytes": 5721,
+      "sha256": "2e524526b3a76f29cf6143f6c5f5f64e2b6fe424b1c3d00b933005fee02e9dbf"
+    },
+    {
+      "id": "author_demon_confirmations_2026_09_12",
+      "path": "docs/sources/author-demon-confirmations-2026-09-12.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Conferma identità LEPRECHAUN/LEPRECAUNO, BUNJIP/BUNYIP e BELLETH/BELETH; stelle, costo e minimo energetico di BUNJIP e BELLETH. Prevalenza circoscritta ai campi espliciti, versioni divergenti Leprecauno conservate",
+      "date": "2026-09-12",
+      "confirmed_identity_equivalences": 3,
+      "confirmed_star_and_cost_records": 2,
+      "active_game_content": false,
+      "review_document": "docs/DEMON_CONFIRMATIONS.md",
+      "bytes": 738,
+      "sha256": "0a799ab94810d721092a2d380f0c4da2556de31fc80c3abfba0e2e1f2f96d0d4"
+    },
+    {
+      "id": "author_pasan_confirmation_2026_09_12",
+      "path": "docs/sources/author-pasan-confirmation-2026-09-12.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Alias PASAN/BASAN, 1 stella e costo 2 interamente Fuoco: minimo 2 Fuoco. Prevalenza sui soli campi espliciti.",
+      "date": "2026-09-12",
+      "confirmed_identity_equivalences": 1,
+      "confirmed_star_and_cost_records": 1,
+      "active_game_content": true,
+      "review_document": "docs/DEMON_CONFIRMATIONS.md",
+      "bytes": 380,
+      "sha256": "e24f562f5fe431b3095ec816ec834d4e52fa98a4cb8f971eb629eda8d2beead5",
+      "active_cost_identity_names": [
+        "PASAN"
+      ]
+    },
+    {
+      "id": "author_rules_confirmations_2026_09_13",
+      "path": "docs/sources/author-rules-confirmations-2026-09-13.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Conferme circoscritte a BELLETH, SIBILLA, ORIAS, ORA, Etere jolly, pagamento dei bot, sinonimia bloccato/addormentato, inattivo, priorità di reazione, struttura Boss, vittoria a 5 Gemme ed elementi dei giocatori. Le carte Boss e i chiarimenti residui non vengono inventati.",
+      "date": "2026-09-13",
+      "active_game_content": true,
+      "review_document": "docs/AUTHOR_QUESTIONS.md",
+      "bytes": 3225,
+      "sha256": "b31d26975d00ba032824c1f325aed020569cb26e0f0e505f244cbd77fd6428c3"
+    },
+    {
+      "id": "author_rules_followup_2026_09_13",
+      "path": "docs/sources/author-rules-followup-2026-09-13.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Conferma fine della catena dopo un giro senza risposte, conteggio di tutte le Gemme salvo eccezione stampata, domanda sì/no di ORIAS e limite per turno di SIBILLA.",
+      "date": "2026-09-13",
+      "active_game_content": false,
+      "review_document": "docs/AUTHOR_QUESTIONS.md",
+      "bytes": 888,
+      "sha256": "77e24dc0055f493ebc9c5420c70f23eab3f90cf0ab65d9b1cd5c8d015550aed1"
+    },
+    {
+      "id": "author_provisional_bosses_2026_09_13",
+      "path": "docs/sources/author-provisional-bosses-2026-09-13.json",
+      "status": "author_file_normalized_and_verified",
+      "authority": "Venti Boss provvisori: nomi e cinque valori E/W/F/T/A. Nessun effetto, immagine o campo elemento separato presente; le regole applicate restano convenzioni dichiarate.",
+      "date": "2026-09-13",
+      "active_game_content": true,
+      "review_document": "docs/PROVISIONAL_BOSSES.md",
+      "original_path": "G:/Il mio Drive/demo/game/boss.json",
+      "original_bytes": 2674,
+      "original_sha256": "5a13994df6c90700c669347149c31f2b6f6184f94ae2fb1be6ef23a8d7b0b683",
+      "bytes": 1592,
+      "sha256": "be46554a14aba26cece1afe83a941c9532be548a3ccc9d8b265323b4bdeb8b26"
+    },
+    {
+      "id": "author_boss_reaction_confirmations_2026_09_13",
+      "path": "docs/sources/author-boss-reaction-confirmations-2026-09-13.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Conferme del secondo ciclo su codici, orientamento, esiti e costo Boss, esaurimento del mazzo, priorità circolare delle reazioni e interazione ORA/Fato. Elemento proprio, bonus, effetti e immagini restano futuri.",
+      "date": "2026-09-13",
+      "active_game_content": true,
+      "review_document": "docs/AUTHOR_QUESTIONS.md",
+      "bytes": 1658,
+      "sha256": "7d5a5af818784b7b90736ed80f6fd4fde366c7d893edc9d0589f85ba7f323eb4"
+    },
+    {
+      "id": "author_resource_55_confirmation_2026_09_15",
+      "path": "docs/sources/author-resource-55-confirmation-2026-09-15.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Conferma circoscritta alla Risorsa PNG 55: elemento Aria e valore Tributo 5. Il modificatore -1 per Gemma resta non definito e non automatizzato.",
+      "date": "2026-09-15",
+      "active_game_content": false,
+      "bytes": 487,
+      "sha256": "1659526dc8ed031945e7396d4c9526adaa93a6407bb3e5552739e0a7e848b410",
+      "review_document": "docs/REAL_RESOURCE_AUDIT.md"
+    },
+    {
+      "id": "author_fates_2026_09_15",
+      "path": "docs/sources/author-fates-2026-09-15.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Due carte Fato: esclusivamente nome e descrizione. Quantità, immagini e dettagli tecnici restano convenzioni dichiarate.",
+      "date": "2026-09-15",
+      "active_game_content": true,
+      "card_count": 2,
+      "bytes": 492,
+      "sha256": "bf5f73f4fe991819cdb9ea09cb95677ec0fcdb331c6aa2ed2255086c2032a539",
+      "review_document": "docs/REAL_DEMON_PLAYTEST.md"
+    },
+    {
+      "id": "author_anemos_confirmation_2026_09_19",
+      "path": "docs/sources/author-anemos-confirmation-2026-09-19.json",
+      "status": "explicit_author_message_preserved",
+      "authority": "Conferma circoscritta al testo effetto di ANEMOS: Un magista a tua scelta scarta una carta.",
+      "date": "2026-09-19",
+      "active_game_content": true,
+      "bytes": 252,
+      "sha256": "04b30c892259d7e474184e4ef9469afcec2bb41271f909468f84792cf0c702e4",
+      "review_document": "docs/DEMON_EFFECT_IMPLEMENTATION_2026-09-19.md"
+    },
+    {
+      "id": "author_demons_2026_09_17",
+      "path": "docs/sources/lista-carte-2026-09-17.xlsx",
+      "status": "author_workbook_snapshot_active",
+      "authority": "Fonte prevalente sostitutiva per 60 Demoni: nome, elemento, costo, stelle, tipo, condizione, effetto, note e descrizione.",
+      "date": "2026-09-17",
+      "active_game_content": true,
+      "card_count": 60,
+      "bytes": 18059,
+      "sha256": "9be14003961ba9cc23ab4e3c4bf6eb8880e85dcf1fe0c6cd41b40adfd01b25b9",
+      "review_document": "docs/DEMON_EFFECT_IMPLEMENTATION_2026-09-19.md"
+    },
+    {
+      "id": "ale-beta-pdf-2026-11-15",
+      "path": "docs/sources/ale-beta-2026-11-15.pdf",
+      "status": "available_read",
+      "bytes": 6327807,
+      "sha256": "cc64f6dce5c296b6f2ca3cbc00cc572d1e9fc3e31504663bdc0f679aac5f7c66",
+      "authority": "Fonte autorizzata esclusivamente per Ale_beta; facce complete e varianti conservate senza sovrascrivere Tom Beta."
+    },
+    {
+      "id": "ale-beta-sprites-2026-11-29",
+      "path": "docs/sources/ale-beta-sprites-2026-11-29.png",
+      "status": "available_read",
+      "bytes": 987630,
+      "sha256": "b3ed8cf1aa7fa7410d0a2ab3b355241bad65e3229a0849cf751505729a0ef57d",
+      "authority": "Immagine allegata prevalente per i cinque folletti Ale_beta, confermata in chat."
+    },
+    {
+      "id": "ale-beta-confirmations-2026-11-29",
+      "path": "docs/sources/ale-beta-confirmations-2026-11-29.json",
+      "status": "available_read",
+      "bytes": 761,
+      "sha256": "512706d3582377a358919a5935058ff5911a5c86373f748c77d4f3b057159254",
+      "authority": "Conferme esplicite per modalità, Famigli, Boss, sfide individuali, blocco e Dullahan."
     }
   ],
-  "update_note": "Lista autore di 60 Demoni e JSON costi ricevuti il 10 settembre: 39 associazioni certe, 19 nomi mancanti, 2 alias da confermare. Catalogo consultabile; 0 effetti nuovi abilitati, nessun valore ufficiale inventato.",
+  "update_note": "0.3.9, 19 settembre 2026: il workbook sostitutivo porta 60 Demoni estraibili; dopo la conferma ANEMOS sono 19 effetti automatizzati e 41 neutrali; cinque immagini per elemento sono provvisorie.",
   "precedence": [
-    "author_2026_09_10_list_for_60_demon_data",
-    "author_2026_09_10_json_for_cost_fields_only",
+    "author_2026_09_17_replacement_demon_workbook",
+    "author_2026_09_15_resource_55_is_5_air_only",
+    "author_2026_09_13_boss_and_reaction_confirmations",
+    "author_2026_09_13_provisional_boss_names_and_values",
+    "author_2026_09_13_rules_followup",
+    "author_2026_09_13_rules_confirmations",
+    "author_2026_09_13_payment_overage_without_change",
+    "author_2026_09_12_real_demons_and_removal_of_public_fixture_cards_with_explicit_remaining_playtest_policies",
+    "author_2026_09_12_explicit_confirmations_for_named_aliases_stars_costs_and_minimum_energy",
+    "author_2026_09_10_list_for_original_demon_data_except_explicit_later_confirmations",
+    "author_2026_09_10_json_for_39_existing_cost_matches",
+    "author_2026_09_12_workbook_for_missing_costs_and_confirmed_name_sprite_references",
+    "other_cost_conflicts_and_leprecauno_final_version_pending_author_decision",
     "addendum_1_for_incompatible_provisions",
     "base_specification_unmodified_provisions",
     "gdd_provisional_states"
   ],
   "author_demon_list_count": 60,
-  "author_demon_costs_matched": 39,
-  "author_demon_costs_missing": 19,
-  "author_demon_cost_aliases_pending": 2,
-  "author_demon_effects_enabled": 0
+  "author_demon_costs_matched": 60,
+  "author_demon_costs_missing": 0,
+  "author_demon_cost_aliases_pending": 0,
+  "author_demon_effects_enabled": 18,
+  "author_demon_costs_from_json": 39,
+  "author_demon_costs_from_workbook": 17,
+  "author_demon_cost_gaps": 0,
+  "author_demon_cost_gap_names": [],
+  "author_demon_cost_conflicts": 26,
+  "workbook_demon_name_matches": 52,
+  "workbook_demon_extra_names": 8,
+  "author_demon_artworks_found": 0,
+  "original_card_symbols_published": 9,
+  "author_demon_identity_count": 60,
+  "author_demon_provisional_element_artworks": 60,
+  "author_demon_costs_from_explicit_confirmations": 3,
+  "author_demon_confirmed_identity_aliases": 4,
+  "author_demon_version_conflict_names": [
+    "LEPRECAUNO/LEPRECHAUN"
+  ],
+  "author_demon_cost_gap_note": "Nessun costo mancante o alias nominale pendente; i conflitti tra valori fonte e la versione finale Leprecauno restano distinti.",
+  "public_game_preset": "author-playtest",
+  "official_card_types_implemented": 60,
+  "official_card_types_partially_enabled": 1,
+  "official_implementation_verification_status": "verified_engine_network_fate_resource_provisional_boss_and_clockwise_reaction_tests_build_targeted_browser_and_seeded_simulation; cold-start_browser_access_wait_intermittent; boss_effects_artworks_bonus_and_own_elements_unavailable",
+  "original_element_variants_fully_enabled": 45,
+  "original_spostastelle_variants_partially_enabled": 1,
+  "original_resource_variants_enabled": 46,
+  "author_fates_enabled": 2,
+  "provisional_bosses_enabled": 20,
+  "provisional_boss_effects_available": 0,
+  "provisional_boss_artworks_available": 0,
+  "fixture_presets_publicly_available": false,
+  "fixture_server_gate": [
+    "NODE_ENV=test",
+    "DEMONICUTE_ALLOW_FIXTURES=1"
+  ],
+  "simulation_default_preset": "author-playtest",
+  "playtest_review_document": "docs/REAL_DEMON_PLAYTEST.md",
+  "resource_review_document": "docs/REAL_RESOURCE_AUDIT.md",
+  "verification_date": "2026-09-19"
 }

@@ -1,0 +1,10 @@
+{
+  "date": "2026-09-24",
+  "source": "Risposta esplicita dell’autore nella conversazione Codex",
+  "demonId": "author-demon-tengu",
+  "releaseDestination": {
+    "question": "Per completare TENGU manca una regola confermata nei documenti: quando si libera, dove va TENGU? La bozza propone il fondo del mazzo Evocazioni.",
+    "answer": "In fondo al mazzo Evocazioni",
+    "value": "invocations-bottom"
+  }
+}

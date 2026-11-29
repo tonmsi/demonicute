@@ -6,8 +6,12 @@ async function home(page: Page) {
   await expect(page.locator('.profile-name')).not.toHaveText('Ospite');
 }
 async function create(page: Page, capacity: number, bots: number, name: string) {
+  // Legacy regression coverage is selected only by the test; the public UI has real cards only.
+  await page.route('**/api/rooms', route => route.request().method() === 'POST'
+    ? route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), presetId: 'technical-fixtures' }) })
+    : route.continue());
   await page.locator('[data-page="create"]').click();
-  await page.getByLabel('Laboratorio di regole').selectOption('technical-fixtures');
+  await expect(page.locator('select[name="presetId"]')).toHaveCount(0);
   await page.getByLabel('Nome della stanza').fill(name);
   await page.getByLabel('Posti al tavolo').selectOption(String(capacity));
   await page.getByLabel('Bot iniziali').selectOption(String(bots));
@@ -19,23 +23,51 @@ async function create(page: Page, capacity: number, bots: number, name: string) 
 test('menu, profilo persistente e zoom di carte originali', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await home(page);
+  const logo = page.locator('.brand-logo');
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
   await page.screenshot({ path: 'artifacts/browser/home.png', fullPage: true });
   await page.locator('[data-page="profile"]').click();
   await page.getByLabel('Nickname').fill('Tomma QA');
   await page.getByRole('button', { name: 'Salva nickname' }).click();
   await expect(page.locator('.profile-name')).toHaveText('Tomma QA');
   await page.reload(); await expect(page.locator('.profile-name')).toHaveText('Tomma QA');
-  await page.getByRole('button', { name: 'Carte originali', exact: true }).click();
-  await expect(page.locator('.original-card')).toHaveCount(60);
-  await expect.poll(() => page.locator('.original-card img').evaluateAll((nodes: HTMLImageElement[]) => nodes.slice(0, 4).every(node => node.complete && node.naturalWidth > 0))).toBe(true);
+  await page.getByRole('button', { name: 'Carte Tributo', exact: true }).click();
+  await expect(page.locator('[data-original]')).toHaveCount(60);
+  await page.locator('[data-original]').first().scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator('[data-original] img').evaluateAll((nodes: HTMLImageElement[]) => nodes.slice(0, 4).every(node => node.complete && node.naturalWidth > 0))).toBe(true);
   await page.screenshot({ path: 'artifacts/browser/gallery.png' });
-  await page.locator('.original-card').filter({ hasText: 'Succo di demone' }).click();
+  await page.locator('[data-original]').filter({ hasText: 'Succo di demone' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   const image = page.locator('.original-zoom');
   await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
   await page.screenshot({ path: 'artifacts/browser/original-zoom.png' });
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('un Demone Azione nella propria Cerchia si attiva con un clic, costa una azione e non si riattiva nello stesso turno', async ({ page }) => {
+  await home(page); await create(page, 2, 1, 'Attivazione dalla Cerchia');
+  await page.locator('[data-action="ready"]').click();
+  await page.locator('[data-action="start"]').click();
+  const actionDemon = page.locator('.limbo [data-definition-id="fixture-action"]').first();
+  await expect(actionDemon).toBeVisible();
+  await actionDemon.click();
+  const paymentCards = page.locator('.payment-card');
+  for (let index = 0, count = await paymentCards.count(); index < count; index++) await paymentCards.nth(index).click();
+  await expect(page.locator('.payment-confirm')).toBeEnabled();
+  await page.locator('.payment-confirm').click();
+
+  const pile = page.locator('.self-station .own-pile-button.action-ready');
+  await expect(pile).toHaveCount(1);
+  await expect(pile.locator('.pile-action-hint')).toHaveText('A · Attiva · 1 azione');
+  const before = await page.locator('.self-station .hand .card').count();
+  await pile.click();
+  await expect(page.locator('.self-station .hand .card')).toHaveCount(before + 1);
+  await expect(page.locator('.self-station .own-pile-button.action-ready')).toHaveCount(0);
+  await expect(page.locator('.self-station .pile-action-used')).toHaveText('A · Azione usata');
+  await expect(page.locator('.action-panel')).toContainText('0 azioni disponibili');
+  await page.locator('[data-action="stop"]').click();
 });
 
 test('due browser e un bot: mosse vere, zoom separato, sincronizzazione e refresh', async ({ page, browser }) => {
@@ -72,7 +104,10 @@ test('due browser e un bot: mosse vere, zoom separato, sincronizzazione e refres
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.locator('.game-actions > span')).toHaveText(versionText!);
     await page.screenshot({ path: 'artifacts/browser/fixture-zoom.png' });
-    await page.locator('[data-command-index]').first().click();
+    const paymentCards = page.locator('.payment-card');
+    for (let index = 0, count = await paymentCards.count(); index < count; index++) await paymentCards.nth(index).click();
+    await expect(page.locator('.payment-confirm')).toBeEnabled();
+    await page.locator('.payment-confirm').click();
     await expect(page.locator('.self-station .pile.has-card')).toHaveCount(1);
     await expect(guest.locator('.opponents .pile.has-card')).toHaveCount(1);
     await expect(page.locator('[data-action="draw"]')).toBeEnabled();

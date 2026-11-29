@@ -1,0 +1,18 @@
+{
+  "kind": "explicit-author-confirmation",
+  "date": "2026-09-15",
+  "message": "questo è 5 aria",
+  "scope": {
+    "sourceCardNumber": 55,
+    "sourceFile": "esempi di carte/DEMONICUTE 2026_SFIDE/90 X CARTE TRIBUTO/55 X ELEMENTI/55_VENTO5.png"
+  },
+  "confirmed": {
+    "element": "Aria",
+    "resourceValue": 5
+  },
+  "notConfirmed": [
+    "formula del modificatore -1 per Gemma",
+    "proprietario delle Gemme da contare",
+    "ambito, minimo e interazione con la protezione"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "source": "Messaggio diretto dell'autore nella conversazione di sviluppo",
+  "date": "2026-09-20",
+  "message": "gli spostastelle possono essere usati durante la fida col boss o sfida con magisti non costano azioni",
+  "normalizedMeaning": {
+    "availability": [
+      "sfida contro un Boss",
+      "sfida tra Magisti"
+    ],
+    "actionCost": 0,
+    "scopeNote": "La conferma riguarda l'uso dello Spostastelle. Le modalità legali restano quelle stampate sulla singola carta."
+  },
+  "followUp": {
+    "message": "la dichiarazione di una sfida ai magisti sottrae un azione",
+    "normalizedMeaning": {
+      "magistChallengeDeclarationActionCost": 1,
+      "distinction": "Il costo della dichiarazione è separato dall'uso successivo di uno Spostastelle, che costa 0 azioni."
+    }
+  }
+}

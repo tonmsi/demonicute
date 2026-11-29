@@ -19,7 +19,7 @@ async function until(check: () => boolean | Promise<boolean>) {
   throw new Error(`Timeout server produzione: ${logs.slice(-1000)}`);
 }
 before(async () => {
-  const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'production', PORT: String(port), RENDER_EXTERNAL_URL: `${origin}/` };
+  const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'production', DEMONICUTE_ALLOW_FIXTURES: '1', PORT: String(port), RENDER_EXTERNAL_URL: `${origin}/` };
   delete env.PUBLIC_ORIGIN; delete env.HOST;
   child = spawn(process.execPath, ['dist/runtime/src/server/index.js'], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   for (const stream of [child.stdout, child.stderr]) stream!.on('data', data => { logs = (logs + data).slice(-4000); });
@@ -56,6 +56,26 @@ test('budget separati per identità e ripristinati a scadenza', () => {
   assert.equal(budget.take('a', 0), true); assert.equal(budget.take('a', 1), true);
   assert.equal(budget.take('a', 2), false); assert.equal(budget.take('b', 2), true);
   assert.equal(budget.take('a', 100), true);
+});
+
+test('produzione offre carte autore e rifiuta fixture anche con flag di test', async () => {
+  const health = await (await fetch(`${base}/api/health`)).json();
+  assert.deepEqual(health.presets, ['author-playtest', 'author-manual', 'tom-no-artifacts', 'ale-beta']);
+  assert.equal(health.authorDemons.playable, 60);
+  assert.equal(health.resources.playable, 51);
+  assert.equal(health.bosses.provisional, 20);
+  const host = await visitor();
+  for (const presetId of ['technical-fixtures', 'challenge-fixtures']) {
+    assert.equal((await host.api('/api/rooms', { capacity: 2, bots: [], presetId })).status, 400);
+  }
+  const created = await host.api('/api/rooms', { capacity: 2, bots: [] });
+  assert.equal(created.status, 201);
+  const { roomId } = await created.json();
+  const room = await host.client.joinById(roomId); room.reconnection.enabled = false; connections.push(room);
+  let view: RoomView | undefined;
+  room.onMessage('view', next => { view = next; }); room.onMessage('error', () => {}); room.send('sync');
+  await until(() => !!view);
+  assert.equal(view!.presetId, 'author-playtest');
 });
 
 test('matchmaking protegge gli slot prima del WebSocket; produzione consente ospiti con codice', async () => {

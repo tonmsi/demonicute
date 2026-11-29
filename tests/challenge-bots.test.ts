@@ -96,6 +96,21 @@ for (const players of [2, 3, 4, 5]) for (const difficulty of levels) test(`${pla
   assert.deepEqual(replayed, first);
 });
 
+test('bots never initiate a Magist duel at any difficulty', () => {
+  for (const difficulty of levels) {
+    const withBoss = setup();
+    withBoss.actionsRemaining = 1;
+    const bossAction = chooseAction(getView(withBoss, withBoss.currentPlayerId), difficulty);
+    assert.equal(bossAction.type, 'challengeBoss');
+
+    const withoutBoss = setup();
+    withoutBoss.actionsRemaining = 1;
+    withoutBoss.boss = null;
+    const nonDuelAction = chooseAction(getView(withoutBoss, withoutBoss.currentPlayerId), difficulty);
+    assert.notEqual(nonDuelAction.type, 'challengeMagist');
+  }
+});
+
 test('all bot levels identify the out-of-turn defender from its own hand and score modifiers globally', () => {
   for (const difficulty of levels) {
     let state = setup();

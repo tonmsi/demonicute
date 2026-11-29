@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-13",
+  "kind": "explicit_author_rules_followup",
+  "answers": {
+    "reaction_end": "La catena di reazioni termina dopo un giro completo nel quale nessuno vuole rispondere.",
+    "victory_gems": "Le Gemme ottenute in qualunque altro modo contano verso le cinque necessarie, salvo indicazione contraria esplicita sulla carta.",
+    "orias_prompt": "ORIAS e facoltativo e mostra una domanda si/no equivalente a: Pescare una carta per effetto di ORIAS?",
+    "sibilla_multiple_draws": "Ogni carta pescata puo essere proposta per il cambio finche il giocatore non accetta. Dopo avere cambiato una carta, le pescate successive dello stesso turno non possono piu essere cambiate."
+  },
+  "authority_boundary": "Queste risposte prevalgono sui soli punti indicati. Partecipanti ammessi alla catena, passaggio iniziale e altri dettagli non esplicitati restano da chiarire."
+}

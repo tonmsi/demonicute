@@ -1,0 +1,19 @@
+{
+  "date": "2026-09-26",
+  "authority": "author",
+  "confirmationRaw": "pazuzu fa la conta dei demomi aria nella pila ( conta anche se stesso)- scegli il magista a cui rubare eprendi a caso x carte. poi si ampre al propria mano e si sceglie quale ridare",
+  "appliedTo": [
+    "PAZUZU"
+  ],
+  "rules": [
+    "X è il numero di Demoni Aria nella pila di Pazuzu, incluso Pazuzu stesso.",
+    "Il proprietario sceglie un altro Magista e gli ruba X carte casuali.",
+    "Si apre la mano aggiornata del proprietario, che sceglie una carta qualsiasi da restituire al medesimo Magista."
+  ],
+  "implementationNotes": [
+    "Con meno di X carte disponibili si rubano tutte quelle presenti; le mani vuote non sono bersagli e, se mancano bersagli, l'effetto termina senza restituzione.",
+    "Il furto non è una pesca e non viene ridotto dal limite tecnico di pesca: si trasferiscono le X carte disponibili prima della restituzione.",
+    "Entrambe le scelte sono private e riprendibili. La casualità usa il RNG riproducibile del motore.",
+    "Non vengono modificati i testi storici del workbook né abilitati altri effetti di furto, come Banshee."
+  ]
+}

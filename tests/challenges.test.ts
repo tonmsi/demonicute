@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { CardInstance, ChallengeModifier, Command, GameAction, PlayerSetup } from '../src/shared/game.js';
 import { advanceTime, applyCommand, countElementalStars, countPlayerStars, createGame, getView, stopGame, type GameState } from '../src/engine/index.js';
-import { CARD_DEFINITIONS } from '../src/content/catalog.js';
+import { CARD_DEFINITIONS, PRESET } from '../src/content/catalog.js';
 
 const configs: PlayerSetup[] = ['alice', 'bob', 'eve'].map(id => ({ id, name: id, kind: 'human' }));
 const setup = (): GameState => createGame(configs, 42, { preset: 'challenge-fixtures', maxActions: 500 });
@@ -231,7 +231,7 @@ test('optional windows are serial and expire only with injected time; mandatory 
   give(state, 'bob', 'fixture-shifter');
   state = act(state, 'alice', { type: 'challengeBoss' });
   const deadline = state.challenge!.window!.expiresAt;
-  assert.equal(state.challenge!.window!.durationMs, 5_000);
+  assert.equal(state.challenge!.window!.durationMs, 10_000);
   assert.strictEqual(advanceTime(state, deadline - 1).state, state);
   reject(state, state.challenge!.window!.actorId, { type: 'challengePass' }, deadline);
   const expired = advanceTime(state, deadline);
@@ -240,7 +240,7 @@ test('optional windows are serial and expire only with injected time; mandatory 
   assert.equal(state.version, 2);
   assert.equal(state.events.at(-2)!.type, 'challengeWindowExpired');
   assert.equal(state.challenge!.window!.actorId, 'bob');
-  assert.equal(state.challenge!.window!.expiresAt, deadline + 5_000);
+  assert.equal(state.challenge!.window!.expiresAt, deadline + 10_000);
   state = prepare(state);
   const waiting = advanceTime(state, state.lastNow + 999_999);
   assert.equal(waiting.ok, true);
@@ -249,7 +249,31 @@ test('optional windows are serial and expire only with injected time; mandatory 
   assert.equal(advanceTime(state, -1).ok, false);
 });
 
-test('defender refusal and redirection use the alternative draw mode, retain one action cost and cannot be played by spectators', () => {
+test('each reaction restarts clockwise priority until one complete round passes without another response', () => {
+  let state = setup();
+  const aliceFirst = give(state, 'alice', 'fixture-shifter');
+  const secondIndex = state.supply.findIndex(card => card.definitionId === 'fixture-shifter');
+  assert.notEqual(secondIndex, -1);
+  const [aliceSecond] = state.supply.splice(secondIndex, 1);
+  state.players[0].hand.push(aliceSecond);
+  const bob = give(state, 'bob', 'fixture-shifter');
+
+  state = act(state, 'alice', { type: 'challengeBoss' });
+  assert.equal(state.actionsRemaining, 1, 'soltanto la dichiarazione della sfida Boss costa una azione');
+  assert.equal(state.challenge!.window!.actorId, 'alice');
+  state = act(state, 'alice', { type: 'challengeShift', cardId: aliceFirst.instanceId, mode: 'rotate' });
+  assert.equal(state.actionsRemaining, 1, 'lo Spostastelle non consuma azioni nella sfida Boss');
+  assert.equal(state.challenge!.window!.actorId, 'bob');
+  state = act(state, 'bob', { type: 'challengeShift', cardId: bob.instanceId, mode: 'rotate' });
+  assert.equal(state.actionsRemaining, 1, 'anche lo Spostastelle di un altro Magista è gratuito');
+  assert.equal(state.challenge!.window!.actorId, 'alice', 'Alice riceve di nuovo priorità dopo la risposta di Bob');
+  assert.ok(getView(state, 'alice').legalActions.some(action => action.type === 'challengeShift' && action.cardId === aliceSecond.instanceId));
+  state = act(state, 'alice', { type: 'challengePass' });
+  assert.equal(state.challenge!.phase, 'preparation');
+  assert.equal(state.challenge!.rotations.length, 2);
+});
+
+test('defender refusal and redirection use a free Starshifter after the duel declaration and cannot be played by spectators', () => {
   for (const mode of ['refuse', 'redirect'] as const) {
     let state = setup();
     const shifter = give(state, 'bob', 'fixture-shifter');
@@ -257,16 +281,20 @@ test('defender refusal and redirection use the alternative draw mode, retain one
     const supply = state.supply.length;
     const cards = inventory(state);
     state = act(state, 'alice', { type: 'challengeMagist', targetId: 'bob', stake: 2 });
+    assert.equal(state.actionsRemaining, 1, 'la dichiarazione del duello costa una azione');
     assert.equal(state.challenge!.window!.actorId, 'bob');
     reject(state, 'eve', { type: 'challengeShift', cardId: spectator.instanceId, mode: 'refuse' });
     state = act(state, 'bob', { type: 'challengeShift', cardId: shifter.instanceId, mode, ...(mode === 'redirect' ? { targetId: 'eve' } : {}) });
     assert.equal(state.supply.length, supply - 1);
-    assert.equal(state.actionsRemaining, 1);
+    assert.equal(state.actionsRemaining, 1, 'rifiutare o deviare con lo Spostastelle non consuma altre azioni');
     assert.equal(state.boss!.orientation, 0);
     assert.equal(state.discard.filter(card => card.instanceId === shifter.instanceId).length, 1);
     if (mode === 'refuse') assert.equal(state.challengeHistory.at(-1)!.result!.outcome, 'refused');
     else {
       assert.deepEqual(state.challenge!.participantIds, ['alice', 'eve']);
+      assert.equal(state.challenge!.phase, 'intervention');
+      assert.equal(state.challenge!.window!.actorId, 'eve');
+      state = act(state, 'eve', { type: 'challengePass' });
       assert.equal(state.challenge!.phase, 'preparation');
       assert.deepEqual(getView(state, 'bob').legalActions, []);
     }
@@ -572,13 +600,13 @@ test('refusal and redirection require their draw and reject an empty deck atomic
 test('Shifter discard permits the mandatory draw at the hand limit, while rotation needs no supply', () => {
   let state = setup();
   const card = give(state, 'bob', 'fixture-shifter');
-  state.players[1].hand.push(...state.supply.splice(0, 20 - state.players[1].hand.length));
+  state.players[1].hand.push(...state.supply.splice(0, PRESET.handLimit - state.players[1].hand.length));
   const before = inventory(state);
   const supply = state.supply.length;
   state = act(state, 'alice', { type: 'challengeMagist', targetId: 'bob', stake: 1 });
   assert.ok(getView(state, 'bob').legalActions.some(action => action.type === 'challengeShift' && action.mode === 'refuse'));
   state = act(state, 'bob', { type: 'challengeShift', cardId: card.instanceId, mode: 'refuse' });
-  assert.equal(state.players[1].hand.length, 20);
+  assert.equal(state.players[1].hand.length, PRESET.handLimit);
   assert.equal(state.supply.length, supply - 1);
   assert.equal(state.events.filter(event => event.type === 'challengeShiftDraw').length, 1);
   assert.deepEqual(inventory(state), before);

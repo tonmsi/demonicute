@@ -1,0 +1,16 @@
+{
+  "date": "2026-09-28",
+  "language": "it",
+  "source": "author chat confirmation",
+  "clarifications": {
+    "AKERBELTZ": "Il proprietario sceglie 0, 1 o 2 posizioni e il verso della rotazione.",
+    "BEHEMOTH": "La rotazione è facoltativa e il proprietario sceglie il verso.",
+    "BELFAGOR": "Esiste una sola copia; reagisce in ordine circolare, anche ai propri Demoni, sempre facoltativamente. Se esistessero più copie, dopo la prima reazione le altre non potrebbero reagire alla stessa Entrata.",
+    "BUNJIP": "Confermata l'interpretazione corrente: il sostituto attiva Entrata quando diventa attivo nella Cerchia del proprietario.",
+    "EURIDICE": "Il Demone che entra attiva il proprio effetto Entrata; questa precisazione va mostrata tra parentesi nel testo.",
+    "LEPRECHAUN": "Conserva l'effetto copiato finché non lascia la Cerchia.",
+    "SAMAEL": "Confermata l'interpretazione corrente del blocco della propria Pila.",
+    "LUCIFERO": "Un nome proprio nel testo continua a indicare la carta originale; i riferimenti generici come questa carta, la sua Pila o la sua Cerchia diventano Lucifero, la Pila di Lucifero e la Cerchia di Lucifero.",
+    "KRAMPUS": "Si può terminare dopo un Demone; uno o due Demoni scelti entrano nella stessa Pila sotto Krampus. Si rivela lo stesso numero di carte, salvo che nel Limbo siano già presenti cinque carte scoperte."
+  }
+}

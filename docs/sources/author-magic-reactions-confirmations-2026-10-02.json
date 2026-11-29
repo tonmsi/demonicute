@@ -1,0 +1,8 @@
+{
+  "date": "2026-10-02",
+  "source": "Chiarimenti espliciti autore nella conversazione Codex",
+  "karma": "Quando un Magista prova ad attivare l’effetto di un suo demone, annulla l'attivazione dell'effetto e blocca quel demone.",
+  "karmaDuration": "Blocco ordinario della Pila, rimosso dal risveglio generale a fine turno. Nessuna annullazione permanente fino a uscita dalla Cerchia.",
+  "venerare": "Quando un giocatore sfida il Boss, giocabile nella priorita del giro di reazioni. Ogni carta giocata riavvia il giro come per gli Spostastelle. Quando Venerare viene giocata, rimescolare e coprire il mazzo Boss e concludere la sfida senza vincitori.",
+  "pranayama": "Sostituisce la pescata o l effetto di pescata. La sostituzione dell intera pescata, anche multipla e da carte, e registrata; copertura motore ancora limitata al comando normale di pesca."
+}
