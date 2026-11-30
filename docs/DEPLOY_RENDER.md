@@ -70,3 +70,10 @@ Usare due dispositivi o due browser indipendenti, possibilmente su reti diverse:
 7. Con un terzo browser provare un codice sbagliato: l'accesso deve essere rifiutato. Un codice corretto resta un invito valido nei limiti dei posti e della fase della stanza.
 
 La preparazione dei file e le verifiche locali non sostituiscono questa prova: un deploy effettivo verifica anche dominio, cookie HTTPS e proxy WebSocket. Non è stato pubblicato un servizio Render nell'ambito della preparazione locale.
+
+## Scaricare i replay online sul proprio PC
+
+1. Eseguire `powershell -ExecutionPolicy Bypass -File scripts/setup-recordings-sync.ps1`. Genera un token privato in `%LOCALAPPDATA%\Demonicute\recordings-token.txt`.
+2. Nel servizio Render aggiungere il token come variabile d'ambiente `DEMONICUTE_RECORDINGS_TOKEN` e pubblicare l'ultimo commit di `main`. Non inserire il token nel repository.
+3. Per conservare replay anche attraverso riavvii, impostare `DEMONICUTE_RECORDINGS_DIR` su un volume persistente privato. Sul filesystem temporaneo i file ancora da scaricare possono andare persi.
+4. Eseguire lo stesso script con `-Enable`. Dopo il primo download riuscito avvia la sincronizzazione ogni 15 minuti quando Windows è disponibile. I JSON arrivano in `artifacts/recordings`.

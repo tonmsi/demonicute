@@ -1,8 +1,9 @@
 import { TOM_NO_ARTIFACTS } from '../shared/game.js';
 import express from 'express';
 import { createServer, type IncomingMessage } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { lstat, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Server, matchMaker, createRouter } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
@@ -36,6 +37,35 @@ app.use('/api', (req, res, next) => {
   const key = session ? `session:${session.publicId}` : `ip:${req.socket.remoteAddress ?? 'local'}`;
   if (!apiBudget.take(key)) { res.setHeader('Retry-After', '60'); res.status(429).json({ error: 'Troppi tentativi. Riprova tra un minuto.' }); return; }
   next();
+});
+const recordingsDirectory = resolve(process.env.DEMONICUTE_RECORDINGS_DIR || 'artifacts/recordings');
+const recordingFilename = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.json$/;
+app.use('/api/recordings', (req, res, next) => {
+  const token = process.env.DEMONICUTE_RECORDINGS_TOKEN;
+  if (!token || token.length < 32) { res.sendStatus(404); return; }
+  const expected = Buffer.from(`Bearer ${token}`);
+  const provided = Buffer.from(req.get('Authorization') ?? '');
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+    res.sendStatus(401);
+    return;
+  }
+  next();
+});
+app.get('/api/recordings', async (_req, res, next) => {
+  try {
+    const entries = await readdir(recordingsDirectory, { withFileTypes: true });
+    res.json(entries.filter(entry => entry.isFile() && recordingFilename.test(entry.name)).map(entry => entry.name).sort());
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') res.json([]);
+    else next(error);
+  }
+});
+app.get('/api/recordings/:file', async (req, res) => {
+  if (!recordingFilename.test(req.params.file)) { res.sendStatus(404); return; }
+  const path = resolve(recordingsDirectory, req.params.file);
+  const entry = await lstat(path).catch(() => undefined);
+  if (!entry?.isFile()) { res.sendStatus(404); return; }
+  res.download(path);
 });
 app.get('/api/session', (req, res) => res.json(profile(ensureSession(req, res))));
 app.patch('/api/session', (req, res) => {

@@ -1,3 +1,5 @@
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { resolve, join } from 'node:path';
 import { Room, ServerError, type Client, type AuthContext } from '@colyseus/core';
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { createGame, applyCommand, advanceTime, getView, stopGame, type GameState } from '../engine/index.js';
@@ -152,7 +154,10 @@ export class DemonicuteRoom extends Room {
     const m = message as Record<string, unknown>;
     if (m.type === 'stop') {
       if (id !== this.hostId) return this.fail(client, 'Solo l’host può chiudere il test.');
-      if (this.game && this.game.phase !== 'ended') this.game = stopGame(this.game, this.gameNow, 'host-stop');
+      if (this.game && this.game.phase !== 'ended') {
+        this.game = stopGame(this.game, this.gameNow, 'host-stop');
+        this.recording?.steps.push({ type: 'stop', now: this.gameNow, reason: 'host-stop' });
+      }
       else if (!this.game) { this.broadcast('error', { message: 'L’host ha chiuso la stanza.' }); void this.disconnect(); return; }
       this.publish(); return;
     }
@@ -181,6 +186,7 @@ export class DemonicuteRoom extends Room {
         // Deterministic integration harness only: never accepted over HTTP or in production.
         const seed = process.env.NODE_ENV === 'test' && process.env.DEMONICUTE_TEST_SEED !== undefined ? Number(process.env.DEMONICUTE_TEST_SEED) : randomInt(0, 0x100000000);
         this.game = createGame(this.seats.map(({ id, name, kind, difficulty }) => ({ id, name, kind, difficulty })), seed, { maxTurns: this.maxTurns, maxActions: this.maxTurns * (this.presetId === 'technical-fixtures' ? 4 : 40), now: this.gameNow, preset: this.presetId });
+        this.recording = { initialState: structuredClone(this.game), steps: [], id: randomUUID() };
         this.beginPresentation(0);
       } else return this.fail(client, 'Comando di stanza sconosciuto.');
     }
@@ -216,6 +222,7 @@ export class DemonicuteRoom extends Room {
         client.send('receipt', { id: command?.id, ok: false, error: pause ?? 'Attendi la presentazione agli altri partecipanti.' }); return;
       }
       const previousCount = this.game.events.length;
+      this.recording?.steps.push({ type: 'command', actorId: id, command: structuredClone(command), now: this.gameNow });
       this.game = result.state; this.beginPresentation(previousCount); this.publish();
     }
     client.send('receipt', { id: command?.id, ok: result.ok, error: result.error, duplicate: result.duplicate ?? false });
@@ -230,6 +237,7 @@ export class DemonicuteRoom extends Room {
     if (!result.ok) throw new Error(result.error);
     if (result.state === this.game) return false;
     const count = this.game.events.length;
+    this.recording?.steps.push({ type: 'time', now: this.gameNow });
     this.game = result.state; this.beginPresentation(count); this.publish();
     return true;
   }
@@ -255,11 +263,48 @@ export class DemonicuteRoom extends Room {
     const player = this.seats.find(s => s.kind === 'bot' && view.pendingActorIds.includes(s.id));
     if (!player) return;
     const action = chooseAction(getView(this.game, player.id), player.difficulty ?? 'easy');
-    const result = applyCommand(this.game, player.id, { id: `bot-${this.game.version}`, expectedVersion: this.game.version, action }, this.gameNow);
+    const command: Command = { id: `bot-${this.game.version}`, expectedVersion: this.game.version, action };
+    const result = applyCommand(this.game, player.id, command, this.gameNow);
     const previousCount = this.game.events.length;
-    this.game = result.ok ? result.state : stopGame(this.game, this.gameNow, `error: ${result.error ?? 'mossa bot non valida'}`);
+    if (result.ok) {
+      this.recording?.steps.push({ type: 'command', actorId: player.id, command, now: this.gameNow });
+      this.game = result.state;
+    } else {
+      const reason = `error: ${result.error ?? 'mossa bot non valida'}`;
+      this.recording?.steps.push({ type: 'stop', now: this.gameNow, reason });
+      this.game = stopGame(this.game, this.gameNow, reason);
+    }
     this.beginPresentation(previousCount); this.publish();
   }
+  private recording?: {
+    initialState: GameState;
+    steps: Array<
+      { type: 'command'; actorId: string; command: Command; now: number } |
+      { type: 'time'; now: number } |
+      { type: 'stop'; now: number; reason: string }
+    >;
+    id: string;
+  };
+
+  private saveRecording() {
+    if (!this.recording || this.game?.phase !== 'ended') return;
+    const directory = resolve(process.env.DEMONICUTE_RECORDINGS_DIR || 'artifacts/recordings');
+    const filename = join(directory, `${this.recording.id}.json`);
+    try {
+      mkdirSync(directory, { recursive: true, mode: 0o700 });
+      writeFileSync(`${filename}.tmp`, JSON.stringify({
+        formatVersion: 1,
+        ...this.recording,
+        finishedAt: new Date().toISOString(),
+        finalState: this.game,
+      }), { mode: 0o600 });
+      renameSync(`${filename}.tmp`, filename);
+      this.recording = undefined;
+    } catch (error) {
+      console.error('Salvataggio registrazione partita fallito:', error);
+    }
+  }
+
   private lastPause: string | undefined;
   private sendView(client: Client) {
     const id = this.identities.get(client.sessionId); if (!id) return;
@@ -268,5 +313,5 @@ export class DemonicuteRoom extends Room {
     const view: RoomView = { roomId: this.roomId, code: this.code, name: this.title, capacity: this.capacity, isPrivate: this.privateRoom, hostId: this.hostId, viewerId: id, seats: this.seats.map(s => ({ ...s })), phase: game?.phase ?? 'lobby', paused: !!pauseReason, pauseReason, presentationUntil: this.presentationUntil, serverNow: Date.now(), game, revision: this.revision, presetId: this.presetId, gameNow: this.gameNow, inputReady: this.inputReady() };
     client.send('view', view);
   }
-  private publish() { this.lastInputReady = this.inputReady(); this.revision++; for (const client of this.peers.values()) this.sendView(client); }
+  private publish() { this.saveRecording(); this.lastInputReady = this.inputReady(); this.revision++; for (const client of this.peers.values()) this.sendView(client); }
 }

@@ -1,3 +1,70 @@
+## Trasferimento privato dei replay online — 30 novembre 2026
+
+Aggiunti elenco e download protetti da token e sincronizzazione Windows verso artifacts/recordings. Build superata. Verificati localmente risposta 401 senza token e download identico al file originale con token.
+
+## Registrazione delle partite — 30 novembre 2026
+
+Il server salva un JSON privato per stanza quando la partita termina, anche se chiusa dall'host. Il file contiene stato iniziale e finale completi, compresi carte nascoste e mazzi, mosse accettate di umani e bot, avanzamenti del motore e motivo di arresto. Le partite in corso sono registrate in memoria.
+
+La destinazione predefinita è `artifacts/recordings` nella cartella di avvio. Su un host remoto, impostare `DEMONICUTE_RECORDINGS_DIR` su un volume persistente privato e recuperare i file dall'host. I file non vengono esposti ai giocatori.
+
+Verifiche eseguite: typecheck superato e tre registrazioni ricostruite fino allo stato finale con il motore.
+
+## Evidenziazione della zona di richiesta — 30 novembre 2026
+
+- [x] Illuminare la zona con bordo e alone dorati quando una risposta o scelta locale è disponibile. Il riquadro torna neutro quando non ci sono comandi utilizzabili.
+- [x] Build e typecheck superati. Verificate nel browser l'accensione e la disattivazione della richiesta Spostastelle a 1440 e 390 px.
+
+## Finestra facoltativa Spostastelle — 30 novembre 2026
+
+- [x] Portare ogni finestra facoltativa a 30 secondi di gioco attivo su indicazione dell’autore. Il conto alla rovescia e la cronologia usano la scadenza del motore. Alla scadenza avanza la priorità e le scelte obbligatorie sono senza timer.
+- [x] Build con typecheck e 3 test mirati superati. Verificati scadenza esatta, simulatore a tempo virtuale, pause di presentazione e disconnessione, conferme ripetute e preparazione senza scadenza.
+
+## Reazioni e confronto nella barra — 30 novembre 2026
+
+- [x] Inserire nella zona destra la domanda per Spostastelle/Magie, con scelta della reazione, passaggio diretto e timer esistente. Le opzioni complesse restano nel menu; preparazione, posta ed effetti indicano le scelte richieste. I comandi provengono solo dalle azioni legali del giocatore.
+- [x] Mostrare sotto al messaggio il confronto `Magista N ⭐ VS Nome Boss M ⭐`, aggiornato per lato/rotazione e totali risolti. Usare solo valori pubblici, escludere impegni coperti e non rivelare nome/valori del Boss coperto. Estendere il riepilogo anche ai duelli.
+- [x] Cambiare il conteggio degli avversari e le descrizioni delle pescate in «carte in mano»; conservare «scelte coperte» per le decisioni segrete della sfida.
+- [x] Verifiche: build/typecheck, nuove prove unitarie su lati, risultati e privacy; suite Node completa e otto prove browser su risposta inline, sfida/duello con rotazione e tavolo a cinque posti. Schermate desktop/mobile ispezionate in `artifacts/usability/reaction-*.png`; ripetizione finale della risposta inline registrata nel changelog.
+
+## Fruibilità del tavolo e barra dei comandi — 30 novembre 2026
+
+- [x] Presentare l'evocazione con due messaggi: scelta del Demone, poi carte pagate e Slot mentre iniziano i movimenti. Eventi pubblici strutturati per il pagamento effettivo, senza mano residua o mazzi privati; quantità ripetute raggruppate. Altri messaggi diretti per pesca, Manufatti, effetti e fine turno.
+- [x] Aumentare i tempi Normale/Guidato in base alla lunghezza del testo, conservare l'ultima mossa e indicare il turno corrente. Le quattro fasi tecniche e la conferma finale al server restano attive.
+- [x] Rendere il tavolo leggibile fino a cinque Magisti: quattro avversari in fila, scorrimento laterale su telefono; Cerchia personale sopra e mano sotto, come richiesto dall'autore. Conservare posizione della pagina, della mano, degli avversari e dei menu durante i ridisegni.
+- [x] Rimuovere dalla vista di partita logo/menu principale e avviso introduttivo. Ritmo a sinistra del turno; campo a tutta larghezza. Pannelli laterali convertiti in menu nella barra di navigazione, con una sola tendina aperta; scelte attive aperte automaticamente e contenuti limitati all'altezza dello schermo. Pulsante Boss compatto sotto la carta, al posto della nota tecnica; testo dell'abilità Boss conservato.
+- [x] Spostare Pesca/Fine turno/azioni nella parte sinistra della barra flottante, compatti; su telefono comandi sopra al messaggio. Tastiera, Escape, stato disabilitato e focus conservati.
+- [x] Primo ciclo: 301/301 test Node, 16/16 controlli mirati di messaggi/controller e dieci simulazioni (368 turni/sfide, 2.221 comandi, zero errori, dieci vittorie). Browser completo: 29/31; corretti riepilogo dei pagamenti ripetuti e attese dei test obsolete per i nuovi tempi. Attivazione ripetuta superata; multiplayer ripetuto superato in 53,4 s con attesa coerente con la lettura. Primo gruppo usabilità 10/10.
+- [x] Controllo visivo e secondo ciclo: individuato e corretto il ritorno involontario dalla vista Limbo alla mano; aggiunta misura della posizione nel viewport. Dopo i menu, 16/16 browser mirati superati (sfide complete, toolbar, stabilità, movimento ridotto, usabilità); ordine Cerchia/mano verificato anche in una ripetizione 4/4. Le verifiche successive ai comandi flottanti sono registrate nel changelog.
+- [x] Verifica conclusiva dei comandi flottanti: build/typecheck e otto casi browser desktop/mobile superati; menu, geometria Cerchia/mano, ingresso Manufatti, mosse bot e due messaggi sincronizzati. Schermate nel viewport ispezionate. Versione aggiornata in ascolto su 2592 (2567 già occupata), health `ok` e HTML 200. Nessun push o deploy Render eseguito.
+
+## Stabilità del tavolo durante le mosse
+
+- [x] Riservare lo spazio Manufatto di ogni avversario anche quando vuoto; faccia compatta ispezionabile, nome visibile e geometria identica dopo l'installazione.
+- [x] Uniformare l'altezza delle Pile vuote/occupate e dello Slot Manufatto personale ai rispettivi breakpoint; mantenere i posti su più righe su telefono. Badge temporanei sovrapposti nello spazio della testata e area di narrazione delle mosse ad altezza stabile.
+- [x] Verifiche effettive: build e typecheck superati. Prima selezione browser 11/11 (Ale_beta, Boss, menu/zoom, attivazioni, multiplayer, tavoli 2/4/5 posti e due prove bot); sulla build finale, quattro regressioni di stabilità 4/4 a 1440 e 390 px, exit 0. Misurati ingresso Manufatto/occupazione Pile dei bot e installazione del proprio Manufatto: scostamenti del Limbo, delle altezze dei posti e della posizione della mano entro 1 px; nessun overflow orizzontale. Screenshot desktop/mobile ispezionati in `artifacts/browser/stable-*.png`.
+- [x] Revisione della gerarchia completata nel ciclo del 30 novembre sopra: comandi flottanti, avversari compatti e pannelli a tendina. Gli esiti del solo intervento iniziale restano storici; nessun push o deploy eseguito in questo ciclo.
+
+## Interfaccia ispirata alle carte — 29 novembre 2026
+
+- [x] Introdurre `src/client/card-theme.css`, caricato dopo gli stili esistenti: font locale Demonicute per i titoli dell'interfaccia, cornici doppie e angoli morbidi irregolari, fondi scuri viola/inchiostro, accenti salvia e oro. Applicare a home, moduli, lobby, cataloghi, tavolo, pannelli e dialoghi; preservare gli stati selezionati dei controlli e la presentazione originale delle carte.
+- [x] Adattare titolo home, ventaglio decorativo e testata ai telefoni; controllo diretto home/modulo a 390 e 360 px senza overflow orizzontale, font caricato e nessun errore JavaScript.
+- [x] Verifiche finali: `npm run build` (include typecheck) superato, tre regressioni browser mirate superate con exit 0 (menu/profilo/zoom, Ale_beta giocabile con pagamento desktop/mobile, catalogo Ale_beta). Ispezionate le immagini di home, modulo, tavolo e pagamento; anteprime in `artifacts/ui-theme/`, tavolo/pagamento in `artifacts/ale-beta/`. `git diff --check` senza errori, solo avviso CRLF/LF. Rimane l'avviso Vite sul bundle di circa 616 kB. Suite motore, simulatore e suite browser completa non rieseguiti per questo intervento grafico.
+- [x] Eseguire le regressioni finali su server separato aggiornato: il primo tentativo sul server già aperto aveva rifiutato Ale_beta con «Mazzo non disponibile»; una seconda esecuzione con server gestito da Playwright aveva superato i tre casi ma non concluso la chiusura. Le verifiche finali sopra usano il server aggiornato separato e terminano regolarmente.
+
+## Leggibilità delle mosse dei bot — 29 novembre 2026
+
+Stato: primo incremento implementato e verificato; regia interna degli effetti complessi ancora aperta. Obiettivo: capire chi agisce, quali carte coinvolge, dove le sposta e quale risultato produce. Le fasi sono di presentazione e non cambiano regole o decisioni dei bot. Dettagli e limiti in `docs/BOT_PRESENTATION.md`.
+
+- [x] **1. Dati della mossa.** Piano tipizzato locale ricavato esclusivamente dalle viste già filtrate del motore: attore, carte pubbliche, zone/Pile, conteggi e variazioni. Nessuna analisi del testo per ricostruire spostamenti, nessun nuovo dato privato in rete. Le origini non osservabili restano ignote e le acquisizioni in mano usano dorsi/conteggi.
+- [x] **2. Sequenza e sincronizzazione.** Controller separato con tempo iniettato, coda per versione e quattro passaggi: attore → selezione → movimento → risultato. Il tavolo precedente resta visibile fino al risultato; pagamento ed evocazione appartengono allo stesso aggiornamento. Conferma `presented` soltanto dopo il risultato. Gestiti duplicati, messaggi della stessa versione, reset, uscita e rientro senza riprodurre tutta la cronologia. Server e timer di reazione conservano le garanzie esistenti.
+- [x] **3. Evidenziazioni.** Posto dell'attore, carta pubblica, origine tratteggiata e destinazione continua, riepilogo testuale delle zone. Nel risultato sono indicati cambi di stelle, Gemme e carte in mano. Evidenziato anche chi deve rispondere a un effetto o alla finestra di reazione.
+- [x] **4. Animazioni.** Livello grafico separato con massimo otto rappresentanti per batch; tutte le destinazioni restano evidenziate. Copie al tavolo nascoste durante il volo; carte acquisite in mano sempre coperte. Scorrimento e ridimensionamento cancellano i voli senza anticipare la conferma. Origini ignote o fuori schermo usano testo/contorni, senza auto-scroll.
+- [ ] **5. Regia esatta di ogni effetto.** Già disponibili differenze osservate per spostamenti fra Pile, scarti, blocco/risveglio, Manufatti, Famigli, Gemme e Boss; gli eventi di Magie, reazioni e conseguenze restano nel racconto e nella cronologia. Resta aperta la ricostruzione separata e ordinata di tutti i passaggi intermedi dentro un singolo comando: richiede transizioni pubbliche filtrate prodotte dal motore. La versione corrente presenta origine osservata e risultato finale, senza inventare passaggi o intenzioni.
+- [x] **6. Ritmo e accessibilità.** Rapido (800 ms), Normale (1.850 ms) e Guidato (3.000 ms), salvati localmente, subordinati all'attesa di tutti i client e al tempo minimo della stanza. Movimento ridotto con testi/contorni e ordine conservati; annuncio stabile del risultato per lettore di schermo, focus del ritmo e scorrimento conservati.
+- [x] Correggere il codice invito cancellato da un refresh tardivo dell'elenco stanze, emerso nella regressione completa; mantenere valore/focus e aggiungere una prova browser dedicata. Aggiornare la prova Ale_beta per attendere i controlli effettivamente abilitati dopo la presentazione.
+- [x] **7. Verifica finale e consegna.** Build/typecheck superati con `npm run build -- --configLoader runner`; suite Node finale **295/295**; suite browser finale **25/25**, exit 0 in 3,7 minuti sul server di test separato. Dieci simulazioni seed 42, 3 Magisti: 368 turni/sfide, 2.221 comandi, zero errori, dieci vittorie. Dieci test nuovi del piano/controller e quattro nuove prove browser, incluse osservazione a cinque bot, movimento ridotto e refresh tardivo del codice. Ispezionate le schermate in `artifacts/moves/`; preservate le regressioni su Ale_beta, tavolo manuale, sfide, privacy e rientro. `git diff --check` senza errori, solo avvisi CRLF/LF. Build con avviso bundle di circa 628 kB. Un tentativo standard di build ha incontrato un errore di accesso di esbuild durante il caricamento della configurazione; il loader runner ha concluso regolarmente. Prima suite browser: 22/24, poi corrette la vecchia attesa Ale_beta e la perdita del codice invito; ripetizione completa finale 25/25.
+
 ## Ale_beta — 29 novembre 2026
 
 - [x] Importare il PDF del 15 novembre con provenienza e immagini verificabili: 55 Demoni, 5 Famigli e 10 Boss; per i 5 folletti prevale l'immagine allegata del 29 novembre. Totale 75 carte illustrate in una modalità separata, senza sovrascrivere Tom Beta.
