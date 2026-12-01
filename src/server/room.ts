@@ -1,3 +1,4 @@
+import { notifyRecordingSaved } from './recording-email.js';
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { Room, ServerError, type Client, type AuthContext } from '@colyseus/core';
@@ -299,6 +300,7 @@ export class DemonicuteRoom extends Room {
         finalState: this.game,
       }), { mode: 0o600 });
       renameSync(`${filename}.tmp`, filename);
+      void notifyRecordingSaved(this.recording.id);
       this.recording = undefined;
     } catch (error) {
       console.error('Salvataggio registrazione partita fallito:', error);

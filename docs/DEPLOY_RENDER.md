@@ -77,3 +77,7 @@ La preparazione dei file e le verifiche locali non sostituiscono questa prova: u
 2. Nel servizio Render aggiungere il token come variabile d'ambiente `DEMONICUTE_RECORDINGS_TOKEN` e pubblicare l'ultimo commit di `main`. Non inserire il token nel repository.
 3. Per conservare replay anche attraverso riavvii, impostare `DEMONICUTE_RECORDINGS_DIR` su un volume persistente privato. Sul filesystem temporaneo i file ancora da scaricare possono andare persi.
 4. Eseguire lo stesso script con `-Enable`. Dopo il primo download riuscito avvia la sincronizzazione ogni 15 minuti quando Windows è disponibile. I JSON arrivano in `artifacts/recordings`.
+
+## Avviso email a fine partita
+
+Per attivare l'invio in Render aggiungere in Environment `RESEND_API_KEY`, `DEMONICUTE_REPLAY_EMAIL_FROM` (mittente abilitato su Resend) e `DEMONICUTE_REPLAY_EMAIL_TO` (destinatario). Salva e pubblica il nuovo commit. La mail parte dopo il salvataggio del replay e contiene un avviso senza dati di gioco. Il download manuale su Windows usa `scripts/sync-recordings.ps1`. Il controllo periodico descritto sopra è facoltativo e può restare disattivato. [API email di Resend](https://resend.com/docs/api-reference/emails/send-email).
