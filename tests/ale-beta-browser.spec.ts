@@ -15,7 +15,14 @@ test('Ale_beta can be selected, created and played with the new card faces and f
   await expect(page.locator('.room-code')).toBeVisible();
   await page.locator('[data-action="ready"]').click(); await page.locator('[data-action="start"]').click();
   await expect(page.locator('.game-actions')).toContainText('Ale_beta');
-  for (let i=0;i<15;i++) { await page.waitForTimeout(400); const choice=page.locator('.effect-panel button').first(); if(!(await choice.count())) break; await expect(choice).toBeEnabled(); await choice.click(); }
+  for (let i=0;i<15;i++) {
+    const choice=page.locator('.effect-panel button:enabled').first();
+    const draw=page.locator('[data-action="draw"]');
+    // Wait for the staged move and the server acknowledgement, then inspect the current prompt.
+    await expect.poll(async()=>await draw.isEnabled() || await choice.count()>0).toBe(true);
+    if(await draw.isEnabled()) break;
+    await choice.click();
+  }
   await expect(page.locator('[data-action="draw"]')).toBeEnabled();
   await expect(page.locator('.self-station .ale-companions')).toContainText('Famiglio');
   await expect(page.locator('.limbo .card')).toHaveCount(5);

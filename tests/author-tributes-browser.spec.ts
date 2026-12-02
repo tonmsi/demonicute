@@ -55,5 +55,11 @@ test('current Tribute catalog shows quantities, corrected pentagons and current 
   await expect(page.getByRole('dialog')).toContainText('Tributo: 3 Aria oppure 3 Acqua');
   await page.screenshot({ path: 'artifacts/tributes/mix-mobile.png', fullPage: false });
   await expect.poll(() => page.getByRole('dialog').evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.getByRole('button', { name: 'Chiudi finestra' }).click();
+  await page.locator('[data-current-tribute="author-magic-psicacogia"]').click();
+  await expect(dialog.locator('.inspect-copy .effect-element-symbol img')).toHaveAttribute('src', /element-fuoco\.png$/);
+  await expect(dialog.locator('.inspect-copy')).not.toContainText(/\[icona fiamma\]|docs\/sources\/|SHA-256/);
+  await expect(dialog.locator('.inspect-copy')).toContainText('Tributo: 2 Etere');
+  await page.screenshot({ path: 'artifacts/tributes/psicacogia-mobile.png' });
   expect(errors).toEqual([]);
 });

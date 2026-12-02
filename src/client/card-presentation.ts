@@ -31,11 +31,14 @@ export interface CardPresentation {
 function inlineSymbol(path: string | null | undefined): string {
   return path ? `<img class="inline-card-symbol" src="${esc(path)}" alt="" aria-hidden="true" />` : '';
 }
-const EFFECT_ELEMENTS: Readonly<Record<string, string>> = Object.freeze({ '🍃': 'Aria', '🪨': 'Terra', '🔥': 'Fuoco', '💧': 'Acqua', '🔮': 'Etere' });
-/** Escapes author text and replaces only its five element emoji with the official graphic symbols. */
+const EFFECT_ELEMENTS: Readonly<Record<string, string>> = Object.freeze({
+  '🍃': 'Aria', '🪨': 'Terra', '🔥': 'Fuoco', '💧': 'Acqua', '🔮': 'Etere',
+  '[icona fiamma]': 'Fuoco', '[icona verde]': 'Aria',
+});
+/** Escapes author text and substitutes recognized element marks using the original symbols. */
 export function effectTextMarkup(value: unknown): string {
-  return String(value ?? '').split(/(🍃|🪨|🔥|💧|🔮)/u).map(part => {
-    const element = EFFECT_ELEMENTS[part];
+  return String(value ?? '').split(/(🍃|🪨|🔥|💧|🔮|\[icona (?:fiamma|verde)\])/iu).map(part => {
+    const element = Object.hasOwn(EFFECT_ELEMENTS, part.toLowerCase()) ? EFFECT_ELEMENTS[part.toLowerCase()] : undefined;
     return element
       ? `<span class="effect-element-symbol" title="${element}">${inlineSymbol(CARD_SYMBOLS.elements[element])}<span class="visually-hidden">${element}</span></span>`
       : esc(part);
@@ -82,8 +85,8 @@ export function cardArtworkMarkup(card: CardPresentation, zoom = false): string 
   return `<span class="card-artwork missing-art${zoom ? ' artwork-zoom' : ''}" data-artwork-for="${esc(card.id)}">${!card.fixture ? `<span class="missing-art-identity">${card.element ? cardElementMarkup(card.element) : ''}${card.stars === null ? '' : `<span>${cardStarsMarkup(card.stars)}</span>`}</span>` : `<span class="missing-art-symbol" aria-hidden="true">${esc(card.symbol ?? '♢')}</span>`}<strong>${card.fixture ? 'Grafica fixture' : 'Illustrazione non disponibile'}</strong>${!card.fixture && card.illustrationFile ? `<span class="missing-art-file">File indicato: ${esc(card.illustrationFile)}</span>` : !card.fixture ? '<span>Nessun file associato alla carta.</span>' : ''}</span>`;
 }
 
-export function cardCharacteristicsLabel(card: CardPresentation): string {
-  if (card.tribute) return `Tributo: ${card.tribute.elements.map(element => `${card.resourceValue} ${element}`).join(' oppure ')}${card.timing ? ` · ${card.timing}` : ''}`;
+export function cardCharacteristicsLabel(card: CardPresentation, showTributeLabel = true): string {
+  if (card.tribute) return `${showTributeLabel ? 'Tributo: ' : ''}${card.tribute.elements.map(element => `${card.resourceValue} ${element}`).join(' oppure ')}${card.timing ? ` · ${card.timing}` : ''}`;
   if (card.category === 'magic') return `Magia · ${card.timing ?? 'timing non indicato'}`;
   if (card.category === 'artifact') return `Manufatto · ${card.timing ?? 'timing non indicato'}${card.resourceValue ? ` · ${card.resourceValue} energia ${card.element ?? ''}` : ''}`;
   if (card.category === 'resource') {
@@ -115,7 +118,7 @@ function demonStatsMarkup(card: CardPresentation): string {
   return `<span class="card-stats"><span class="card-stat card-stars" aria-label="${card.stars ?? 'Stelle non disponibili'} stelle">${stars}</span><span class="card-stat card-cost" aria-label="Costo ${esc(card.costNotation ?? card.cost ?? 'non disponibile')}">${cost}</span></span>`;
 }
 
-export function cardFaceMarkup(card: CardPresentation, options: { instanceId?: string; badgeMarkup?: string; className?: string } = {}): string {
+export function cardFaceMarkup(card: CardPresentation, options: { instanceId?: string; presentationId?: string; badgeMarkup?: string; className?: string; showTributeLabel?: boolean } = {}): string {
   const interactive = options.instanceId !== undefined;
   const hasArt = (!!card.imagePath || !!card.tribute) && !card.fixture;
   const badge = !hasArt ? options.badgeMarkup ?? '' : '';
@@ -123,11 +126,11 @@ export function cardFaceMarkup(card: CardPresentation, options: { instanceId?: s
   const demonHeading = card.category === 'demon' && !card.fixture
     ? `<span class="card-heading">${card.element ? inlineSymbol(CARD_SYMBOLS.elements[card.element]) : ''}<span class="card-name">${esc(name)}</span></span>`
     : '';
-  return `<${interactive ? 'button' : 'div'} class="card ${esc(card.category)} ${card.fixture ? 'fixture-card' : 'source-card'} ${hasArt ? 'card-with-art' : ''} ${badge ? 'has-pentagon' : ''} ${esc(options.className ?? '')}" data-definition-id="${esc(card.id)}" ${interactive ? `data-card="${esc(options.instanceId)}" aria-label="Ispeziona ${esc(name)}"` : ''}>
+  return `<${interactive ? 'button' : 'div'} class="card ${esc(card.category)} ${card.fixture ? 'fixture-card' : 'source-card'} ${hasArt ? 'card-with-art' : ''} ${badge ? 'has-pentagon' : ''} ${esc(options.className ?? '')}" data-definition-id="${esc(card.id)}" ${options.presentationId ? `data-move-card="${esc(options.presentationId)}"` : ''} ${interactive ? `data-card="${esc(options.instanceId)}" aria-label="Ispeziona ${esc(name)}"` : ''}>
     ${card.fixture ? '<span class="test-tag">TEST · FIXTURE</span>' : ''}${badge}
     ${demonHeading}
     ${card.fixture ? `<span class="card-symbol" aria-hidden="true">${esc(card.symbol ?? '♢')}</span>` : cardArtworkMarkup(card)}
-    ${demonHeading ? '' : `<span class="card-name">${esc(name)}</span>`}${card.category === 'demon' ? demonStatsMarkup(card) : `<span class="card-info">${card.element ? inlineSymbol(CARD_SYMBOLS.elements[card.element]) : ''}${esc(cardCharacteristicsLabel(card))}</span>`}
+    ${demonHeading ? '' : `<span class="card-name">${esc(name)}</span>`}${card.category === 'demon' ? demonStatsMarkup(card) : `<span class="card-info">${card.element ? inlineSymbol(CARD_SYMBOLS.elements[card.element]) : ''}${esc(cardCharacteristicsLabel(card, options.showTributeLabel))}</span>`}
     ${cardEffectMarkup(card)}
   </${interactive ? 'button' : 'div'}>`;
 }

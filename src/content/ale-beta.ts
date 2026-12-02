@@ -45,6 +45,6 @@ export const ALE_BETA_POLICY = [
   'Addormentare significa bloccare, non essere semplicemente coperti in una Pila. Per i Demoni resta il blocco fino a fine turno; il Famiglio resta bloccato fino al risveglio.',
   'Dullahan può usare abilità Entrata e Azione, una volta ciascuna per turno.',
   'Le sfide Boss restano individuali: squadra significa la sola Cerchia del promotore.',
-  'Convenzioni tecniche ereditate: 73 Tributi, 16 copie per Demone e folletto, 2 Fato, 5 carte iniziali, 5 nel Limbo, 2 azioni, 4 pile da 3, 1 Gemma iniziale, vittoria a 5 Gemme, mazzi finiti.',
+  'Composizione e avvio: 73 Tributi, una copia per Demone e folletto, 2 Fato, 5 carte iniziali, 5 nel Limbo, 2 azioni, 4 pile da 3, 1 Gemma iniziale, vittoria a 5 Gemme, mazzi finiti.',
   'Il valore in cerchio è il costo generico aggiuntivo al minimo elementale stampato. I folletti entrano gratis quando rivelati.',
 ];

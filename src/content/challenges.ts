@@ -1,10 +1,12 @@
 import type { BossView, CardDefinition } from '../shared/game.js';
 
+export const REACTION_MS = 30_000;
+
 export const CHALLENGE_POLICY = [
   'Preset esclusivamente tecnico: nessuna carta o formula ufficiale; una sfida costa 1 azione.',
   'Setup fixture: mano di 5 carte, 2 Pile di 2 Demoni e 1 Gemma per Magista; 120 carte pesca, 48 Demoni, 48 risposte Boss e 60 Gemme totali. Mazzi finiti senza riciclo.',
   'Riferimento tecnico delle stelle: stampate più il passivo fixture della cima attiva; il giallo conserva quel riferimento.',
-  'Gli Spostastelle sono utilizzabili nelle sfide Boss e tra Magisti senza consumare azioni; priorità seriale in senso orario, con giro riavviato dopo ogni risposta e preparazione dopo un’orbita completa senza risposte. Finestra facoltativa di 10000 ms solo se esiste una risposta legale.',
+  `Gli Spostastelle sono utilizzabili nelle sfide Boss e tra Magisti senza consumare azioni; priorità seriale in senso orario, con giro riavviato dopo ogni risposta e preparazione dopo un’orbita completa senza risposte. Finestra facoltativa di ${REACTION_MS / 1000} secondi di tempo di gioco solo se esiste una risposta legale.`,
   'Contro il Boss tutti possono ruotare; nel duello solo il difensore corrente può rifiutare/deviare, soltanto se può pescare la carta prevista dopo lo scarto dello Spostastelle. Dopo una deviazione il nuovo difensore riceve la propria priorità.',
   'Preparazione obbligatoria senza scadenza: è permesso impegnare nessun modificatore, anche a mano vuota. Pronto blocca anche le sostituzioni.',
   'Mazzo risposte Boss fixture separato e finito; una risposta senza pentagono vale neutra. Spostastelle ruota solo in senso orario senza seconda pescata.',
@@ -22,7 +24,6 @@ export const CHALLENGE_BLOCKERS = [
   '−1 per Gemma bloccato: proprietà delle Gemme, scala del malus, protezione e minimo non definiti.',
   'Nessun Demone ufficiale: il foglio Demoni dell’Excel richiesto non è disponibile; nessun Ymir o testo passivo inventato.',
 ];
-export const REACTION_MS = 10_000;
 export const FIXTURE_BOSS: BossView = {
   id: 'fixture-boss', name: 'Boss geometrico · fixture tecnica', fixture: true, orientation: 0,
   sides: [

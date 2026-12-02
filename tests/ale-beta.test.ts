@@ -36,8 +36,8 @@ test('Ale_beta isolates its 65 illustrated definitions, 60 invocation identities
   const state = setup();
   assert.equal(state.players.every(p => p.familiar && CARD_DEFINITIONS[p.familiar.definitionId].element === p.element), true);
   assert.equal(state.players.reduce((n, p) => n + p.hand.length, 0) + state.supply.length, 73);
-  assert.equal([...state.limbo, ...state.invocations].filter(c => CARD_DEFINITIONS[c.definitionId].category === 'demon').length, 60 * 16);
-  assert.ok([...state.limbo, ...state.invocations].filter(c => CARD_DEFINITIONS[c.definitionId].category === 'demon').every(c => c.definitionId.startsWith('ale-')));
+  const demons = [...state.limbo, ...state.invocations].filter(c => CARD_DEFINITIONS[c.definitionId].category === 'demon');
+  assert.deepEqual(demons.map(card => card.definitionId).sort(), [...ALE_BETA_DEMON_IDS].sort());
   const tom = createGame(players, 42, { preset: 'author-playtest' });
   assert.equal(tom.players.some(p => p.familiar), false); assert.equal(tom.limbo.some(c => c.definitionId.startsWith('ale-')), false);
   assert.equal(validateOptions({ capacity: 2, bots: ['medium'], presetId: 'ale-beta' }).presetId, 'ale-beta');
@@ -206,7 +206,7 @@ test('Ale_beta bot games advance with filtered views and bounded effects', () =>
       else if (state.challenge?.window) { const result = advanceTime(state, state.challenge.window.expiresAt); assert.equal(result.ok, true); state = result.state; }
       else assert.fail(`No legal action: ${seed}/${n} ${JSON.stringify(state.pendingEffect)}`);
       const inventory = [...state.limbo, ...state.invocations, ...state.supply, ...state.discard, ...state.players.flatMap(p => [...p.hand, ...p.piles.flat(), ...(p.artifact ? [p.artifact] : [])])];
-      assert.equal(inventory.length, 60 * 16 + 73 + 2, `card conservation seed ${seed}`);
+      assert.equal(inventory.length, 60 + 73 + 2, `card conservation seed ${seed}`);
       assert.equal(new Set(inventory.map(c => c.instanceId)).size, inventory.length, `duplicates seed ${seed}/${n}: ${inventory.filter((c,i) => inventory.findIndex(x => x.instanceId === c.instanceId) !== i).map(c => c.instanceId).join()}`);
       assert.equal((state.boss ? 1 : 0) + state.bossDrawPile.length + state.bossDiscardPile.length + state.players.reduce((n,p) => n + (p.acquiredBosses?.length ?? 0), 0), 10);
     }

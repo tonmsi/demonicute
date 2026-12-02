@@ -1,3 +1,51 @@
+## Pubblicazione della copia locale — 2 dicembre 2026
+
+Preparazione del rilascio su `main` delle modifiche già presenti in `demo_due`: tavolo e mano aggiornati, presentazione delle mosse e delle sfide, nomi e strategia dei bot, una copia per identità nei mazzi pubblici e reazioni facoltative da 30 secondi. Inclusi i nuovi moduli CSS/TypeScript, la documentazione e le regressioni utilizzate dalla versione locale.
+
+Verifiche del rilascio: `npm ci` riuscito dopo aver arrestato il server locale che bloccava una libreria nativa; `npm run build` (comprende typecheck) riuscito; `npm test` 311/311; `npm start` verificato con health `ok` e pagina HTTP 200. Dieci simulazioni a tre Magisti con seed 42: 256 turni, 1.406 comandi, 140 sfide, zero errori e dieci vittorie a cinque Gemme. Il server locale è stato riavviato.
+
+Browser: prima esecuzione completa 36/38 superati; due controlli di layout hanno letto nodi sostituiti durante il rendering. Stabilizzata esclusivamente la misurazione nel test con uno snapshot DOM unico e attesa ripetibile, senza cambiare il gioco: ripetizione dei tre layout Boss/Limbo 3/3 superata. Tutti i 38 scenari sono stati verificati con esito positivo fra suite e ripetizione; typecheck ripetuto e superato.
+
+L'audit npm segnala 7 vulnerabilità nelle dipendenze esistenti (2 moderate, 4 alte, 1 critica); nessun aggiornamento dei pacchetti effettuato in questo rilascio della copia corrente. Vite segnala un bundle JavaScript superiore a 500 kB. Le variabili email e replay del servizio Render non richiedono modifiche. Nessuna dichiarazione di alpha completa.
+
+## Spostastelle per il bot attaccante
+
+Tutte le difficoltà possono dichiarare una sfida a un Boss scoperto se una singola rotazione dalla propria mano rende il margine positivo. In reazione l'attaccante sceglie la rotazione legale con il margine migliore e conserva la carta se può già vincere. La stima tiene conto dei modificatori rimasti in mano dopo il consumo dello Spostastelle.
+
+Verifiche: typecheck, 20/20 test bot e 10 simulazioni (140 sfide, zero errori, 10 vittorie a cinque Gemme).
+
+## Strategia dei bot ripresa dal prototipo
+
+I bot tengono il Manufatto già attivo e danno precedenza allo sviluppo della Cerchia. Facile e Medio cercano il Demone più forte pagabile per uno slot libero nei preset pubblici. Un Boss scoperto viene sfidato solo con un margine positivo calcolabile dalle stelle e dai modificatori della propria mano. Contro un Boss coperto il bot usa una soglia tecnica di 3 stelle proprie. La strategia non anticipa le reazioni né usa dati nascosti. I preset sintetici mantengono le sfide di prova.
+
+Verifiche: build superata, suite completa 310/310, 19 test bot mirati e 10 simulazioni a 3 bot con seed 42, 129 sfide, 0 errori e 9 vittorie a cinque Gemme.
+
+## 1 dicembre 2026 — Nomi dei bot
+
+I bot delle nuove stanze e simulazioni si chiamano Bot A, Bot L, Bot T, Bot F e Bot Z. I nomi si assegnano in quest’ordine e vengono riutilizzati quando si libera un posto. Build, prova di rete da 2 a 5 bot e 9 test del simulatore superati.
+
+## 1 dicembre 2026 — Una copia per Demone nei mazzi pubblici
+
+Le nuove partite di Tom Beta, Tom senza Manufatti, Ale_beta e Tavolo manuale usano una copia per identità nel mazzo Evocazioni, compresi i folletti di Ale_beta. I due Fato conservano una copia ciascuno. Le fixture tecniche mantengono le quantità previste per i test. Aggiornati i metadati del simulatore e la versione delle regole per distinguere i replay del vecchio mazzo.
+
+Build, suite completa Node 309/309 e cinque prove browser superate. Dieci simulazioni Tom Beta con 3 Magisti e seed 42 hanno totalizzato 632 turni, 631 sfide e 3.764 comandi, con zero errori. Nove partite si sono concluse a cinque Gemme e una al limite tecnico dei comandi.
+
+## 1 dicembre 2026 — Immagini più grandi nella mano
+
+Le immagini delle carte in mano sono circa il 10% più grandi. Build con typecheck e tre prove browser mirate superate a 1440, 989 e 390 px.
+
+Su richiesta, ulteriore aumento del 30% rispetto a quella misura. Le immagini ora raggiungono 152 CSS px di altezza. Build e tre prove browser ripetute con successo alle stesse larghezze.
+
+La mano ora mostra le facce illustrate con cornici uniformi e senza testi esterni. La fila è più vicina al bordo inferiore e il pannello occupa meno altezza. Le carte senza una faccia illustrata restano riconoscibili e le altre conservano il nome accessibile e l’ispezione al clic.
+
+Build con typecheck e sei prove browser superate, incluse misure delle cornici, pagamento in Tom Beta e stabilità del pannello su desktop e mobile.
+
+Le facce delle carte in mano passano da 152 a 167 CSS px di altezza massima, circa il 10% in più. Verificate build e tre prove browser a 1440, 989 e 390 px.
+
+## Email per i nuovi replay — 1 dicembre 2026
+
+Predisposto invio opzionale dopo il salvataggio del record. Build e chiamata simulata verificate. Disattivato il controllo periodico su questo PC. In attesa della configurazione del mittente e del destinatario su Render.
+
 ## Trasferimento privato dei replay online — 30 novembre 2026
 
 Aggiunti elenco e download protetti da token e sincronizzazione Windows verso artifacts/recordings. Build superata. Verificati localmente risposta 401 senza token e download identico al file originale con token.
@@ -10,6 +58,24 @@ La destinazione predefinita è `artifacts/recordings` nella cartella di avvio. S
 
 Verifiche eseguite: typecheck superato e tre registrazioni ricostruite fino allo stato finale con il motore.
 
+## 1 dicembre 2026 — Mano compatta e ispezione carta
+
+Le carte nella mano usano riquadri più piccoli. Il riepilogo delle miniature mostra valore ed elemento senza il prefisso «Tributo». Il pannello lascia intravedere il tavolo sfocato. L’ispezione generica mostra l’anteprima della carta alla sua altezza naturale e omette il blocco tecnico delle fonti. I segnaposto «icona fiamma» e «icona verde» sono resi con i simboli originali Fuoco e Aria, con il nome dell’elemento disponibile al lettore di schermo.
+
+Build con typecheck superata. Passati 17 test Node e 6 prove browser mirate. Ispezionate le schermate della mano a 989×613 e di Psicacogia a 390 px.
+
+## 1 dicembre 2026 — Barra compatta, accesso agli scarti e mano a scomparsa
+
+La barra delle mosse ora usa meno altezza e lo spazio sopra gli Slot della Cerchia personale è più stretto. Scarti è disponibile nella navigazione alta con lo stesso conteggio del pulsante vicino ai mazzi. Il pulsante galleggiante «Mostra mano» in basso a destra apre un pannello dal fondo, con ispezione delle carte e scorrimento orizzontale. Il pannello può essere richiuso con il pulsante o Esc e rispetta la preferenza di movimento ridotto.
+
+Superati build e typecheck e 18 controlli browser. L’ultima rifinitura del confronto su mobile ha superato altre 5 verifiche mirate della barra e delle reazioni a 1440, 989 e 390 px. Ispezionate le anteprime della mano a 989×613 e a 390 px e della reazione su mobile.
+
+## 30 novembre 2026 — Messaggi delle mosse dei bot
+
+Pesca, Manufatti e fine turno mostrano una sola frase durante la presentazione. L’evocazione indica prima il Demone scelto dal Limbo, poi lo Slot e le eventuali carte pagate. La barra elimina le conferme generiche e il riquadro di richiesta mostra testo quando c’è una scelta o una fase da attendere. I messaggi di sfida indicano chi agisce, passa, esaurisce il tempo o vince. Il risultato ha la precedenza sull’ultima conferma di preparazione, anche quando vince il Boss. Per gli altri effetti la barra usa il testo specifico dell’evento disponibile.
+
+Build con typecheck superata. Superati 23 test Node mirati e 8 prove browser su desktop e mobile. Esaminati i messaggi di 176 passaggi in due simulazioni Tom Beta con bot, incluse 23 conclusioni di sfida, senza errori.
+
 ## 30 novembre 2026 — Evidenziazione della zona di richiesta
 
 La zona di richiesta nella barra si illumina con un bordo dorato e un alone quando il Magista può rispondere a una sfida o compiere una scelta. L'evidenziazione resta visibile per tutta la richiesta disponibile. Build e typecheck superati. I due casi browser hanno verificato l'accensione e la disattivazione della richiesta Spostastelle a 1440 e 390 px.
@@ -19,6 +85,12 @@ La zona di richiesta nella barra si illumina con un bordo dorato e un alone quan
 Ogni finestra facoltativa Spostastelle dura 30 secondi di gioco attivo. Presentazione e disconnessione sospendono il conto alla rovescia. Allo scadere passa la priorità di reazione. Preparazione e scelte obbligatorie sono senza scadenza. Aggiornata la versione delle regole per distinguere i replay con la vecchia durata.
 
 Build con typecheck superata con `npm run build -- --configLoader runner`. Superati 3 test mirati su motore, simulatore e rete.
+
+## 30 novembre 2026 — Pulsante Scarti consultabile
+
+«Scarti N» sotto al Limbo è un pulsante che apre l'elenco delle carte, dalla più recente, con conteggio e stato vuoto. Le carte si possono ingrandire; il dialogo usa la vista già filtrata e segue gli aggiornamenti presentati del tavolo. Conservata la destinazione delle animazioni di scarto.
+
+Verifiche: build/typecheck superati; 2/2 browser desktop/mobile (1440/390 px), exit 0: apertura vuota, ritorno del focus, due scarti reali nel tavolo manuale, conteggio/ordine corretti, ispezione e chiusura. Nessun overflow orizzontale; schermate `artifacts/usability/discard-*.png`. Diff senza errori, solo avviso CRLF/LF. Suite motore e simulatore non ripetuti; nessun push o deploy.
 
 ## 30 novembre 2026 — Domanda di reazione e confronto della sfida
 

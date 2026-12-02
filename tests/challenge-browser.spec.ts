@@ -40,12 +40,16 @@ async function start(page: Page, guest?: Page) {
   await expect(page.locator('[data-action="start"]')).toBeEnabled();
   await page.locator('[data-action="start"]').click();
   await expect(page.locator('.boss-arena')).toBeVisible();
-  await expect(page.locator('.challenge-panel [data-challenge-action="challengeBoss"]')).toBeEnabled();
+  await expect(page.locator('.boss-arena [data-challenge-action="challengeBoss"]')).toBeEnabled();
 }
 
 async function command(page: Page, type: string, text?: string) {
-  let button = page.locator(`.challenge-panel [data-challenge-action="${type}"]`);
+  let button = page.locator(`[data-challenge-action="${type}"]`);
   if (text) button = button.filter({ hasText: text });
+  if ((type === 'challengeShift' || type === 'challengeMagic') && !await button.first().isVisible()) {
+    const prompt = page.locator('[data-action="open-challenge-reactions"]');
+    await expect(prompt).toBeEnabled({ timeout: 25000 }); await prompt.click();
+  }
   try { await expect(button.first()).toBeEnabled({ timeout: 25_000 }); }
   catch (error) {
     await page.screenshot({ path: `artifacts/browser/challenge-failed-${type}.png`, fullPage: true });
@@ -63,11 +67,14 @@ async function assertBossLayout(page: Page, capacity: number, width: number) {
   expect(vertexCount?.trim().split(/\s+/)).toHaveLength(5);
   await expect(page.locator('.player-station')).toHaveCount(capacity);
   await expect(page.locator('.limbo .card')).toHaveCount(5);
-  const boxes = await Promise.all([page.locator('.boss-arena').boundingBox(), page.locator('.limbo').boundingBox(), page.locator('.self-station').boundingBox()]);
-  const [boss, limbo, own] = boxes;
-  expect(boss).not.toBeNull(); expect(limbo).not.toBeNull(); expect(own).not.toBeNull();
-  expect(boss!.x + boss!.width).toBeLessThanOrEqual(limbo!.x);
-  expect(own!.y).toBeGreaterThanOrEqual(limbo!.y + limbo!.height);
+  // Read one DOM snapshot: presentation updates can replace nodes between locator reads.
+  await expect.poll(() => page.evaluate(() => {
+    const boss = document.querySelector('.boss-arena')?.getBoundingClientRect();
+    const limbo = document.querySelector('.limbo')?.getBoundingClientRect();
+    const own = document.querySelector('.self-station')?.getBoundingClientRect();
+    return !!boss?.width && !!limbo?.width && !!own?.width
+      && boss.right <= limbo.left && own.top >= limbo.bottom;
+  })).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const cards = await page.locator('.limbo .card').evaluateAll(nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom }; }));
   for (let index = 1; index < cards.length; index++) expect(cards[index - 1].right).toBeLessThanOrEqual(cards[index].left + 0.5);
@@ -100,6 +107,8 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
 
     await command(page, 'challengeBoss');
     await expect(page.locator('.challenge-panel')).toHaveAttribute('data-challenge-phase', 'intervention');
+    await expect(page.locator('.challenge-matchup')).toContainText(/Host Sfide QA \d+ ⭐ VS .+ \d+ ⭐/);
+    await expect(page.locator('.move-reaction .reaction-question')).toHaveText('Vuoi usare uno Spostastelle?');
     await expect(page.locator('.reaction-clock')).toContainText('Host Sfide QA');
     await expect(page.locator('[data-challenge-countdown]')).toContainText('s');
     await expect(guest.locator('.challenge-panel [data-challenge-action="challengeCommit"]')).toHaveCount(0);
@@ -108,6 +117,7 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await expect(guest.locator('.boss-arena')).toHaveAttribute('data-boss-orientation', '1');
     await expect(page.locator('.boss-active-side')).toContainText('Host Sfide QA');
     await expect(page.locator('.boss-center-value')).toHaveText('6 ★');
+    await expect(page.locator('.challenge-matchup')).toContainText('6 ⭐');
     await expect(page.locator('.boss-change')).toContainText('4 → 6 ★');
     await expect(page.locator('.boss-rotor')).toHaveAttribute('style', /--boss-to:72deg/);
     await expect.poll(async () => page.locator('.boss-side-node').evaluateAll(nodes => {
@@ -129,6 +139,7 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await expect(page.locator('.last-challenge')).toContainText('Gemme ottenute: 0');
     await expect(page.locator('.last-challenge')).toContainText('Host Sfide QA: 5 → 4 ★');
     await expect(page.locator('.last-challenge')).toContainText('spettatore, escluso dal confronto');
+    await page.locator('.last-challenge > summary').click();
     await page.locator('.last-challenge .count-detail').first().locator('summary').click();
     await expect(page.locator('.last-challenge .star-breakdown').first()).toBeVisible();
     await expect(page.locator('.last-challenge')).toContainText('Modifiche ignorate');
@@ -136,6 +147,7 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await page.screenshot({ path: 'artifacts/browser/challenge-boss-result.png', fullPage: true });
 
     // Declare the stake before any secret decision. The guest acts outside the host's turn.
+    await page.locator('[data-toolbar-menu="challenges"] > summary').click();
     await page.locator('[data-challenge-section="declare-duel"] > summary').click();
     await command(page, 'challengeMagist', 'posta 2 tesori');
     await expect(page.locator('.challenge-panel')).toHaveAttribute('data-challenge-phase', 'preparation');
@@ -182,9 +194,9 @@ test('Boss e duello: rotazione reale, scelte coperte, rientro e posta mista scel
     await expect(page.locator('.last-challenge')).toContainText('Gemme trasferite: 1');
     await expect(page.locator('.last-challenge')).toContainText('Demoni rimandati nel mazzo: 1');
     await expect(page.locator('.turn-chip')).not.toContainText('Test concluso');
-    const narrativeBox = await page.locator('.narrative').boundingBox();
-    const challengeBox = await page.locator('.challenge-panel').boundingBox();
-    expect(narrativeBox!.y + narrativeBox!.height).toBeLessThanOrEqual(challengeBox!.y); // Narration never covers the result or controls after scrolling.
+    await page.locator('.last-challenge > summary').click();
+    await expect(page.locator('.toolbar-menu[open]')).toHaveCount(1);
+    await expect(page.locator('.last-challenge .challenge-resolution')).toBeVisible();
     await page.screenshot({ path: 'artifacts/browser/challenge-duel-stake-complete.png', fullPage: true });
     await page.locator('[data-action="stop"]').click();
     await expect(page.locator('.turn-chip')).toContainText('Test concluso');

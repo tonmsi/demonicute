@@ -1,7 +1,7 @@
 import { ALE_BETA, ALE_BETA_LABEL, ALE_BETA_CARDS, ALE_BETA_BOSSES } from '../content/ale-beta.js';
 import { aleFamiliarDiscount } from '../engine/ale-effects.js';
 import { Client, type Room } from '@colyseus/sdk';
-import type { CardInstance, GameAction, GameEvent, PlayerView } from '../shared/game.js';
+import type { CardInstance, GameAction, PlayerView } from '../shared/game.js';
 import { isAutomaticAuthorPreset, TOM_NO_ARTIFACTS } from '../shared/game.js';
 import type { CreateOptions, LobbyAction, RoomListing, RoomView, SessionProfile } from '../shared/protocol.js';
 import { CARD_DEFINITIONS, PRESET } from '../content/catalog.js';
@@ -16,10 +16,17 @@ import { preferredSummonSlot } from './summon-slot.js';
 import { tributeCatalogMarkup } from './tribute-catalog.js';
 import { AUTHOR_TRIBUTE_CARDS } from '../content/author-tributes.js';
 import './style.css';
+import './card-theme.css';
+import { MovePresenter, phaseDurations, type Pace, type PresentationFrame } from './move-presentation.js';
+import { MovePresentationDOM } from './move-presentation-dom.js';
+import './move-presentation.css';
+import { arrangeGameLayout, openRequiredGameMenu, positionGameMenus } from './game-layout.js';
+import { moveEventText, moveMessages } from './move-messages.js';
+import './game-layout.css';
 
 type Page = 'home' | 'create' | 'manual' | 'browse' | 'profile' | 'help' | 'originals' | 'demons';
 let forcedEntryChoice: { sourceCardId: string; slot: number } | undefined;
-type Modal = {type:'card';card:CardInstance;selectedPaymentIds:string[];selectedSlot?:number;useFamiliar?:boolean} | {type:'pile';playerId:string;slot:number} | {type:'original';id:string} | {type:'author-demon';id:string} | null;
+type Modal = {type:'card';card:CardInstance;selectedPaymentIds:string[];selectedSlot?:number;useFamiliar?:boolean} | {type:'pile';playerId:string;slot:number} | {type:'original';id:string} | {type:'author-demon';id:string} | {type:'discard'} | null;
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const esc = (value:unknown):string => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const difficulty = (d?:string) => ({easy:'Facile',medium:'Medio',hard:'Difficile'}[d ?? ''] ?? 'Medio');
@@ -44,7 +51,7 @@ function addFullscreenControl():void{
 const gameModes = {
   ale: {
     page: 'create', presetId: ALE_BETA, label: ALE_BETA_LABEL,
-    deck: '55 Demoni e 5 folletti illustrati, 5 Famigli, uno per elemento, 10 Boss del PDF e 73 Tributi.',
+    deck: '55 Demoni e 5 folletti illustrati in copia unica, 5 Famigli, uno per elemento, 10 Boss del PDF e 73 Tributi.',
     rules: 'Nuove carte del 15 novembre, effetti automatici. Un Famiglio iniziale del tuo elemento e abilità dei Boss conquistati. Da 2 a 5 Magisti, anche con bot.',
     preview: ['ale-sprite-lenghelo', 'ale-sprite-bannik', 'ale-sprite-leprecauno'],
   },
@@ -52,7 +59,7 @@ const gameModes = {
     page: 'create',
     presetId: 'author-playtest',
     label: 'Tom Beta',
-    deck: `${AUTHOR_TRIBUTE_CARDS.length} Tributi, ${PRESET.demonCopiesPerDefinition} copie per Demone e 2 carte Fato.`,
+    deck: `${AUTHOR_TRIBUTE_CARDS.length} Tributi, una copia per Demone e 2 carte Fato.`,
     rules: 'Effetti e sfide gestiti dal motore. Da 2 a 5 Magisti, anche con bot.',
     preview: ['author-magic-hocus', 'author-magic-karma', 'author-magic-venerare'],
   },
@@ -68,7 +75,7 @@ const gameModes = {
     page: 'create',
     presetId: TOM_NO_ARTIFACTS,
     label: 'tom- no manufatti',
-    deck: `${TOM_NO_ARTIFACTS_SUPPLY_IDS.length} Tributi e ${TOM_NO_ARTIFACTS_DEMON_IDS.length} identità Demone. Esclusi i Manufatti e i cinque folletti.`,
+    deck: `${TOM_NO_ARTIFACTS_SUPPLY_IDS.length} Tributi e ${TOM_NO_ARTIFACTS_DEMON_IDS.length} identità Demone in copia unica. Esclusi i Manufatti e i cinque folletti.`,
     rules: 'Stesse regole di Tom Beta, da 2 a 5 Magisti, anche con bot.',
     preview: ['author-magic-pranayama', 'author-magic-geomanzia', 'author-magic-abracadabra'],
   },
@@ -77,9 +84,35 @@ const modeKeys = ['create', 'ale', 'manual', 'noArtifacts'] as const;
 let selectedMode: keyof typeof gameModes = 'create';
 let page:Page = 'home', profile:SessionProfile | null = null, view:RoomView | null = null;
 let room:Room | null = null, listings:RoomListing[] = [], modal:Modal = null, error = '', busy = true, disconnected = false, intentionalLeave = false;
-let reconnectAttempts = 0, reconnectTimer:ReturnType<typeof setTimeout> | undefined, timer:ReturnType<typeof setTimeout> | undefined;
+let reconnectAttempts = 0, reconnectTimer:ReturnType<typeof setTimeout> | undefined;
 let connectionGeneration = 0, rememberedRoom:string|null = null;
-let presentationEnd = 0, narrationBusy = false, narrativeText = 'Il circolo è in attesa del primo movimento.', narrationQueue:GameEvent[] = [], narrated = new Set<string>(), ackVersion = -1, pendingCommand = false;
+let presentationEnd = 0, narrationBusy = false, narrativeText = 'Il circolo è in attesa del primo movimento.', ackVersion = -1, pendingCommand = false;
+let presentationFrame: PresentationFrame | null = null;
+let handOpen = false;
+const savedPace = storage.get('demonicute.movePace');
+let movePace: Pace = savedPace === 'fast' || savedPace === 'guided' ? savedPace : 'normal';
+const moveDOM = new MovePresentationDOM();
+const presenter = new MovePresenter({
+  pace: () => movePace,
+  frame: frame => {
+    presentationFrame = frame; narrationBusy = !!frame.phase;
+    if (frame.plan && frame.phase === 'result') {
+      const details = frame.plan.events
+        .filter(event => event.type !== 'challengeWindow' && event.type !== 'challengeCleanup')
+        .map(event => moveEventText(event, frame.game));
+      narrativeText = [...new Set(details)].join(' ') || moveMessages(frame.plan, frame.game).execution || narrativeText;
+    } else if (!narrativeText) {
+      const event = frame.game.events.at(-1);
+      narrativeText = event ? moveEventText(event, frame.game) : 'La partita è iniziata.';
+    }
+    render();
+  },
+  complete: version => {
+    if (room && !disconnected && ackVersion !== version) { ackVersion = version; room.send('presented', { version }); }
+  },
+});
+function resetPresentation() { presenter.reset(); moveDOM.reset(); presentationFrame = null; narrationBusy = false; narrativeText = ''; ackVersion = -1; }
+
 let toastTimer:ReturnType<typeof setTimeout> | undefined;
 let returnFocusSelector = '';
 
@@ -107,15 +140,6 @@ function legal(type:GameAction['type']){return view?.game?.legalActions.some(a=>
 function buttonDisabled(type:GameAction['type']){return inputReason()||!legal(type)?'disabled':''}
 function sendLobby(action:LobbyAction){if(!room||disconnected)return;room.send('lobby',action)}
 function sendCommand(action:GameAction){if(!room||!view?.game)return;const why=inputReason();if(why){toast(why);return}const listed=view.game.legalActions.some(candidate=>JSON.stringify(candidate)===JSON.stringify(action));const customHumanPayment=action.type==='summon'&&view.game.legalActions.some(candidate=>candidate.type==='summon'&&candidate.cardId===action.cardId&&candidate.slot===action.slot);if(!listed&&!customHumanPayment){toast('Questa azione non è più disponibile nello stato corrente.');return}pendingCommand=true;room.send('command',{id:crypto.randomUUID(),expectedVersion:view.game.version,action});modal=null;render()}
-function processNarration(){
-  if(narrationBusy)return;
-  const next=narrationQueue.shift();
-  if(!next){if(view?.game&&room&&!disconnected&&ackVersion!==view.game.version){ackVersion=view.game.version;room.send('presented',{version:ackVersion})}render();return}
-  narrationBusy=true;narrativeText=next.text;render();
-  const remaining=Math.max(0,presentationEnd-Date.now());
-  const duration=Math.max(350,Math.min(1400,remaining/(narrationQueue.length+1)||650));
-  timer=setTimeout(()=>{narrationBusy=false;processNarration()},duration);
-}
 async function connect(roomId:string){
   const generation=++connectionGeneration;
   clearTimeout(reconnectTimer);intentionalLeave=false;busy=true;error='';persistRoom(roomId);render();
@@ -123,23 +147,23 @@ async function connect(roomId:string){
     const next=await new Client(location.origin).joinById(roomId);next.reconnection.enabled=false;
     if(generation!==connectionGeneration||intentionalLeave){void next.leave();return}
     // The server requires a fresh presentation acknowledgement for each socket, even at the same game version.
-    room=next;disconnected=false;reconnectAttempts=0;ackVersion=-1;
+    room=next;disconnected=false;reconnectAttempts=0;resetPresentation();
     next.onMessage('view',(incoming:RoomView)=>{
       if(room!==next)return;
       view=incoming;presentationEnd=Date.now()+Math.max(0,incoming.presentationUntil-incoming.serverNow);pendingCommand=false;
-      if(incoming.game){const initial=narrated.size===0;for(const event of incoming.game.events){if(!narrated.has(event.id)){narrated.add(event.id);if(!initial||event.version===incoming.game.version)narrationQueue.push(event)}}}
-      render();processNarration();
+      if(incoming.game) presenter.receive(incoming.game);
+      else { resetPresentation(); render(); }
     });
     next.onMessage('error',(data:{message?:string;error?:string})=>{if(room!==next)return;pendingCommand=false;toast(data.message??data.error??'Operazione non consentita');render()});
     next.onMessage('receipt',(data:{ok:boolean;error?:string})=>{if(room!==next)return;pendingCommand=false;if(!data.ok)toast(data.error??'Comando non accettato');render()});
     next.onMessage('reactionClock',(data:{gameNow:number;challengeId:string;expiresAt:number;running:boolean})=>{if(room!==next)return;if(view)view.gameNow=data.gameNow;updateChallengeClock(data)});
-    next.onLeave((code:number)=>{if(room!==next||intentionalLeave)return;room=null;pendingCommand=false;if(code===4000){void leave();toast('La stanza è stata chiusa.');return}disconnected=true;if(code===4001){reconnectAttempts=3;toast('Il tuo posto è stato aperto in un’altra finestra. Puoi rientrare qui esplicitamente.');render();return}scheduleReconnect(roomId);render()});
+    next.onLeave((code:number)=>{if(room!==next||intentionalLeave)return;room=null;pendingCommand=false;resetPresentation();if(code===4000){void leave();toast('La stanza è stata chiusa.');return}disconnected=true;if(code===4001){reconnectAttempts=3;toast('Il tuo posto è stato aperto in un’altra finestra. Puoi rientrare qui esplicitamente.');render();return}scheduleReconnect(roomId);render()});
     next.onError((_code:number,message?:string)=>{if(room===next)toast(message??'Errore di connessione')});
     next.send('sync');
   }catch(e){if(generation===connectionGeneration&&!intentionalLeave){error=(e as Error).message;disconnected=true;scheduleReconnect(roomId)}}finally{if(generation===connectionGeneration){busy=false;render()}}
 }
 function scheduleReconnect(id:string){if(intentionalLeave||reconnectAttempts>=3)return;reconnectAttempts++;reconnectTimer=setTimeout(()=>void connect(id),1200*reconnectAttempts)}
-async function leave(){intentionalLeave=true;connectionGeneration++;clearTimeout(reconnectTimer);clearTimeout(timer);const old=room;room=null;view=null;modal=null;busy=false;disconnected=false;pendingCommand=false;narrationBusy=false;narrationQueue=[];narrated=new Set();ackVersion=-1;presentationEnd=0;persistRoom(null);setPage('home');if(old)await old.leave()}
+async function leave(){intentionalLeave=true;connectionGeneration++;clearTimeout(reconnectTimer);resetPresentation();const old=room;room=null;view=null;modal=null;handOpen=false;busy=false;disconnected=false;pendingCommand=false;narrationBusy=false;ackVersion=-1;presentationEnd=0;persistRoom(null);setPage('home');if(old)await old.leave()}
 
 function header(){return `<header class="topbar"><button class="brand" data-action="home" aria-label="Demonicute, pagina iniziale"><span class="brand-logo-crop"><img class="brand-logo" src="/cards/branding/scri.png" alt="Demonicute" /></span><span class="alpha">ALPHA 0.3.9</span></button><nav class="topnav" aria-label="Menu principale"><button class="quiet nav-catalog" data-page="demons">Demoni</button><button class="quiet nav-help" data-page="originals">Carte Tributo</button><button class="quiet nav-help" data-page="help">Come si gioca</button><button class="quiet" data-page="profile"><span class="profile-dot">${esc((profile?.nickname??'O').slice(0,1).toUpperCase())}</span><span class="profile-name">${esc(profile?.nickname??'Ospite')}</span></button></nav></header>`}
 function notice(){if(view?.game?.presetId===ALE_BETA||(!view&&selectedMode==='ale'))return `<div class="notice"><b>Ale_beta</b><span>${gameModes.ale.deck} ${gameModes.ale.rules}</span></div>`;if(view?.game?.presetId===TOM_NO_ARTIFACTS || (!view && selectedMode==='noArtifacts'))return `<div class="notice"><b>${gameModes.noArtifacts.label}</b><span>${gameModes.noArtifacts.deck}</span></div>`;if(view?.game?.manualMode)return '<div class="notice"><span>⌘</span><span><b>Tavolo manuale giocabile</b> · pesca ed evoca normalmente oppure usa i movimenti diretti; gli effetti incompleti restano neutri.</span></div>';if(view?.game&&!isAutomaticAuthorPreset(view.game.presetId))return '<div class="notice"><span>Partita di verifica interna · carte fixture.</span></div>';return `<div class="notice"><span aria-hidden="true">◇</span><span><b>Demo con le carte dell’autore</b> · ${AUTHOR_PLAYTEST_DEMON_IDS.length} Demoni estraibili dal Limbo, 73 carte Tributo: 36 Elementi, 10 Magie, 15 Spostastelle e 12 Manufatti.</span></div>`}
@@ -166,12 +190,12 @@ function aleCatalogMarkup():string{return `<section class="ale-catalog"><h2>Ale_
 function originalsPage(){return `<main class="page" style="max-width:1150px">${pageHead('Carte Tributo e originali','Lista corrente e archivio grafico dell’autore')}${tributeCatalogMarkup()}${aleCatalogMarkup()}<h2>Archivio delle immagini originali</h2><p class="hint">${ORIGINAL_ASSETS.length} riferimenti consultabili. Varianti grafiche e gruppi di risorse non corrispondono necessariamente a tipi di carta ufficiali. Il mazzo corrente segue il foglio rifornimenti; queste immagini restano consultabili come riferimenti storici.</p><div class="gallery-grid">${ORIGINAL_ASSETS.map(a=>`<button class="original-card" data-original="${esc(a.id)}"><img src="${esc(a.imagePath)}" alt="${esc(a.name)}" loading="lazy" /><strong>${esc(a.name)}</strong><small>${AUTHOR_TRIBUTE_CARDS.some(def=>def.imagePath===a.imagePath)?'Questa variante è nel mazzo della demo':'Riferimento da consultare'}</small></button>`).join('')}</div></main>`}
 function lobby(){if(!view)return '';const host=view.hostId===view.viewerId;const own=view.seats.find(s=>s.id===view?.viewerId);return `<main class="page">${pageHead(esc(view.name),modeKeys.map(key=>gameModes[key]).find(mode=>mode.presetId===view?.presetId)?.label ?? 'Il circolo')}<div class="lobby-grid"><section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:23px"><h3 style="margin:0">Il circolo</h3><span class="hint">${view.seats.length} / ${view.capacity} posti</span></div><div class="seat-list">${view.seats.map(s=>`<div class="seat-row"><div><div class="seat-name">${s.kind==='bot'?'♧':'◈'} ${esc(s.name)} ${s.id===view?.viewerId?'<span class="muted">(tu)</span>':''}</div><div class="seat-meta">${s.kind==='bot'?`Bot · ${difficulty(s.difficulty)}`:s.id===view?.hostId?'Host':'Partecipante'}</div></div><div class="seat-status"><span class="${s.connected?'success':'muted'}">${s.connected?'● Connesso':'○ Disconnesso'}</span><br>${s.ready?'Pronto':'In attesa'} ${host&&s.kind==='bot'?`<button class="small quiet" data-remove-bot="${esc(s.id)}">Rimuovi</button>`:''}${host&&s.kind==='human'&&!s.connected&&s.id!==view?.hostId?`<button class="small quiet" data-remove-seat="${esc(s.id)}">Rimuovi posto</button>`:''}</div></div>`).join('')}${Array.from({length:Math.max(0,view.capacity-view.seats.length)},()=>'<div class="seat-row muted" style="border-style:dashed;font-size:12px">Un posto attende il suo evocatore…</div>').join('')}</div>${own?`<div class="lobby-controls"><button class="${own.ready?'':'primary'}" data-action="ready">${own.ready?'Non sono più pronto':'Sono pronto'}</button></div>`:'<p class="hint" style="margin-top:20px">Sei l’osservatore di questo tavolo di soli bot.</p>'}</section><aside class="panel"><div class="eyebrow">Invita nel circolo</div><p class="room-code" style="margin:18px 0">${esc(view.code)}</p><button class="small" data-action="copy-code">Copia codice</button><p class="hint" style="margin-top:16px">${view.isPrivate?'Stanza privata: entra con il codice.':'Stanza pubblica, visibile nella ricerca.'}</p>${host?`<hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><label class="field">Aggiungi un bot<select id="bot-difficulty"><option value="easy">Facile</option><option value="medium" selected>Medio</option><option value="hard">Difficile</option></select></label><div class="lobby-controls"><button data-action="add-bot" ${view.seats.length>=view.capacity?'disabled':''}>+ Aggiungi bot</button><button class="primary" data-action="start" ${view.seats.length!==view.capacity||view.seats.some(s=>s.kind==='human'&&(!s.ready||!s.connected))?'disabled':''}>Avvia partita</button></div><p class="hint">Servono tutti i posti occupati e tutti gli umani pronti e connessi.</p>`:'<p class="hint">L’host avvierà la partita quando sarete pronti.</p>'}</aside></div><div class="form-actions">${host?'<button class="quiet" data-action="stop">Chiudi stanza</button>':''}<button class="quiet" data-action="leave">Esci dalla stanza</button></div></main>`}
 
-function cardMarkup(card:CardInstance,interactive=true){
+function cardMarkup(card:CardInstance,interactive=true,showTributeLabel=true){
   const def=CARD_DEFINITIONS[card.definitionId];
   if(!def)return '<div class="card">Carta non disponibile</div>';
   const manualStars=card.bonusStars?`<span class="pentagon-badge manual-star-badge">+${card.bonusStars} ★</span>`:'';
   const runtime=card.blocked?'<span class="pentagon-badge runtime-blocked">BLOCCATO</span>':card.copiedEffect?'<span class="pentagon-badge runtime-copy">ILLUMINATO</span>':'';
-  return cardFaceMarkup(cardPresentationFromDefinition(def),{...(interactive?{instanceId:card.instanceId}:{}),badgeMarkup:`${challengePentagonBadge(card)}${manualStars}${runtime}`,className:card.blocked?'runtime-blocked-card':''});
+  return cardFaceMarkup(cardPresentationFromDefinition(def),{...(interactive?{instanceId:card.instanceId}:{}),presentationId:card.instanceId,showTributeLabel,badgeMarkup:`${challengePentagonBadge(card)}${manualStars}${runtime}`,className:card.blocked?'runtime-blocked-card':''});
 }
 function station(player:PlayerView){
   const manual=!!view?.game?.manualMode;
@@ -189,11 +213,11 @@ function station(player:PlayerView){
     return opponent?`<div class="opponent-pile-wrap">${button}<span class="opponent-pile-count">${pile.length}${manual?' carte':' / 3'}</span></div>`:button;
   }).join('');
   const shown=player.revealedHand.length?`<div class="revealed-hand"><span class="hint">Carte mostrate</span><div class="hand">${player.revealedHand.map(card=>cardMarkup(card)).join('')}</div></div>`:'';
-  const hidden=player.id!==view?.viewerId?`<div class="hand-hidden" aria-label="Mano coperta, ${player.handCount} carte">▧ ▧ ▧ &nbsp; ${player.handCount} carte coperte</div>`:'';
+  const hidden=player.id!==view?.viewerId?`<div class="hand-hidden" data-move-hand="${esc(player.id)}" aria-label="${player.handCount} carte in mano">▧ ▧ ▧ &nbsp; ${player.handCount} carte in mano</div>`:'';
   const artifact=player.artifact;
   const artifactIndex=!opponent&&artifact?view?.game?.legalActions.findIndex(action=>action.type==='activateArtifact'&&action.cardId===artifact.instanceId)??-1:-1;
   const artifactSlot=artifact?`<div class="artifact-slot has-artifact" aria-label="Manufatto attivo ${esc(CARD_DEFINITIONS[artifact.definitionId].name)}">${cardMarkup(artifact)}${artifactIndex>=0?`<button class="small primary" data-command-index="${artifactIndex}" ${inputReason()?'disabled':''}>Attiva · ${['author-artifact-sfera','author-artifact-abadir'].includes(CARD_DEFINITIONS[artifact.definitionId].effect)?'0':'1'} azioni</button>`:artifact.actionUsedTurn===view?.game?.turnNumber?'<small>Effetto usato</small>':''}</div>`:'<div class="artifact-slot" aria-label="Slot Manufatto vuoto"><span class="slot-label">Manufatto</span><span class="artifact-slot-symbol" aria-hidden="true">◇</span><span>Vuoto</span><small>Slot separato</small></div>';
-  const circle=opponent?`${artifact?`<div class="opponent-artifact"><span class="hint">Manufatto attivo</span>${cardMarkup(artifact,false)}</div>`:''}<div class="pile-row">${piles}</div>`:`<div class="own-circle-layout">${artifactSlot}<div class="pile-row">${piles}</div></div>`;
+  const circle=opponent?`<div class="opponent-artifact" aria-label="${artifact?'Manufatto attivo':'Slot Manufatto vuoto'}"><div class="opponent-artifact-copy"><span class="hint">Manufatto</span><strong>${artifact?esc(CARD_DEFINITIONS[artifact.definitionId].name):'Nessun Manufatto'}</strong></div>${artifact?cardMarkup(artifact):'<span class="artifact-slot-symbol" aria-hidden="true">◇</span>'}</div><div class="pile-row">${piles}</div>`:`<div class="own-circle-layout">${artifactSlot}<div class="pile-row">${piles}</div></div>`;
   return `<section class="player-station ${opponent?'opponent-station':'own-station'} ${player.id===view?.game?.currentPlayerId&&!manual?'active':''}" data-player-id="${esc(player.id)}" aria-label="Cerchia di ${esc(player.name)}"><div class="player-header"><span>${player.kind==='bot'?'♧':'◈'} ${esc(player.name)}${player.id===view?.viewerId?' · tu':''} · ${esc(player.element)}</span><span class="star">${player.stars} ★ <span class="gem-count" aria-label="${player.gems.length} Gemme">◇ ${player.gems.length}/5</span></span></div>${circle}${shown}${hidden}${player.familiar?`<div class="ale-companions"><div><span class="zone-label">Famiglio · ${player.familiar.blocked?'Addormentato':'Attivo'}</span>${cardMarkup(player.familiar)}</div>${(player.acquiredBosses??[]).map(boss=>`<details class="ale-owned-boss"><summary>${esc(boss.name)} · Boss conquistato</summary><img src="${esc(boss.imagePath)}" alt="${esc(boss.name)}"/><p>${esc(boss.description)}</p></details>`).join('')}</div>`:''}</section>`;
 }
 function manualBossControls(){
@@ -207,8 +231,29 @@ function manualBossControls(){
   return buttons?`<div class="manual-boss-controls" aria-label="Controlli manuali del Boss">${buttons}</div>`:'';
 }
 function manualControlPanel(){const game=view?.game;return `<section class="action-panel manual-control-panel"><h3>Partita e movimenti liberi</h3><div class="hint">${game?.actionsRemaining??0} ${(game?.actionsRemaining??0)===1?'azione disponibile':'azioni disponibili'}</div><div class="action-buttons"><button class="primary" data-action="draw" ${buttonDisabled('draw')}>✧ &nbsp; Pesca un Rifornimento</button><button data-action="end-turn" ${buttonDisabled('endTurn')}>Termina il turno →</button></div><p class="hint" style="margin-top:14px">Per evocare, apri un Demone nel Limbo e scegli le carte da scartare. Puoi anche cliccare le carte per spostarle manualmente senza consumare azioni.</p><p class="disabled-reason">${esc(inputReason())}</p></section>`}
-function gamePage(){if(!view?.game)return '';const game=view.game;const own=game.players.find(p=>p.id===view?.viewerId);const ownIndex=game.players.findIndex(p=>p.id===view?.viewerId);const others=ownIndex<0?game.players:[...game.players.slice(ownIndex+1),...game.players.slice(0,ownIndex)];const reason=inputReason();const winner=game.winner?game.players.find(player=>player.id===game.winner):null;return `${notice()}<main><div class="table-header"><div><h2>${esc(view.name)}</h2><span class="muted">Circolo ${esc(view.code)} · ${game.players.length} partecipanti · ${own?'La tua mano è privata':'Modalità osservatore'}</span></div><div class="turn-chip">${game.phase==='ended'?(winner?`◇ Vittoria di ${esc(winner.name)}`:'◇ Test concluso'):`Turno ${game.turnNumber} · ${esc(currentName())}`}</div></div><div class="game-layout"><section class="table-surface" aria-label="Tavolo da gioco"><div class="opponents">${others.map(station).join('')}</div><div class="center-area ${(game.boss||isAutomaticAuthorPreset(game.presetId))?'with-boss':''}">${bossArena(game,view.roomId)}${manualBossControls()}<div class="limbo-zone"><div class="zone-label">Il Limbo <span style="color:#817579">/ ${game.limbo.length} carte</span> <button class="small quiet" data-action="expand-limbo" aria-label="Espandi il Limbo">⤢</button></div><div class="limbo">${game.limbo.map(c=>cardMarkup(c)).join('')||'<p class="hint">Il Limbo è vuoto.</p>'}</div><div class="decks"><span>▧ Risorse ${game.supplyCount}</span><span>▧ Invocazioni ${game.invocationCount}</span><span>↺ Scarti ${game.discard.length}</span></div></div></div>${own?`<div class="self-station">${station(own)}<div class="hand-label"><span>La tua mano</span><span>${own.handCount} carte · clicca per ispezionare</span></div><div class="hand" tabindex="0" aria-label="La tua mano, scorri per vedere tutte le carte">${own.hand?.map(c=>cardMarkup(c)).join('')||'<p class="hint">La tua mano è vuota.</p>'}</div></div>`:'<div class="empty">Osservi il circolo. Le mani dei partecipanti restano coperte.</div>'}</section><aside class="sidebar"><section class="narrative" aria-live="polite" aria-atomic="true"><div class="eyebrow">✧ &nbsp; Il racconto del circolo</div><p class="narrative-text">${esc(narrativeText)}</p><div class="presentation" data-presentation>${narrationBusy?'Presentazione del movimento…':Date.now()<presentationEnd?'Il circolo osserva…':'Ogni movimento lascia una traccia.'}</div></section>${pendingEffectPanel(view,reason,forcedEntryChoice?.sourceCardId===game.pendingEffect?.sourceCardId?forcedEntryChoice?.slot:undefined)}${game.manualMode?'':challengePanel(view,reason)}${game.manualMode?manualControlPanel():`<section class="action-panel"><h3>${game.phase==='ended'?(winner?'Partita conclusa':'Fine del test'):game.pendingEffect?'Completa l’abilità':game.challenge?'Turno sospeso per la sfida':own?.id===game.currentPlayerId?'È il tuo turno':`Turno di ${esc(currentName())}`}</h3><div class="hint">${game.phase==='ended'?esc(game.stopReason??'Limite tecnico raggiunto'):`${game.actionsRemaining} ${game.actionsRemaining===1?'azione disponibile':'azioni disponibili'}`}</div><div class="action-buttons"><button class="primary" data-action="draw" ${buttonDisabled('draw')}>✧ &nbsp; Pesca una risorsa</button><button data-action="end-turn" ${buttonDisabled('endTurn')}>Termina il turno →</button></div><p class="disabled-reason">${esc(reason||'Ispeziona un Demone nel Limbo per scegliere dove evocarlo e controllare il pagamento.')}</p>${game.phase==='ended'?`<p class="hint">${winner?`${esc(winner.name)} ha raggiunto cinque Gemme.`:'Sessione terminata senza vincitore.'}</p>`:''}</section>`}<details class="history"><summary>Cronologia · ${game.events.length} eventi</summary><ol>${game.events.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ol></details></aside></div><div class="game-actions"><span>${game.presetId===ALE_BETA?ALE_BETA_LABEL:game.presetId===TOM_NO_ARTIFACTS?gameModes.noArtifacts.label:game.manualMode?'Tavolo manuale':isAutomaticAuthorPreset(game.presetId)?'Carte dell’autore':game.presetId==='challenge-fixtures'?'Sfide TEST':'Base TEST'} · stato v${game.version}${isAutomaticAuthorPreset(game.presetId)||game.manualMode?'':' · carte fixture'}</span><div>${view.hostId===view.viewerId&&game.phase==='playing'?'<button class="small quiet" data-action="stop">Interrompi test</button>':''}<button class="small quiet" data-action="leave">Esci dal tavolo</button></div></div></main>`}
-function allCards():CardInstance[]{return view?.game?[...view.game.limbo,...view.game.discard,...view.game.players.flatMap(p=>[...(p.hand??[]),...p.revealedHand,...p.piles.flat(),...(p.familiar?[p.familiar]:[]),...(p.artifact?[p.artifact]:[])])]:[]}
+function handDrawerMarkup(player: PlayerView): string {
+  const count = `${player.handCount} ${player.handCount === 1 ? 'carta' : 'carte'}`;
+  return `<button class="primary hand-toggle" data-action="toggle-hand" aria-controls="private-hand-drawer" aria-expanded="${handOpen}"><span class="hand-toggle-text">${handOpen ? 'Nascondi mano' : 'Mostra mano'}</span><span class="hand-toggle-count">${player.handCount}</span></button>
+    <section class="hand-drawer" id="private-hand-drawer" aria-label="La tua mano" ${handOpen ? 'data-open' : 'inert'}>
+      <div class="hand-label"><strong>La tua mano</strong><span>${count}</span></div>
+      <div class="hand" data-move-hand="${esc(player.id)}" tabindex="0" aria-label="Carte in mano, scorri per vederle tutte">${player.hand?.map(card => cardMarkup(card, true, false)).join('') || '<p class="hint">La tua mano è vuota.</p>'}</div>
+    </section>`;
+}
+
+function toggleHand(): void {
+  const drawer = app.querySelector<HTMLElement>('.hand-drawer');
+  const button = app.querySelector<HTMLButtonElement>('.hand-toggle');
+  if (!drawer || !button) return;
+  handOpen = !handOpen;
+  drawer.inert = !handOpen;
+  drawer.toggleAttribute('data-open', handOpen);
+  button.setAttribute('aria-expanded', String(handOpen));
+  button.querySelector('.hand-toggle-text')!.textContent = handOpen ? 'Nascondi mano' : 'Mostra mano';
+  (handOpen ? drawer.querySelector<HTMLElement>('.hand') : button)?.focus({ preventScroll: true });
+}
+
+function gamePage(){if(!view?.game)return '';const game=view.game;const own=game.players.find(p=>p.id===view?.viewerId);const ownIndex=game.players.findIndex(p=>p.id===view?.viewerId);const others=ownIndex<0?game.players:[...game.players.slice(ownIndex+1),...game.players.slice(0,ownIndex)];const reason=inputReason();const winner=game.winner?game.players.find(player=>player.id===game.winner):null;return `${notice()}<main><div class="table-header"><div><h2>${esc(view.name)}</h2><span class="muted">Circolo ${esc(view.code)} · ${game.players.length} partecipanti · ${own?'La tua mano è privata':'Modalità osservatore'}</span></div><div class="turn-chip">${game.phase==='ended'?(winner?`◇ Vittoria di ${esc(winner.name)}`:'◇ Test concluso'):`Turno ${game.turnNumber} · ${esc(currentName())}`}</div></div><div class="game-layout"><section class="table-surface" aria-label="Tavolo da gioco"><div class="opponents">${others.map(station).join('')}</div><div class="center-area ${(game.boss||isAutomaticAuthorPreset(game.presetId))?'with-boss':''}">${bossArena(game,view.roomId)}${manualBossControls()}<div class="limbo-zone" data-move-zone="limbo"><div class="zone-label">Il Limbo <span style="color:#817579">/ ${game.limbo.length} carte</span> <button class="small quiet" data-action="expand-limbo" aria-label="Espandi il Limbo">⤢</button></div><div class="limbo">${game.limbo.map(c=>cardMarkup(c)).join('')||'<p class="hint">Il Limbo è vuoto.</p>'}</div><div class="decks"><span data-move-zone="supply">▧ Risorse ${game.supplyCount}</span><span data-move-zone="invocations">▧ Invocazioni ${game.invocationCount}</span><button class="discard-button" data-action="open-discard" data-move-zone="discard" aria-haspopup="dialog">↺ Scarti ${game.discard.length}</button></div></div></div>${own?`<div class="self-station">${station(own)}${handDrawerMarkup(own)}</div>`:'<div class="empty">Osservi il circolo. Le mani dei partecipanti restano coperte.</div>'}</section><aside class="sidebar"><section class="narrative"><div class="eyebrow">✧ &nbsp; Il racconto del circolo</div><p class="narrative-text">${esc(narrativeText)}</p><div class="presentation" data-presentation>${narrationBusy?'Presentazione del movimento…':Date.now()<presentationEnd?'Il circolo osserva…':'Ogni movimento lascia una traccia.'}</div></section>${pendingEffectPanel(view,reason,forcedEntryChoice?.sourceCardId===game.pendingEffect?.sourceCardId?forcedEntryChoice?.slot:undefined)}${game.manualMode?'':challengePanel(view,reason)}${game.manualMode?manualControlPanel():`<section class="action-panel"><h3>${game.phase==='ended'?(winner?'Partita conclusa':'Fine del test'):game.pendingEffect?'Completa l’abilità':game.challenge?'Turno sospeso per la sfida':own?.id===game.currentPlayerId?'È il tuo turno':`Turno di ${esc(currentName())}`}</h3><div class="hint">${game.phase==='ended'?esc(game.stopReason??'Limite tecnico raggiunto'):`${game.actionsRemaining} ${game.actionsRemaining===1?'azione disponibile':'azioni disponibili'}`}</div><div class="action-buttons"><button class="primary" data-action="draw" ${buttonDisabled('draw')}>✧ &nbsp; Pesca una risorsa</button><button data-action="end-turn" ${buttonDisabled('endTurn')}>Termina il turno →</button></div><p class="disabled-reason">${esc(reason||'Ispeziona un Demone nel Limbo per scegliere dove evocarlo e controllare il pagamento.')}</p>${game.phase==='ended'?`<p class="hint">${winner?`${esc(winner.name)} ha raggiunto cinque Gemme.`:'Sessione terminata senza vincitore.'}</p>`:''}</section>`}<details class="history"><summary>Cronologia · ${game.events.length} eventi</summary><ol>${game.events.map(e=>`<li>${esc(moveEventText(e,game))}</li>`).join('')}</ol></details></aside></div><div class="game-actions"><span>${game.presetId===ALE_BETA?ALE_BETA_LABEL:game.presetId===TOM_NO_ARTIFACTS?gameModes.noArtifacts.label:game.manualMode?'Tavolo manuale':isAutomaticAuthorPreset(game.presetId)?'Carte dell’autore':game.presetId==='challenge-fixtures'?'Sfide TEST':'Base TEST'} · stato v${game.version}${isAutomaticAuthorPreset(game.presetId)||game.manualMode?'':' · carte fixture'}</span><div>${view.hostId===view.viewerId&&game.phase==='playing'?'<button class="small quiet" data-action="stop">Interrompi test</button>':''}<button class="small quiet" data-action="leave">Esci dal tavolo</button></div></div></main>`}
+function allCards():CardInstance[]{const game=presentationFrame?.game??view?.game;return game?[...game.limbo,...game.discard,...game.players.flatMap(p=>[...(p.hand??[]),...p.revealedHand,...p.piles.flat(),...(p.familiar?[p.familiar]:[]),...(p.artifact?[p.artifact]:[])])]:[]}
 function actionLabel(action:GameAction){
   if(action.type==='manualCard'){
     if(action.operation==='show')return 'Mostra la carta a tutti';
@@ -282,18 +327,33 @@ function paymentBuilderMarkup(card:CardInstance,definition:typeof CARD_DEFINITIO
     <p class="payment-status ${warning?'warning':'valid'}" role="status">${esc(blocked||warning||`Pagamento valido: verranno spese ${selected.size} ${selected.size===1?'carta':'carte'} per ${total} energia.`)}</p>
   </section>`;
 }
-function modalMarkup(){if(!modal)return '';let contents='';if(modal.type==='author-demon'){contents=authorDemonInspection(modal.id)}else if(modal.type==='card'){const card=modal.card;const def=CARD_DEFINITIONS[card.definitionId];const acts=(view?.game?.legalActions??[]).map((action,index)=>({action,index})).filter(({action})=>('cardId' in action)&&action.cardId===card.instanceId);const summons=acts.filter((entry):entry is {action:Extract<GameAction,{type:'summon'}>;index:number}=>entry.action.type==='summon');const otherActs=acts.filter(({action})=>action.type!=='summon');const paymentMarkup=def?paymentBuilderMarkup(card,def,summons.map(({action})=>action)):'';contents=`<div class="dialog-head"><h2>Dentro la carta</h2><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><div class="inspect-grid">${cardMarkup(card,false)}<div class="inspect-copy"><div class="eyebrow">${def?.fixture?'Fixture tecnica · non ufficiale':'Carta dell’autore'}</div><h3 style="margin:13px 0">${esc(def?.name)}</h3><p>${effectTextMarkup(def?.description)}</p>${def?.category==='magic'?`<p class="hint magic-usage">${esc(magicUsageHint(def))}</p>`:''}${def?.tribute?`<p><strong>Tributo:</strong> ${esc(def.tribute.elements.map(element=>`${def.resourceValue} ${element}`).join(" oppure "))}<br><strong>Sfida:</strong> ${esc(def.tribute.challenge)}</p>${!def.tribute.automated?'<p class="hint">Effetto principale non automatizzato. La carta resta utilizzabile come Tributo e per la Sfida indicata.</p>':''}`:''}<p class="hint">${esc(def?.source)}<br>${def?.fixture?'Grafica fixture.':def?.imagePath?.startsWith('/cards/demons/provisional-')?'Immagine provvisoria per elemento; illustrazione nominale non disponibile.':def?.tribute?'Grafica e dati della lista Tributo corrente.':def?.imagePath?'Illustrazione originale associata alla carta.':'Illustrazione non disponibile per questa carta.'}</p>${paymentMarkup}<div class="inspect-actions">${otherActs.map(({action,index})=>`<button class="${action.type==='activate'?'primary':''}" data-command-index="${index}" ${inputReason()?'disabled':''}>${esc(actionLabel(action))}</button>`).join('')}</div>${paymentMarkup?'':`<p class="hint">${esc(inputReason()||(!acts.length?(def?.category==='resource'?(def.modifier?.kind==='per-gem-undefined'?'−1 per Gemma è bloccato: la formula non è definita.':def.modifier?'Puoi impegnare il pentagono durante la preparazione di una sfida quando il motore lo consente.':def.starshifter?'Usa una sola modalità nella finestra Spostastelle assegnata dal server.':'Questa risorsa viene selezionata come pagamento durante un’evocazione.'):'Nessuna azione disponibile: verifica risorse, azioni residue e posizione nella Pila.'):'L’evocazione richiede un clic esplicito.'))}</p>`}</div></div>`}else if(modal.type==='pile'){const {playerId,slot}=modal;const player=view?.game?.players.find(p=>p.id===playerId);const pile=player?.piles[slot]??[];contents=`<div class="dialog-head"><div><h2>Slot ${slot+1} · Cerchia di ${esc(player?.name)}</h2><p class="hint">${pile.length} / 3 carte · dal fondo alla cima. Solo la cima contribuisce effetti e stelle.</p></div><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><div class="pile-gallery">${pile.map((c,i)=>`<div><p class="hint">${i===pile.length-1?'↑ Cima della Pila':'Fondo della Pila'}</p>${cardMarkup(c)}</div>`).join('')||'<p class="empty">Lo slot è vuoto. Scegli una carta nel Limbo per evocarla qui.</p>'}</div>`}else{const asset=ORIGINAL_ASSETS.find(a=>a.id===(modal as {id:string}).id);if(asset)contents=`<div class="dialog-head"><div><h2>${esc(asset.name)}</h2><p class="hint">${AUTHOR_TRIBUTE_CARDS.some(def=>def.imagePath===asset.imagePath)?'Questa variante è nel mazzo della demo':'Riferimento da consultare'}</p></div><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><img class="original-zoom" src="${esc(asset.imagePath)}" alt="${esc(asset.name)}" /><p class="hint" style="margin-top:20px">${esc(asset.description)}<br>${esc(asset.source)}</p><p class="hint">${AUTHOR_TRIBUTE_CARDS.some(def=>def.imagePath===asset.imagePath)?'Immagine originale collegata alla Risorsa giocabile. Le altre varianti del gruppo possono avere modificatori differenti.':esc(asset.disabledReason)}</p>${asset.variants.length>1?`<details><summary class="hint">${asset.variants.length} varianti del riferimento</summary><div class="pile-gallery" style="margin-top:16px">${asset.variants.map(v=>`<a href="${esc(v.imagePath)}" target="_blank" rel="noopener" aria-label="Apri variante ${esc(v.id)}"><img src="${esc(v.imagePath)}" alt="Variante ${esc(v.id)}" loading="lazy" style="width:120px;height:auto" /></a>`).join('')}</div></details>`:''}`}
+function modalMarkup(){if(modal?.type==='discard')return discardDialogMarkup();if(!modal)return '';let contents='';if(modal.type==='author-demon'){contents=authorDemonInspection(modal.id)}else if(modal.type==='card'){const card=modal.card;const def=CARD_DEFINITIONS[card.definitionId];const acts=(view?.game?.legalActions??[]).map((action,index)=>({action,index})).filter(({action})=>('cardId' in action)&&action.cardId===card.instanceId);const summons=acts.filter((entry):entry is {action:Extract<GameAction,{type:'summon'}>;index:number}=>entry.action.type==='summon');const otherActs=acts.filter(({action})=>action.type!=='summon');const paymentMarkup=def?paymentBuilderMarkup(card,def,summons.map(({action})=>action)):'';contents=`<div class="dialog-head"><h2>Dentro la carta</h2><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><div class="inspect-grid">${cardMarkup(card,false)}<div class="inspect-copy"><div class="eyebrow">${def?.fixture?'Fixture tecnica · non ufficiale':'Carta dell’autore'}</div><h3 style="margin:13px 0">${esc(def?.name)}</h3><p>${effectTextMarkup(def?.description)}</p>${def?.category==='magic'?`<p class="hint magic-usage">${esc(magicUsageHint(def))}</p>`:''}${def?.tribute?`<p><strong>Tributo:</strong> ${esc(def.tribute.elements.map(element=>`${def.resourceValue} ${element}`).join(" oppure "))}<br><strong>Sfida:</strong> ${esc(def.tribute.challenge)}</p>${!def.tribute.automated?'<p class="hint">Effetto principale non automatizzato. La carta resta utilizzabile come Tributo e per la Sfida indicata.</p>':''}`:''}${paymentMarkup}<div class="inspect-actions">${otherActs.map(({action,index})=>`<button class="${action.type==='activate'?'primary':''}" data-command-index="${index}" ${inputReason()?'disabled':''}>${esc(actionLabel(action))}</button>`).join('')}</div>${paymentMarkup?'':`<p class="hint">${esc(inputReason()||(!acts.length?(def?.category==='resource'?(def.modifier?.kind==='per-gem-undefined'?'−1 per Gemma è bloccato: la formula non è definita.':def.modifier?'Puoi impegnare il pentagono durante la preparazione di una sfida quando il motore lo consente.':def.starshifter?'Usa una sola modalità nella finestra Spostastelle assegnata dal server.':'Questa risorsa viene selezionata come pagamento durante un’evocazione.'):'Nessuna azione disponibile: verifica risorse, azioni residue e posizione nella Pila.'):'L’evocazione richiede un clic esplicito.'))}</p>`}</div></div>`}else if(modal.type==='pile'){const {playerId,slot}=modal;const player=view?.game?.players.find(p=>p.id===playerId);const pile=player?.piles[slot]??[];contents=`<div class="dialog-head"><div><h2>Slot ${slot+1} · Cerchia di ${esc(player?.name)}</h2><p class="hint">${pile.length} / 3 carte · dal fondo alla cima. Solo la cima contribuisce effetti e stelle.</p></div><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><div class="pile-gallery">${pile.map((c,i)=>`<div><p class="hint">${i===pile.length-1?'↑ Cima della Pila':'Fondo della Pila'}</p>${cardMarkup(c)}</div>`).join('')||'<p class="empty">Lo slot è vuoto. Scegli una carta nel Limbo per evocarla qui.</p>'}</div>`}else{const asset=ORIGINAL_ASSETS.find(a=>a.id===(modal as {id:string}).id);if(asset)contents=`<div class="dialog-head"><div><h2>${esc(asset.name)}</h2><p class="hint">${AUTHOR_TRIBUTE_CARDS.some(def=>def.imagePath===asset.imagePath)?'Questa variante è nel mazzo della demo':'Riferimento da consultare'}</p></div><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><img class="original-zoom" src="${esc(asset.imagePath)}" alt="${esc(asset.name)}" /><p class="hint" style="margin-top:20px">${esc(asset.description)}<br>${esc(asset.source)}</p><p class="hint">${AUTHOR_TRIBUTE_CARDS.some(def=>def.imagePath===asset.imagePath)?'Immagine originale collegata alla Risorsa giocabile. Le altre varianti del gruppo possono avere modificatori differenti.':esc(asset.disabledReason)}</p>${asset.variants.length>1?`<details><summary class="hint">${asset.variants.length} varianti del riferimento</summary><div class="pile-gallery" style="margin-top:16px">${asset.variants.map(v=>`<a href="${esc(v.imagePath)}" target="_blank" rel="noopener" aria-label="Apri variante ${esc(v.id)}"><img src="${esc(v.imagePath)}" alt="Variante ${esc(v.id)}" loading="lazy" style="width:120px;height:auto" /></a>`).join('')}</div></details>`:''}`}
   return `<div class="overlay" data-overlay><section class="dialog" role="dialog" aria-modal="true" aria-label="Ispezione carta" tabindex="-1">${contents}</section></div>`;
 }
+function discardDialogMarkup(){
+  const cards=[...(view?.game?.discard??[])].reverse();
+  return `<div class="overlay" data-overlay><section class="dialog discard-dialog" role="dialog" aria-modal="true" aria-label="Scarti" tabindex="-1"><div class="dialog-head"><div><h2>Scarti · ${cards.length}</h2><p class="hint">Dalla carta più recente. Clicca una carta per ingrandirla.</p></div><button class="quiet" data-action="close-modal" aria-label="Chiudi finestra">✕</button></div><div class="pile-gallery">${cards.map(card=>cardMarkup(card)).join('')||'<p class="empty">Non ci sono carte negli scarti.</p>'}</div></section></div>`;
+}
 function render(){
+  const gameScroll=app.querySelector('.table-surface')?{left:window.scrollX,top:window.scrollY}:null;
+  const authoritativeView = view;
+  if (view?.game && presentationFrame) view = { ...view, game: presentationFrame.game };
+  const inviteInput=document.querySelector<HTMLInputElement>('#join-form input[name="code"]');
+  const inviteValue=inviteInput?.value;
+  const inviteFocused=!!inviteInput&&document.activeElement===inviteInput;
   const wasModal=!!document.querySelector('.dialog');
   const dialogScroll=document.querySelector('.dialog')?.scrollTop??0;
-  const handScroll=document.querySelector('.hand')?.scrollLeft??0;
+  const handScroll=document.querySelector('.hand-drawer > .hand')?.scrollLeft??0;
+  const opponentsScroll=document.querySelector('.opponents')?.scrollLeft??0;
+  const toolbarScroll=document.querySelector('.table-jump')?.scrollLeft??0;
+  const menuScrolls=new Map(Array.from(document.querySelectorAll<HTMLElement>('.toolbar-menu')).map(menu=>[menu.dataset.challengeSection,menu.querySelector('.toolbar-content')?.scrollTop??0]));
   const historyOpen=document.querySelector<HTMLDetailsElement>('.history')?.open??false;
   const dialogDetails=Array.from(document.querySelectorAll<HTMLDetailsElement>('.dialog details')).map(node=>node.open);
   const challengeDetails=new Map(Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-challenge-section]')).map(node=>[node.dataset.challengeSection,node.open]));
   const active=document.activeElement as HTMLElement|null;
+  const opponentsFocused=active?.classList.contains('opponents');
   const activeKey=active?.dataset.action;
+  const fromDiscardToolbar=active?.matches('.toolbar-discard');
   const activeCard=active?.dataset.card;
   const activeOriginal=active?.dataset.original;
   const activeAuthorDemon=active?.dataset.authorDemonOpen;
@@ -301,28 +361,53 @@ function render(){
   const activePaymentCard=active?.dataset.paymentCard;
   const activePaymentSlot=active?.dataset.paymentSlot;
   const activePile=active?.dataset.pilePlayer;
-  const activeSelector=activePaymentCard?`[data-payment-card="${CSS.escape(activePaymentCard)}"]`:activePaymentSlot!==undefined?`[data-payment-slot="${CSS.escape(activePaymentSlot)}"]`:activeCard?`[data-card="${CSS.escape(activeCard)}"]`:activeOriginal?`[data-original="${CSS.escape(activeOriginal)}"]`:activeAuthorDemon?`[data-author-demon-open="${CSS.escape(activeAuthorDemon)}"]`:activeKey?`[data-action="${CSS.escape(activeKey)}"]`:activeCommand!==undefined?`[data-command-index="${CSS.escape(activeCommand)}"]`:activePile?`[data-pile-player="${CSS.escape(activePile)}"][data-pile-slot="${CSS.escape(active?.dataset.pileSlot??'')}"]`:active?.classList.contains('hand')?'.hand':'';
+  const paceFocused=active?.matches('[data-move-pace]');
+  const activeSelector=fromDiscardToolbar?'.toolbar-discard':activePaymentCard?`[data-payment-card="${CSS.escape(activePaymentCard)}"]`:activePaymentSlot!==undefined?`[data-payment-slot="${CSS.escape(activePaymentSlot)}"]`:activeCard?`[data-card="${CSS.escape(activeCard)}"]`:activeOriginal?`[data-original="${CSS.escape(activeOriginal)}"]`:activeAuthorDemon?`[data-author-demon-open="${CSS.escape(activeAuthorDemon)}"]`:activeKey?`[data-action="${CSS.escape(activeKey)}"]`:activeCommand!==undefined?`[data-command-index="${CSS.escape(activeCommand)}"]`:activePile?`[data-pile-player="${CSS.escape(activePile)}"][data-pile-slot="${CSS.escape(active?.dataset.pileSlot??'')}"]`:active?.matches('.hand-drawer > .hand')?'.hand-drawer > .hand':'';
   if(!wasModal&&modal&&active)returnFocusSelector=activeSelector;
   const disconnectedMarkup=disconnected?`<div class="notice disconnected" role="status"><span>Connessione interrotta. ${esc(error)} ${reconnectAttempts<3?'Tentativo di rientro in corso…':'I tentativi automatici sono terminati.'}</span><button class="small" data-action="reconnect" ${busy?'disabled':''}>Rientra</button><button class="small quiet" data-action="leave">Torna al menu</button></div>`:'';
   app.innerHTML=`<div class="${view?.game?'game-shell':'shell'}">${header()}${disconnectedMarkup}${view?(view.game?gamePage():lobby()):page==='home'?home():page==='create'?createPage():page==='browse'?browsePage():page==='profile'?profilePage():page==='help'?helpPage():page==='demons'?authorDemonsPage():originalsPage()}</div>${modalMarkup()}`;
   addFullscreenControl();
   if(view?.game?.manualMode&&!view.game.challenge&&!view.game.pendingEffect){const panel=document.querySelector('.manual-control-panel');if(panel)panel.insertAdjacentHTML('beforebegin',challengePanel(view,inputReason()));const title=document.querySelector('.challenge-panel h3');if(title?.textContent==='Sfide TEST')title.textContent='Boss provvisori e duelli'}
-  const hand=document.querySelector('.hand');if(hand)hand.scrollLeft=handScroll;
+  arrangeGameLayout(app);
+  const hand=document.querySelector('.hand-drawer > .hand');if(hand)hand.scrollLeft=handScroll;
+  const opponents=document.querySelector('.opponents');if(opponents)opponents.scrollLeft=opponentsScroll;
+  const toolbar=document.querySelector('.table-jump');if(toolbar)toolbar.scrollLeft=toolbarScroll;
   const history=document.querySelector<HTMLDetailsElement>('.history');if(history)history.open=historyOpen;
   document.querySelectorAll<HTMLDetailsElement>('.dialog details').forEach((node,index)=>{node.open=dialogDetails[index]??false});
   document.querySelectorAll<HTMLDetailsElement>('[data-challenge-section]').forEach(node=>{const previous=challengeDetails.get(node.dataset.challengeSection);if(previous!==undefined)node.open=previous});
+  openRequiredGameMenu(app);
+  document.querySelectorAll<HTMLElement>('.toolbar-menu').forEach(menu=>{const body=menu.querySelector('.toolbar-content');const scroll=menuScrolls.get(menu.dataset.challengeSection);if(body&&scroll!==undefined)body.scrollTop=scroll});
   if(modal&&!wasModal)document.querySelector<HTMLElement>('.dialog')?.focus();
   else if(modal&&wasModal){const target=activeSelector?document.querySelector<HTMLElement>(`.dialog ${activeSelector}`):null;(target??document.querySelector<HTMLElement>('.dialog'))?.focus({preventScroll:true});const dialog=document.querySelector('.dialog');if(dialog)dialog.scrollTop=dialogScroll}
   else if(wasModal&&returnFocusSelector)document.querySelector<HTMLElement>(returnFocusSelector)?.focus({preventScroll:true});
   else if(activeSelector&&view?.game)document.querySelector<HTMLElement>(activeSelector)?.focus({preventScroll:true});
+  else if(opponentsFocused)document.querySelector<HTMLElement>('.opponents')?.focus({preventScroll:true});
   if(page==='manual'&&!view){const shell=document.querySelector('.shell');if(shell)shell.innerHTML=`${header()}${manualCreatePage()}`}
+  document.querySelector('.boss-arena')?.setAttribute('data-move-zone', 'boss');
+  if(gameScroll&&view?.game)window.scrollTo({...gameScroll,behavior:'instant'});
+  moveDOM.update(app, presentationFrame, movePace, phaseDurations(movePace).movement);
+  if(activeKey==='draw'||activeKey==='end-turn')app.querySelector<HTMLElement>(`.floating-controls [data-action="${activeKey}"]`)?.focus({preventScroll:true});
+  positionGameMenus(app);
+  const restoredInvite=app.querySelector<HTMLInputElement>('#join-form input[name="code"]');
+  if(restoredInvite&&inviteValue!==undefined){restoredInvite.value=inviteValue;if(inviteFocused)restoredInvite.focus({preventScroll:true});}
+  if(paceFocused)app.querySelector<HTMLElement>('[data-move-pace]')?.focus({preventScroll:true});
+  view = authoritativeView;
 }
 async function runAction(action:()=>Promise<void>){if(busy)return;busy=true;error='';try{await refreshProfile();await action()}catch(e){error=(e as Error).message;toast(error)}finally{busy=false;render()}}
 
+app.addEventListener('toggle',event=>{const menu=event.target;if(menu instanceof HTMLDetailsElement&&menu.matches('.toolbar-menu')&&menu.open){app.querySelectorAll<HTMLDetailsElement>('.toolbar-menu[open]').forEach(other=>{if(other!==menu)other.open=false});positionGameMenus(app)}},true);
+window.addEventListener('scroll',()=>positionGameMenus(app),{passive:true});
+app.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=app.querySelector<HTMLDetailsElement>('.toolbar-menu[open]');if(menu){event.preventDefault();menu.open=false;menu.querySelector<HTMLElement>('summary')?.focus({preventScroll:true})}}});
+
 app.addEventListener('click',event=>{
   const target=event.target as HTMLElement;
+  if(!target.closest('.toolbar-menu'))app.querySelectorAll<HTMLDetailsElement>('.toolbar-menu[open]').forEach(menu=>{menu.open=false});
   if(target.matches('[data-overlay]')){modal=null;render();return}
   const button=target.closest<HTMLButtonElement>('button');if(!button||button.disabled)return;
+  if(button.dataset.action==='toggle-hand'){toggleHand();return}
+  if(button.dataset.action==='open-discard'){modal={type:'discard'};render();return}
+  if(button.dataset.action==='open-challenge-reactions'||button.dataset.action==='open-effect-reactions'){const key=button.dataset.action==='open-effect-reactions'?'effect':'challenges';const menu=app.querySelector<HTMLDetailsElement>(`[data-toolbar-menu="${key}"]`);if(menu){menu.open=true;positionGameMenus(app);menu.querySelector<HTMLElement>('summary')?.focus({preventScroll:true})}return}
+  if(button.dataset.action?.startsWith('go-')){const selector=({'go-limbo':'.center-area','go-opponents':'.opponents-label'} as Record<string,string>)[button.dataset.action];if(selector){app.querySelector(selector)?.scrollIntoView({block:'start',behavior:'instant'});return}}
   if(button.dataset.action==='reset-demon-filters'){resetAuthorDemonFilters();return}
   if(button.dataset.page){if(view){toast('Esci dalla stanza per aprire questa pagina.');return}setPage(button.dataset.page as Page);return}
   if(button.dataset.join){void runAction(async()=>{const joined=await api<{roomId:string}>('/api/join','POST',{roomId:button.dataset.join});await connect(joined.roomId)});return}
@@ -359,6 +444,8 @@ app.addEventListener('click',event=>{
 });
 app.addEventListener('input',handleAuthorDemonFilter);
 app.addEventListener('change',event=>{
+  const paceSelect=(event.target as HTMLElement).closest<HTMLSelectElement>('[data-move-pace]');
+  if(paceSelect){const value=paceSelect.value;if(value==='fast'||value==='normal'||value==='guided'){movePace=value;storage.set('demonicute.movePace',value);}return;}
   const select=event.target as HTMLSelectElement;
   if (select.id === 'home-mode') {
     const mode = modeKeys.find(key => gameModes[key].presetId === select.value);
@@ -393,7 +480,8 @@ app.addEventListener('submit',event=>{
   if(form.id==='profile-form')void runAction(async()=>{profile=await api<SessionProfile>('/api/session','PATCH',{nickname:String(data.get('nickname')).trim()});storage.set('demonicute.nickname',profile.nickname);toast('Nickname aggiornato');setPage('home')});
 });
 document.addEventListener('keydown',event=>{
-  const dialog=document.querySelector<HTMLElement>('.dialog');if(!dialog)return;
+  const dialog=document.querySelector<HTMLElement>('.dialog');
+  if(!dialog){if(event.key==='Escape'&&handOpen&&!event.defaultPrevented)toggleHand();return;}
   if(event.key==='Escape'){modal=null;render();return}
   if(event.key==='Tab'){const items=Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,select,[tabindex="0"]'));const first=items[0],last=items.at(-1);if(event.shiftKey&&(document.activeElement===first||document.activeElement===dialog)){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}
 });

@@ -1,0 +1,15 @@
+.move-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 14px;padding:13px 17px;border:1px solid #a88cba66;border-radius:12px 8px 14px 9px;background:#282231;min-width:0}
+.move-banner>div{min-width:0}.move-banner strong{display:block;font-size:13px;color:#ead8b4}.move-description{display:block;font-size:11px;line-height:1.5;margin-top:4px;color:#c6bbd0;overflow-wrap:anywhere}
+.move-banner[data-move-phase]{border-left:3px solid #c8db9b}.move-banner[data-move-phase=result]{border-left-color:#dec28b}
+.move-pace{display:flex;align-items:center;gap:9px;flex-shrink:0;font-size:11px;color:#c6bbd0}.move-pace select{width:auto;padding:7px 9px;min-height:34px;font-size:12px}
+.move-actor{outline:2px solid #d8c18d;outline-offset:3px}.move-origin,.move-selected-card{outline:2px dashed #dec28b!important;outline-offset:3px}.move-target{box-shadow:0 0 0 2px #c8b1e3,0 0 18px #b398d02b!important}.move-destination{outline:2px solid #bcdb99!important;outline-offset:3px}.move-changed-value{background:#c6dba422;color:#dfefb9;border-radius:4px;box-shadow:0 0 0 4px #c6dba422}
+.move-priority{border-color:#bfa6df}.move-priority-label,.move-value-delta{display:block;width:fit-content;padding:4px 7px;margin:4px 0 9px;font-size:10px;line-height:1.4;border:1px solid #bfa6df66;border-radius:5px;color:#dbc8ee;background:#a787bf15}.move-value-delta{color:#dfefb9;border-color:#bfd99866;background:#bfd99815}
+.move-flight-layer{position:fixed;inset:0;pointer-events:none;z-index:19}.move-flight-card{position:absolute;overflow:hidden;border:1px solid #e8d6b1;border-radius:7px;background:#282032;box-shadow:0 10px 25px #0008}.move-flight-card>.card-artwork{width:100%;height:100%;max-height:none;object-fit:contain}.move-flight-card img{width:100%;height:100%;object-fit:contain}.move-card-back{display:grid;place-items:center;color:#dac6ed;font-size:25px;background:repeating-linear-gradient(45deg,#342940 0 8px,#3c3049 8px 9px);box-shadow:inset 0 0 0 4px #251d31,inset 0 0 0 5px #bba1c36b,0 10px 25px #0008}.move-flight-hidden{visibility:hidden!important}
+@media(max-width:620px){.move-banner{align-items:flex-start;flex-direction:column;gap:10px;padding:12px}.move-pace{align-self:flex-end}.move-description{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.move-flight-layer{display:none}.move-flight-hidden{visibility:visible!important}}
+
+/* Reserve the same narration area throughout all four phases of a move. */
+.move-banner{height:108px}
+.move-banner>div{max-height:80px;overflow:auto;scrollbar-width:thin}
+.move-banner strong{line-height:1.4}
+@media(max-width:620px){.move-banner{height:180px}.move-banner>div{width:100%;max-height:105px}.move-pace{margin-top:auto}}

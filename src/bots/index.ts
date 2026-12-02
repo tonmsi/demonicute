@@ -42,6 +42,11 @@ function visibleCommitments(self: PlayerView): Commit[] {
   }
   return actions;
 }
+function bestBossMargin(view: GameView, self: PlayerView, orientation = view.boss?.orientation, spentCardId?: string): number {
+  return Math.max(...visibleCommitments(self).filter(commit => commit.cardId !== spentCardId)
+    .map(commit => visibleMargin(view, self, undefined, committedModifier(view, self, commit), orientation)));
+}
+
 function optionalReaction(view: GameView, self: PlayerView, difficulty: Difficulty): GameAction {
   const pass = view.legalActions.find(action => action.type === 'challengePass')!;
   const magics = view.legalActions.filter((action): action is Extract<GameAction, { type: 'challengeMagic' }> => action.type === 'challengeMagic');
@@ -51,6 +56,17 @@ function optionalReaction(view: GameView, self: PlayerView, difficulty: Difficul
   const attacker = view.players.find(player => player.id === challenge.attackerId)!;
   if (challenge.kind === 'boss') {
     const rotations = shifts.filter(action => action.mode === 'rotate');
+    if (attacker.id === self.id) {
+      if (!view.boss?.sides.length) return pass;
+      const current = bestBossMargin(view, self);
+      if (current > 0) return pass;
+      const best = rotations.map(action => {
+        const card = self.hand!.find(card => card.instanceId === action.cardId)!;
+        const steps = action.steps ?? CARD_DEFINITIONS[card.definitionId].starshifter!.clockwiseSteps;
+        return { action, margin: bestBossMargin(view, self, view.boss!.orientation + steps, action.cardId) };
+      }).sort((left, right) => right.margin - left.margin)[0];
+      return best && best.margin > current ? best.action : pass;
+    }
     if (difficulty === 'easy') return view.turnNumber % 2 === 0 ? rotations[0] ?? pass : pass;
     const currentMargin = visibleMargin(view, attacker, undefined);
     const ranked = rotations.map(action => {
@@ -109,16 +125,23 @@ function declarationForTurn(view: GameView, self: PlayerView, difficulty: Diffic
   if (!declarations.length) return;
   const turnStart = [...view.events].reverse().find(event => event.type === 'turnStarted')?.version ?? 0;
   if (view.events.some(event => event.type === 'challengeDeclared' && event.actorId === self.id && event.version > turnStart)) return;
-  // Fixture bots exercise one available challenge each turn, while reserving one action for development.
+  // Keep the synthetic presets exercising challenge resolution independently of playtest strategy.
+  if (!view.boss?.fixture) {
+    if (!view.boss?.sides.length) {
+      // The concealed Boss contributes no usable information. Develop a Circle before risking a challenge.
+      if (countPlayerStars(self).after < 3) return;
+    } else {
+      const boss = view.boss;
+      const canRotateToWin = (self.hand ?? []).some(card => {
+        const shifter = CARD_DEFINITIONS[card.definitionId].starshifter;
+        const rotations = shifter ? shifter.rotationSteps ?? [shifter.clockwiseSteps] : [];
+        return rotations.some(steps => bestBossMargin(view, self, boss.orientation + steps, card.instanceId) > 0);
+      });
+      if (bestBossMargin(view, self) <= 0 && !canRotateToWin) return;
+    }
+  }
   if (allowDevelopment && difficulty !== 'easy' && view.actionsRemaining > 1 && view.legalActions.some(action => action.type === 'summon' || action.type === 'draw')) return;
-  if (difficulty === 'easy') return declarations[0];
-  const candidates = declarations.map(action => {
-    const plainMargin = visibleMargin(view, self, undefined);
-    const margin = difficulty === 'hard' ? Math.max(...visibleCommitments(self).map(commit => visibleMargin(view, self, undefined, committedModifier(view, self, commit)))) : plainMargin;
-    const score = margin > 0 ? 4 + Math.min(margin, 5) * 0.2 + (difficulty === 'hard' ? 0.6 : 0.15) : -0.5 + margin * 0.05;
-    return { action, score };
-  }).sort((left, right) => right.score - left.score);
-  return candidates[0].action;
+  return declarations[0];
 }
 
 /** Bots deliberately accept only the already-filtered network view. No clock or hidden RNG. */
@@ -145,13 +168,20 @@ export function chooseAction(view: GameView, difficulty: Difficulty): GameAction
   const summons = actions.filter((action): action is Extract<GameAction, { type: 'summon' }> => action.type === 'summon');
   const draw = actions.find(action => action.type === 'draw');
   const activate = actions.find(action => action.type === 'activate');
-  const installArtifact = actions.find(action => action.type === 'installArtifact');
+  const installArtifact = player.artifact ? undefined : actions.find(action => action.type === 'installArtifact');
+  const endTurn = actions.find(action => action.type === 'endTurn') ?? { type: 'endTurn' as const };
+  const openSlotSummons = summons.filter(action => view.presetId !== 'technical-fixtures' && player.piles[action.slot].length === 0)
+    .sort((left, right) => {
+      const a = CARD_DEFINITIONS[view.limbo.find(card => card.instanceId === left.cardId)!.definitionId];
+      const b = CARD_DEFINITIONS[view.limbo.find(card => card.instanceId === right.cardId)!.definitionId];
+      return b.stars - a.stars || a.cost - b.cost;
+    });
   const activateArtifact = actions.find(action => action.type === 'activateArtifact');
   const magic = actions.find(action => action.type === 'playMagic');
   if (difficulty === 'easy') {
     // A simple visible-state policy: alternates drawing and the first legal summon.
     if (view.actionsRemaining === 2 && draw) return draw;
-    return installArtifact ?? summons[0] ?? magic ?? activateArtifact ?? draw ?? activate ?? actions.at(-1)!;
+    return openSlotSummons[0] ?? installArtifact ?? summons[0] ?? magic ?? activateArtifact ?? draw ?? activate ?? endTurn;
   }
   if (difficulty === 'medium') {
     // Cheap summons first, preferring empty slots; otherwise replenish the hand.
@@ -160,7 +190,7 @@ export function chooseAction(view: GameView, difficulty: Difficulty): GameAction
       const b = CARD_DEFINITIONS[view.limbo.find(card => card.instanceId === right.cardId)!.definitionId];
       return Number(Boolean(player?.piles[left.slot].length)) - Number(Boolean(player?.piles[right.slot].length)) || a.cost - b.cost || b.stars - a.stars;
     });
-    return installArtifact ?? ranked[0] ?? magic ?? activateArtifact ?? activate ?? draw ?? actions.at(-1)!;
+    return openSlotSummons[0] ?? installArtifact ?? ranked[0] ?? magic ?? activateArtifact ?? activate ?? draw ?? endTurn;
   }
   // Hard estimates marginal visible stars, replacement cost and E/A resource value.
   // It preserves high-value tops instead of spending resources on every legal summon.
@@ -175,8 +205,8 @@ export function chooseAction(view: GameView, difficulty: Difficulty): GameAction
     const effectValue = definition.effect === 'author-nekomata' && view.supplyCount > 0 ? 2.7 : definition.effect === 'author-puka' ? 1 : definition.effect === 'author-selkie' && (view.discard.length > 0 || action.paymentIds.length > 0) ? 0.9 : ['author-basan', 'author-jakalope'].includes(definition.effect) && view.supplyCount > 0 ? 0.9 : definition.effect === 'entry-draw' && view.supplyCount > 0 ? 0.9 : definition.effect === 'action-draw' && view.supplyCount > 0 && !player?.piles.some(pile => { const top = pile.at(-1); return top && CARD_DEFINITIONS[top.definitionId].effect === 'action-draw'; }) ? 0.3 : 0;
     return { action, score: (newStars - oldStars) * 2 + effectValue - definition.cost * 0.3 - pile.length * 0.1 };
   }).sort((left, right) => right.score - left.score);
-  if (installArtifact) return installArtifact;
   if (ranked[0]?.score > 0) return ranked[0].action;
+  if (installArtifact) return installArtifact;
   if ((player?.handCount ?? 0) < 6) return magic ?? activateArtifact ?? activate ?? draw ?? { type: 'endTurn' };
   return (view.capabilities.bossChallenges || view.capabilities.magistDuels ? declarationForTurn(view, player, difficulty, false) : undefined) ?? { type: 'endTurn' };
 }

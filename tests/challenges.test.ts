@@ -231,7 +231,9 @@ test('optional windows are serial and expire only with injected time; mandatory 
   give(state, 'bob', 'fixture-shifter');
   state = act(state, 'alice', { type: 'challengeBoss' });
   const deadline = state.challenge!.window!.expiresAt;
-  assert.equal(state.challenge!.window!.durationMs, 10_000);
+  assert.equal(state.challenge!.window!.durationMs, 30_000);
+  assert.equal(deadline, state.lastNow + 30_000);
+  assert.match(state.events.at(-1)!.text, /30 secondi di tempo di gioco/);
   assert.strictEqual(advanceTime(state, deadline - 1).state, state);
   reject(state, state.challenge!.window!.actorId, { type: 'challengePass' }, deadline);
   const expired = advanceTime(state, deadline);
@@ -240,7 +242,7 @@ test('optional windows are serial and expire only with injected time; mandatory 
   assert.equal(state.version, 2);
   assert.equal(state.events.at(-2)!.type, 'challengeWindowExpired');
   assert.equal(state.challenge!.window!.actorId, 'bob');
-  assert.equal(state.challenge!.window!.expiresAt, deadline + 10_000);
+  assert.equal(state.challenge!.window!.expiresAt, deadline + 30_000);
   state = prepare(state);
   const waiting = advanceTime(state, state.lastNow + 999_999);
   assert.equal(waiting.ok, true);

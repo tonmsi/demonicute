@@ -212,3 +212,48 @@ test('optional reaction strategies differ without granting spectator refusal or 
     if (action.type === 'challengeShift') assert.equal(action.mode, 'rotate');
   }
 });
+
+test('playtest bots skip a losing revealed Boss and keep their active artifact', () => {
+  const state = setup();
+  const view = getView(state, state.currentPlayerId);
+  const self = view.players.find(player => player.id === state.currentPlayerId)!;
+  self.piles[0] = [{ instanceId: 'demon', definitionId: 'fixture-earth' }];
+  self.hand = [];
+  self.artifact = { instanceId: 'active', definitionId: Object.values(CARD_DEFINITIONS).find(card => card.category === 'artifact')!.id };
+  const boss = view.boss!;
+  view.boss = { ...boss, fixture: false, revealed: true, sides: boss.sides.map(side => ({ ...side, stars: 10 })) };
+  view.actionsRemaining = 1;
+  view.legalActions = [{ type: 'challengeBoss' }, { type: 'installArtifact', cardId: 'replacement' }, { type: 'draw' }, { type: 'endTurn' }];
+  for (const difficulty of levels) {
+    assert.equal(chooseAction(view, difficulty).type, 'draw');
+  }
+  view.boss.sides = view.boss.sides.map(side => ({ ...side, stars: 0 }));
+  for (const difficulty of levels) {
+    assert.equal(chooseAction(view, difficulty).type, 'challengeBoss');
+  }
+});
+
+test('a Boss attacker declares and uses a winning Spostastelle on every difficulty', () => {
+  const state = setup();
+  const id = state.currentPlayerId;
+  setPiles(state, id, [['fixture-fire']]);
+  const [shifter] = handOnly(state, id, ['fixture-shifter']);
+  const view = getView(state, id);
+  const boss = view.boss!;
+  const revealed = { ...boss, fixture: false, revealed: true, orientation: 0,
+    sides: boss.sides.map((side, index) => ({ ...side, stars: index === 1 ? 1 : 10 })) };
+  view.boss = revealed;
+  view.actionsRemaining = 1;
+  view.legalActions = [{ type: 'challengeBoss' }, { type: 'draw' }, { type: 'endTurn' }];
+  const reacting = getView(act(state, id, { type: 'challengeBoss' }), id);
+  reacting.boss = revealed;
+  const rotate: GameAction = { type: 'challengeShift', cardId: shifter.instanceId, mode: 'rotate' };
+  const pass: GameAction = { type: 'challengePass' };
+  reacting.legalActions = [pass, rotate];
+
+  for (const difficulty of levels) {
+    assert.equal(chooseAction(view, difficulty).type, 'challengeBoss');
+    assert.deepEqual(chooseAction(reacting, difficulty), rotate);
+    assert.deepEqual(chooseAction({ ...reacting, boss: { ...revealed, orientation: 1 } }, difficulty), pass);
+  }
+});

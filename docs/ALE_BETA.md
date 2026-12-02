@@ -25,7 +25,7 @@ I nuovi identificativi `ale-*` impediscono di sovrascrivere i testi, i costi o l
 
 ## Convenzioni tecniche ereditate e limiti
 
-Restano dichiaratamente di playtest: 16 copie per identità Demone/folletto; 73 Tributi dalla lista corrente; una copia per ciascuno dei 2 Fato esistenti; 5 carte iniziali; Limbo da 5; 2 azioni; 4 Pile da massimo 3 salvo entrate forzate; mano massima 6, estesa a 9 da Quetzy; una Gemma iniziale e vittoria confermata a 5 Gemme. I mazzi sono finiti, senza riciclo generale. Nessuna quantità del PDF viene dedotta dal numero di immagini.
+Dal 1 dicembre 2026 il mazzo Evocazioni usa una copia per identità Demone o folletto e una copia per ciascuno dei 2 Fato. Il setup prevede 73 Tributi dalla lista corrente, 5 carte iniziali, Limbo da 5, 2 azioni, 4 Pile da massimo 3 salvo entrate forzate, mano massima 6 estesa a 9 da Quetzy e una Gemma iniziale. Si vince a 5 Gemme. I mazzi sono finiti, con ritorni e rimescolamenti specifici previsti dagli effetti.
 
 Il numero nel cerchio è trattato come quota generica aggiuntiva al minimo elementale stampato, coerentemente con la notazione del motore. Per esempio Bunjip costa 2 generiche + 4 Acqua. Il sovrapagamento non dà resto. Le carte prive di costo stampato (Famigli e folletti) non mostrano un costo ufficiale inventato.
 

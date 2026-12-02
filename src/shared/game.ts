@@ -1,4 +1,5 @@
 export type Difficulty = 'easy' | 'medium' | 'hard';
+export const BOT_NAMES = ['Bot A', 'Bot L', 'Bot T', 'Bot F', 'Bot Z'] as const;
 export const TOM_NO_ARTIFACTS = 'tom-no-artifacts';
 export type PresetId = 'technical-fixtures' | 'challenge-fixtures' | 'author-playtest' | 'author-manual' | 'ale-beta' | typeof TOM_NO_ARTIFACTS;
 export const isAutomaticAuthorPreset = (id: unknown) => id === 'author-playtest' || id === TOM_NO_ARTIFACTS || id === 'ale-beta';

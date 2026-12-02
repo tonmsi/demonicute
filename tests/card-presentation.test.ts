@@ -62,6 +62,14 @@ test('effect emoji render as official element images without changing or trustin
   assert.match(markup, /&lt;script&gt;/);
 });
 
+test('known icon placeholders render with an accessible element name and unknown text stays escaped', () => {
+  const markup = effectTextMarkup('1 [icona fiamma] e 3 [ICONA VERDE] [icona ignota] <b>');
+  assert.match(markup, /element-fuoco\.png[^>]*><span class="visually-hidden">Fuoco<\/span>/);
+  assert.match(markup, /element-aria\.png[^>]*><span class="visually-hidden">Aria<\/span>/);
+  assert.match(markup, /\[icona ignota\] &lt;b&gt;/);
+  assert.doesNotMatch(markup, /\[icona (fiamma|verde)\]/i);
+});
+
 test('energy value, elemental minimum and author timing are visible without changing artwork', () => {
   const resource = cardFaceMarkup(cardPresentationFromDefinition({ ...sample, category: 'resource', resourceValue: 3 }));
   assert.match(resource, /3 energia · Acqua/);

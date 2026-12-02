@@ -127,9 +127,20 @@ test('stanze pubbliche e sessioni solo bot per 2–5 posti', async () => {
     const created = await response.json() as { roomId: string };
     const c = await connect(owner, created.roomId);
     assert.equal(c.state.view!.seats.length, capacity);
+    const names = ['Bot A', 'Bot L', 'Bot T', 'Bot F', 'Bot Z'].slice(0, capacity);
+    assert.deepEqual(c.state.view!.seats.map(seat => seat.name), names);
+    if (capacity === 5) {
+      const removed = c.state.view!.seats[1];
+      c.room.send('lobby', { type: 'removeBot', id: removed.id });
+      await until(() => c.state.view!.seats.length === 4);
+      c.room.send('lobby', { type: 'addBot', difficulty: 'easy' });
+      await until(() => c.state.view!.seats.length === 5);
+      assert.deepEqual(c.state.view!.seats.map(seat => seat.name), ['Bot A', 'Bot T', 'Bot F', 'Bot Z', 'Bot L']);
+    }
     c.room.send('lobby', { type: 'start' });
     await until(() => c.state.view?.phase === 'ended', 10000);
     assert.equal(c.state.view!.game!.winner, null);
+    assert.deepEqual(c.state.view!.game!.players.map(player => player.name).sort(), [...names].sort());
     assert.equal(c.state.view!.game!.players.some(p => Object.hasOwn(p, 'hand')), false);
     assert.ok(c.state.view!.game!.version > 0);
     await c.room.leave();

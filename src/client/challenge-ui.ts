@@ -127,10 +127,15 @@ function starLine(item: StarBreakdown, label?: string): string {
   return `<div class="star-breakdown"><strong>${esc(label ?? CARD_DEFINITIONS[item.definitionId]?.name ?? item.definitionId)} <span>${item.final} ★</span></strong><span>${esc(item.element)} · stampate ${item.printed}, passivo ${signed(item.passive)} → riferimento ${item.reference}</span><span>Modifiche: ${esc(item.numericChanges.length ? item.numericChanges.map(signed).join(', ') : 'nessuna')} · ${item.protected ? 'protezione gialla attiva' : item.zeroed ? 'X: azzeramento' : 'minimo 0 per Demone'}</span><span>Modifiche ignorate: ${esc(ignored)}${item.ignoredZero ? ' · X ignorata' : ''}</span></div>`;
 }
 
+function resolutionTitle(game: GameView, challenge: ChallengeView | ChallengeRecord): string {
+  const result = challenge.result;
+  if (!result) return 'Sfida in corso';
+  return result.outcome === 'refused' ? 'Sfida rifiutata' : result.outcome === 'interrupted' ? 'Sfida interrotta' : result.outcome === 'tie' ? 'Parità nel confronto' : challenge.kind === 'boss' && result.outcome === 'defender-wins' ? 'Il Boss vince la sfida' : `${nameOf(game, result.winnerId)} vince la sfida`;
+}
 function resolution(game: GameView, challenge: ChallengeView | ChallengeRecord): string {
   const result = challenge.result;
   if (!result) return '';
-  const title = result.outcome === 'refused' ? 'Sfida rifiutata' : result.outcome === 'interrupted' ? 'Sfida interrotta' : result.outcome === 'tie' ? 'Parità nel confronto' : challenge.kind === 'boss' && result.outcome === 'defender-wins' ? 'Il Boss vince la sfida' : `${nameOf(game, result.winnerId)} vince la sfida`;
+  const title = resolutionTitle(game, challenge);
   return `<section class="challenge-resolution" data-challenge-result="${result.outcome}"><h4>${esc(title)}</h4><p class="hint">${challenge.phase === 'stake' && challenge.remainingDemonLosses > 0 ? 'La risoluzione della posta è ancora in corso.' : 'Esito della sfida; ogni Gemma ottenuta può portare alla vittoria a 5.'}</p>
     ${challenge.revealed.length ? `<div class="revealed-modifiers"><strong>Modificatori rivelati</strong>${challenge.revealed.map(item => `<p>${esc(item.source === 'boss' ? 'Boss' : nameOf(game, item.actorId))}: ${esc(cardName(item.card))}${item.elementChoice ? ` · alternativa ${esc(item.elementChoice)}` : ''}<br><span>${esc(modifierLabel(item.modifier, item.elementChoice))}</span></p>`).join('')}</div>` : ''}
     ${challenge.counts.map(count => `<details class="count-detail" data-challenge-section="count-${esc(challenge.id)}-${esc(count.playerId)}"><summary>${esc(nameOf(game, count.playerId))}: ${count.before} → <b>${count.after} ★</b>${challenge.participantIds.includes(count.playerId) ? '' : ' · spettatore, escluso dal confronto'}</summary>${count.gemAdjustment ? `<p>Gemme proprie: ${signed(count.gemAdjustment)} ★ sul totale.</p>` : ''}${count.temporaryAdjustment ? `<p>${game.presetId==='ale-beta'?'Bonus della Cerchia e dei Boss':'Richiamo magico'}: ${signed(count.temporaryAdjustment)} ★ sul totale fino a fine turno.</p>` : ''}${count.demons.map(item => starLine(item)).join('') || '<p class="hint">Nessun Demone in cima.</p>'}</details>`).join('')}
@@ -170,7 +175,7 @@ export function challengePanel(room: RoomView, blocked: string): string {
     }
     if (active.phase === 'stake') body += `${resolution(game, active)}<p class="hint">Il perdente sceglie ogni cima da rimandare nel mazzo. Il vincitore non riceve il Demone e le carte sottostanti restano nella Pila.</p><div class="challenge-actions">${actionGroup(game, ['challengeLoseDemon'], blocked, true) || '<p class="hint">In attesa della scelta del perdente.</p>'}</div>`;
   }
-  const history = latest ? `<details class="last-challenge" open data-challenge-section="last-${esc(latest.id)}"><summary>Ultima sfida · ${latest.kind === 'boss' ? 'Boss' : 'duello'}</summary>${resolution(game, latest)}</details>` : '';
+  const history = latest ? `<details class="last-challenge" data-challenge-section="last-${esc(latest.id)}"><summary>Ultima sfida · ${esc(resolutionTitle(game, latest))}</summary>${resolution(game, latest)}</details>` : '';
   return `<section class="challenge-panel" data-challenge-phase="${active?.phase ?? 'idle'}">${body}${blocked ? `<p class="disabled-reason">${esc(blocked)}</p>` : ''}</section>${history}<details class="challenge-policy" data-challenge-section="challenge-policy"><summary>Convenzioni tecniche e punti sospesi</summary><ul>${game.challengePolicy.map(policy => `<li>${esc(policy)}</li>`).join('')}</ul><p>Funzioni sospese:</p><ul>${game.blockedCapabilities.map(reason => `<li>${esc(reason)}</li>`).join('')}</ul></details>`;
 }
 

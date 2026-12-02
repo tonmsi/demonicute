@@ -68,9 +68,15 @@ test('partita normale con Demoni autore, Risorse originali e pagamento in energi
       expect(demonIds.every(id => AUTHOR_PLAYTEST_DEMON_IDS.includes(id))).toBe(true);
       const resourceIds = await participant.locator('.hand .card').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-definition-id')!));
       expect(resourceIds.every(id => AUTHOR_PLAYTEST_SUPPLY_IDS.includes(id))).toBe(true);
+      await participant.getByRole('button', { name: /Mostra mano/ }).click();
       await expect(participant.locator('.hand .card-artwork')).toHaveCount(5);
       await expect.poll(() => participant.locator('.hand .card-artwork img').evaluateAll(nodes => nodes.length > 0 && nodes.every(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0))).toBe(true);
-      for (const id of resourceIds) await expect(participant.locator(`.hand [data-definition-id="${id}"] .card-info`).first()).toContainText(`Tributo: ${CARD_DEFINITIONS[id].resourceValue}`);
+      for (const id of resourceIds) {
+        const card = participant.locator(`.hand [data-definition-id="${id}"]`).first();
+        await expect(card.locator('.card-info')).toBeHidden();
+        await expect(card).toHaveAccessibleName(`Ispeziona ${CARD_DEFINITIONS[id].name}`);
+      }
+      await participant.getByRole('button', { name: /Nascondi mano/ }).click();
     }
     await expect(page.locator('[data-challenge-action="challengeBoss"]')).toHaveCount(1);
     await expect(guest.locator('[data-challenge-action="challengeBoss"]')).toHaveCount(0);
@@ -85,7 +91,6 @@ test('partita normale con Demoni autore, Risorse originali e pagamento in energi
         await expect(dialog).toBeVisible();
         await expect(dialog.locator('.inspect-copy .eyebrow')).toHaveText('Carta dell’autore');
         await expect(dialog.locator('.provisional-art')).toContainText('Immagine provvisoria');
-        await expect(dialog.locator('.inspect-copy .hint')).toContainText('illustrazione nominale non disponibile');
         const payment = dialog.locator('.payment-builder');
         if (await payment.count()) {
           await expect(payment.locator('.payment-status')).toContainText('Valore non sufficiente');

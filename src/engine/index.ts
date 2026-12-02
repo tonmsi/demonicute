@@ -2,7 +2,7 @@ import { ALE_BETA, ALE_BETA_DEMON_IDS, ALE_BETA_FAMILIARS, ALE_BETA_BOSSES, ALE_
 import { aleFamiliarDiscount, aleAfterCommand, aleHas, aleForceRevealed } from './ale-effects.js';
 import { isAuthorPreset, isAutomaticAuthorPreset, TOM_NO_ARTIFACTS } from '../shared/game.js';
 import type { BossView, CardInstance, ChallengeRecord, Command, GameAction, GameEvent, GameView, PlayerSetup, PlayerView, PresetId } from '../shared/game.js';
-import { CARD_DEFINITIONS, CATALOG_VERSION, PRESET, RULES_VERSION } from '../content/catalog.js';
+import { CARD_DEFINITIONS, CATALOG_VERSION, PRESET, PUBLIC_DEMON_COPIES, RULES_VERSION } from '../content/catalog.js';
 import { CHALLENGE_BLOCKERS, CHALLENGE_POLICY, FIXTURE_BOSS } from '../content/challenges.js';
 import { AUTHOR_FATE_IDS, AUTHOR_PLAYTEST_BLOCKERS, AUTHOR_PLAYTEST_DEMON_IDS, AUTHOR_PLAYTEST_POLICY, AUTHOR_PLAYTEST_SUPPLY_IDS, TOM_NO_ARTIFACTS_DEMON_IDS, TOM_NO_ARTIFACTS_SUPPLY_IDS, TOM_NO_ARTIFACTS_POLICY, TOM_NO_ARTIFACTS_BLOCKERS } from '../content/author-playtest.js';
 import { AUTHOR_PROVISIONAL_BOSSES } from '../content/author-bosses.js';
@@ -179,8 +179,8 @@ function fingerprint(command: Command): string {
   const entries = Object.entries(action).filter(([, value]) => value !== undefined).sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => [key, key === 'paymentIds' ? [...value as string[]].sort() : value]);
   return JSON.stringify([command.expectedVersion, entries]);
 }
-function event(state: GameState, type: string, text: string, now: number, actorId?: string): void {
-  state.events.push({ id: `event-${state.events.length + 1}`, version: state.version, type, text, timestamp: now, ...(actorId ? { actorId } : {}) });
+function event(state: GameState, type: string, text: string, now: number, actorId?: string, data?: GameEvent['data']): void {
+  state.events.push({ id: `event-${state.events.length + 1}`, version: state.version, type, text, timestamp: now, ...(actorId ? { actorId } : {}), ...(data ? { data } : {}) });
 }
 const canDraw = (state: GameState, player: PlayerState): boolean => state.supply.length > 0 && ((isAuthorPreset(state.presetId)) || player.hand.length < PRESET.handLimit);
 export const PLAYER_ELEMENT_ORDER = Object.freeze(['Etere', 'Acqua', 'Fuoco', 'Terra', 'Aria'] as const);
@@ -376,7 +376,8 @@ export function createGame(players: PlayerSetup[], seed: number, options: { maxT
     : author
       ? (ale ? ALE_BETA_DEMON_IDS : noArtifacts ? TOM_NO_ARTIFACTS_DEMON_IDS : AUTHOR_PLAYTEST_DEMON_IDS).map(id => CARD_DEFINITIONS[id])
       : Object.values(CARD_DEFINITIONS).filter(card => card.category === 'demon' && card.fixture && (challenges ? card.challengeFixture : !card.challengeFixture));
-  state.invocations = shuffle(demonDefinitions.flatMap(card => Array.from({ length: manual ? 1 : PRESET.demonCopiesPerDefinition }, (_, index) => ({ instanceId: `${card.id}-${manual ? 'manual-' : ''}${index + 1}`, definitionId: card.id }))), state);
+  const demonCopies = author || manual ? PUBLIC_DEMON_COPIES : PRESET.demonCopiesPerDefinition;
+  state.invocations = shuffle(demonDefinitions.flatMap(card => Array.from({ length: demonCopies }, (_, index) => ({ instanceId: `${card.id}-${manual ? 'manual-' : ''}${index + 1}`, definitionId: card.id }))), state);
   for (const player of state.players) for (let index = 0; index < PRESET.startingHandSize; index++) drawResource(state, player);
   if (challenges) {
     state.bossDeck = shuffle(Array.from({ length: 48 }, (_, index) => ({ instanceId: `boss-response-${index + 1}`, definitionId: supplyDefinitions[index % supplyDefinitions.length] })), state);
@@ -641,7 +642,12 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
         const familiar = current.familiar ? { ...current.familiar, blocked: false } : undefined;
         if (validatePayment(paymentHand, aleFamiliarDiscount({ familiar }, withoutKit, action.useFamiliar), action.paymentIds)) copiedKit.actionUsedTurn = next.turnNumber;
       }
-      event(next, 'summon', `${current.name} evoca ${definition.name} nello slot ${action.slot + 1}, pagando ${adjusted.cost}.${usedKit ? ' Kit Goetia permette di ignorare il requisito elementale.' : installedEffect === 'author-artifact-distributore' ? ' Distributore di caramelle riduce di 1 il Tributo.' : ''}`, now, actorId);
+      event(next, 'summon', `${current.name} evoca ${definition.name} nello slot ${action.slot + 1}, pagando ${adjusted.cost}.${usedKit ? ' Kit Goetia permette di ignorare il requisito elementale.' : installedEffect === 'author-artifact-distributore' ? ' Distributore di caramelle riduce di 1 il Tributo.' : ''}`, now, actorId, {
+        demonDefinitionId: card.definitionId, slot: action.slot,
+        paymentDefinitionIds: paymentHand.filter(paid => payments.has(paid.instanceId)).map(paid => paid.definitionId),
+        paymentInstanceIds: paymentHand.filter(paid => payments.has(paid.instanceId)).map(paid => paid.instanceId),
+        ...(action.useFamiliar && current.familiar ? { familiarDefinitionId: current.familiar.definitionId } : {}),
+      });
       const hasEntryEffect = definition.effect === 'entry-draw' || (definition.timing === 'E' && definition.effect !== 'none');
       if (hasEntryEffect && beginKarmaForEntryMutable(next, current, card, action.slot, index, now, effectTools(now))) break;
        if (hasEntryEffect && beginBelfagorForEntryMutable(next, current, card, now, effectTools(now))) break;

@@ -152,7 +152,7 @@ Rappresenta esplicitamente azioni, effetti continui, entrate, inneschi, sostituz
 
 Le scelte facoltative restano facoltative. Le decisioni a più passaggi devono avere uno stato pendente esplicito e riprendibile; non ricorrere a finestre locali scollegate dallo stato server.
 
-Per le reazioni implementate, mostra la finestra soltanto ai giocatori che hanno effettivamente una risposta legale. Durata richiesta: 4–5 secondi; usa 5 secondi come configurazione iniziale modificabile. L'autorità sulla scadenza resta sul server. I bot decidono in base alla convenienza e non devono essere costretti a giocare ogni risposta disponibile.
+Per le reazioni implementate, mostra la finestra soltanto ai giocatori che hanno effettivamente una risposta legale. Su indicazione dell’autore del 30 novembre 2026, ogni finestra facoltativa Spostastelle dura 30 secondi di tempo di gioco attivo. Alla scadenza passa la priorità di reazione. Le scelte obbligatorie restano disponibili fino alla conferma del giocatore. L'autorità sulla scadenza resta sul server. I bot decidono in base alla convenienza e non devono essere costretti a giocare ogni risposta disponibile.
 
 Le questioni non ancora confermate — priorità tra risposte concorrenti, risposte alle risposte e tempo per completare carta/bersaglio — vanno indicate nella matrice. Il capitolo 9.3 del GDD fornisce una priorità consigliata, non una definizione completa di tutte le catene di risposta. Non introdurre il criterio «vince chi clicca prima». Abilita soltanto gli scenari il cui timing è definibile dalla fonte o da un preset provvisorio esplicito.
 

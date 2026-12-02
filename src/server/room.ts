@@ -6,7 +6,7 @@ import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { createGame, applyCommand, advanceTime, getView, stopGame, type GameState } from '../engine/index.js';
 import { chooseAction } from '../bots/index.js';
 import type { Command, Difficulty, PresetId } from '../shared/game.js';
-import { isAuthorPreset } from '../shared/game.js';
+import { BOT_NAMES, isAuthorPreset } from '../shared/game.js';
 import type { CreateOptions, RoomView, Seat, SessionProfile } from '../shared/protocol.js';
 import { cleanName, originAllowed, sessionFromHeaders } from './auth.js';
 
@@ -147,7 +147,9 @@ export class DemonicuteRoom extends Room {
   }
   private fail(client: Client, message: string) { client.send('error', { message }); }
   private addBot(difficulty: Difficulty) {
-    this.seats.push({ id: `bot-${randomUUID()}`, name: `Bot ${this.seats.filter(s => s.kind === 'bot').length + 1}`, kind: 'bot', difficulty, connected: true, ready: true });
+    const name = BOT_NAMES.find(candidate => !this.seats.some(seat => seat.kind === 'bot' && seat.name === candidate));
+    if (!name) return;
+    this.seats.push({ id: `bot-${randomUUID()}`, name, kind: 'bot', difficulty, connected: true, ready: true });
   }
   private lobbyCommand(client: Client, message: unknown) {
     const id = this.identities.get(client.sessionId);

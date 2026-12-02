@@ -3,8 +3,10 @@ import { CARD_DEFINITIONS } from '../src/content/catalog.js';
 import { findPayment } from '../src/engine/payments.js';
 
 test('tavolo manuale solitario: setup giocabile, pagamento e controlli diretti', async ({ page }) => {
+  test.setTimeout(60_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem('demonicute.movePace', 'fast'));
   await page.goto('/');
   await expect(page.locator('[data-page="create"]')).toBeVisible();
   const mode = page.getByLabel('Modalità', { exact: true });
@@ -25,25 +27,27 @@ test('tavolo manuale solitario: setup giocabile, pagamento e controlli diretti',
 
   await expect(page.locator('.turn-chip')).toContainText('Turno 1');
   await expect(page.locator('.limbo .card')).toHaveCount(5);
-  await expect(page.locator('.self-station > .hand .card')).toHaveCount(5);
+  await expect(page.locator('.hand-drawer > .hand .card')).toHaveCount(5);
   await expect(page.locator('.manual-boss-controls button')).toHaveCount(3);
   await expect(page.locator('[data-action="draw"]')).toBeEnabled();
   await expect(page.locator('[data-challenge-action="challengeBoss"]')).toBeVisible();
 
-  await page.locator('.self-station > .hand .card').first().click();
+  await page.locator('.hand-toggle').click();
+  await page.locator('.hand-drawer > .hand .card').first().click();
   await expect(page.getByRole('button', { name: 'Mostra la carta a tutti' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Metti negli scarti' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Rimischia nel mazzo' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Dai a / })).toHaveCount(0);
   await page.getByRole('button', { name: 'Mostra la carta a tutti' }).click();
   await expect(page.locator('.self-station .revealed-hand .card')).toHaveCount(1);
+  await page.locator('.hand-toggle').click();
   await page.locator('.self-station .revealed-hand .card').click();
   await expect(page.getByRole('button', { name: 'Riprendi la carta in mano' })).toBeEnabled();
   await page.getByRole('button', { name: 'Riprendi la carta in mano' }).click();
   await expect(page.locator('.self-station .revealed-hand .card')).toHaveCount(0);
-  await expect(page.locator('.self-station > .hand .card')).toHaveCount(5);
+  await expect(page.locator('.hand-drawer > .hand .card')).toHaveCount(5);
 
-  const hand = await page.locator('.self-station > .hand .card').evaluateAll(nodes => nodes.map(node => ({ instanceId: node.getAttribute('data-card')!, definitionId: node.getAttribute('data-definition-id')! })));
+  const hand = await page.locator('.hand-drawer > .hand .card').evaluateAll(nodes => nodes.map(node => ({ instanceId: node.getAttribute('data-card')!, definitionId: node.getAttribute('data-definition-id')! })));
   const limbo = await page.locator('.limbo .card.demon').evaluateAll(nodes => nodes.map(node => ({ instanceId: node.getAttribute('data-card')!, definitionId: node.getAttribute('data-definition-id')! })));
   const paidDemon = limbo.find(card => {
     const definition = CARD_DEFINITIONS[card.definitionId];
@@ -64,10 +68,10 @@ test('tavolo manuale solitario: setup giocabile, pagamento e controlli diretti',
   await page.getByRole('button', { name: 'Aggiungi 1 stella' }).click();
   await expect(page.locator('.self-station .manual-pile-stars')).toHaveText('+1 ★');
 
-  const handBeforeDraw = await page.locator('.self-station > .hand .card').count();
+  const handBeforeDraw = await page.locator('.hand-drawer > .hand .card').count();
   await expect(page.locator('[data-action="draw"]')).toBeEnabled();
   await page.locator('[data-action="draw"]').click();
-  await expect(page.locator('.self-station > .hand .card')).toHaveCount(handBeforeDraw + 1);
+  await expect(page.locator('.hand-drawer > .hand .card')).toHaveCount(handBeforeDraw + 1);
 
   await expect(page.getByRole('button', { name: 'Scopri', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Scopri', exact: true }).click();

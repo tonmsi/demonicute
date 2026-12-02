@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceTime, applyCommand, createGame, getView } from '../src/engine/index.js';
 import { CARD_DEFINITIONS } from '../src/content/catalog.js';
+import { REACTION_MS } from '../src/content/challenges.js';
 import { CSV_COLUMNS, parseArguments, replaySession, sessionText, simulateSession, summariesCsv, type SimulationReplay } from '../src/simulator/index.js';
 
 const cases = [
@@ -18,6 +19,7 @@ for (const [index, options] of cases.entries()) test(`simulator ${options.player
     assert.equal(run.metadata.codeVersion, 'demonicute-alpha-0.3.9');
   assert.equal(run.metadata.preset.id, 'challenge-fixtures');
   assert.equal(run.metadata.options.preset, 'challenge-fixtures');
+  assert.deepEqual(run.metadata.players.map(player => player.name), ['Bot A', 'Bot L', 'Bot T'].slice(0, options.players));
   assert.equal(run.summary.stopCategory, 'technical-turn-limit');
   assert.equal(run.summary.turns, 12);
   assert.equal(run.summary.challengesDeclared, 12);
@@ -43,7 +45,7 @@ test('timeout policy advances only legal optional windows to their exact virtual
   const timeSteps = run.steps.filter(step => step.type === 'time');
   assert.ok(timeSteps.length > 0);
   assert.equal(run.summary.reactionTimeouts, timeSteps.length);
-  assert.ok(run.summary.virtualDuration >= timeSteps.length * 10_000);
+  assert.ok(run.summary.virtualDuration >= timeSteps.length * REACTION_MS);
   assert.ok(run.commands.some(item => item.command.action.type === 'challengeCommit'));
   assert.ok(run.commands.some(item => item.command.action.type === 'challengeReady'));
   assert.ok(run.commands.every(item => item.command.action.type !== 'challengePass' && item.command.action.type !== 'challengeShift'));

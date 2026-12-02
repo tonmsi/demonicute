@@ -402,9 +402,10 @@ test('Karma current text cancels only that activation and the whole blocked Pile
   clearHands(state);
   const magic = take(state, 'bob', 'author-magic-karma');
   const cardIds = ['author-demon-selkie', 'author-demon-bafometto'].map(id => {
-    const index = state.invocations.findIndex(card => card.definitionId === id);
+    const zone = state.limbo.some(card => card.definitionId === id) ? state.limbo : state.invocations;
+    const index = zone.findIndex(card => card.definitionId === id);
     assert.notEqual(index, -1);
-    const [card] = state.invocations.splice(index, 1);
+    const [card] = zone.splice(index, 1);
     state.players[0].piles[0].push(card);
     return card.instanceId;
   });

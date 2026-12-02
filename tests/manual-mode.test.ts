@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type { GameAction, PlayerSetup } from '../src/shared/game.js';
 import { applyCommand, createGame, getView, type GameState } from '../src/engine/index.js';
 import { CARD_DEFINITIONS } from '../src/content/catalog.js';
+import { AUTHOR_MANUAL_DEMON_IDS } from '../src/content/author-manual.js';
 import { AUTHOR_PROVISIONAL_BOSSES } from '../src/content/author-bosses.js';
 import { validateOptions } from '../src/server/room.js';
 
@@ -37,6 +38,8 @@ test('the manual laboratory exposes one source copy of every available card', ()
   assert.equal(state.limbo.length, 5);
   assert.ok(state.limbo.every(card => CARD_DEFINITIONS[card.definitionId].category === 'demon'));
   assert.equal(state.invocations.length, 57);
+  assert.deepEqual([...state.limbo, ...state.invocations].filter(card => CARD_DEFINITIONS[card.definitionId].category === 'demon').map(card => card.definitionId).sort(),
+    [...AUTHOR_MANUAL_DEMON_IDS].sort());
   assert.equal(state.players[0].gems.length, 1);
   assert.equal(1 + state.bossDrawPile.length, AUTHOR_PROVISIONAL_BOSSES.length);
   assert.ok([...state.supply, ...state.invocations, ...state.players[0].hand, ...state.limbo].every(card => !CARD_DEFINITIONS[card.definitionId].fixture));

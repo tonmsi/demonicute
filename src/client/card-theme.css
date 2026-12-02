@@ -1,0 +1,183 @@
+/* The interface borrows the author's lettering and soft ink frames.
+   Card faces and their source artwork retain their own presentation. */
+@font-face {
+  font-family: 'Demonicute';
+  src: url('/cards/branding/DemonicuteTypo-Regular.otf') format('opentype');
+  font-display: swap;
+  font-weight: 400;
+}
+
+:root {
+  --muted: #bcb1c0;
+  --line: #baa2cb38;
+  --accent: #dfbd82;
+  --panel: #25202e;
+  --green: #b8d69c;
+  --ink-frame: #9a80af;
+  --ink-soft: #b69bc02e;
+  --card-heading: #eddfbe;
+  color: #eee5dc;
+  background: #15121c;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 8% 0, #677b4220, transparent 40rem),
+    radial-gradient(ellipse at 95% 22rem, #79529320, transparent 44rem),
+    #15121c;
+}
+
+h1, h2, h3, .wordmark {
+  font-family: 'Demonicute', 'Trebuchet MS', sans-serif;
+  font-weight: 400;
+  color: var(--card-heading);
+  letter-spacing: .035em;
+}
+
+h1 { font-size: clamp(38px, 3.7vw, 56px); line-height: 1.18; letter-spacing: .01em; }
+.hero-copy h1 em { color: #b9d997; }
+.eyebrow { color: #c8d6a6; letter-spacing: 1.5px; }
+.topbar { border-bottom-color: #a58ab14a; }
+.brand:hover:not(:disabled) { background: transparent; }
+.alpha {
+  border-color: #b6cf8b70;
+  color: #c6dda6;
+  border-radius: 7px 10px 6px 9px;
+  background: #a4c6750b;
+}
+.profile-dot { background: #41334e; color: #e7d1f1; border: 1px solid #a98bb66b; }
+
+/* Two inset lines echo the drawn frames without placing decoration over text. */
+.panel, .dialog, .narrative, .action-panel, .effect-panel,
+.challenge-panel, .last-challenge, .challenge-policy, .history, .author-demon {
+  border: 1px solid var(--ink-frame);
+  border-radius: 17px 11px 19px 12px;
+  background: linear-gradient(145deg, #302739, #211c2a 80%);
+  box-shadow: inset 0 0 0 4px #211b29, inset 0 0 0 5px var(--ink-soft), 0 8px 24px #08060e38;
+}
+.panel, .dialog { border-color: #ad97b5a3; }
+.notice {
+  color: #c6bdc3;
+  background: #282532;
+  border-color: #8da77055;
+  border-radius: 11px 6px 12px 7px;
+  border-left: 3px solid #a6c282;
+}
+.notice b { color: #e7d7b7; }
+.feature-strip { border-color: #ac93ba40; }
+.feature-icon {
+  color: #c3dba4;
+  background: #93b27510;
+  border: 1px solid #a6be7d60;
+  border-radius: 13px 9px 15px 8px;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.feature:nth-child(2) .feature-icon { color: #d6b6ec; border-color: #b08bc26b; background: #a17bb413; }
+.feature:nth-child(3) .feature-icon { color: #ebcd85; border-color: #c6aa686b; background: #c6aa6810; }
+
+/* Interface controls only: illustrated cards remain unfiltered and unframed. */
+button:not(.card, .pile, .brand, .showcase, .payment-card, .demon-art-button, .original-card) {
+  border-radius: 10px 7px 12px 8px;
+}
+:where(button:not(.card, .pile, .brand, .showcase, .payment-card, .demon-art-button, .original-card, .quiet, .primary, .selected, [aria-pressed="true"])) {
+  background: #b097c00c;
+  border-color: #aa8fbc55;
+}
+:where(button:not(.card, .pile, .brand, .showcase, .payment-card, .demon-art-button, .original-card, .quiet, .primary, .selected, [aria-pressed="true"])):hover:not(:disabled) {
+  background: #a88ac027;
+  border-color: #c6a6d6;
+}
+button.primary {
+  color: #211b25;
+  background: #d9c18b;
+  border: 1px solid #f5dfa9;
+  box-shadow: inset 0 0 0 2px #80653545, 0 3px 0 #08060d80;
+}
+button.primary:hover:not(:disabled) { background: #eed8a4; }
+button.quiet:hover:not(:disabled) { color: #efe0c3; background: #ae8dc014; }
+button:focus-visible, input:focus-visible, select:focus-visible,
+.home-mode select:focus-visible, .pile:focus-visible {
+  outline: 2px solid #d0e5a8;
+  outline-offset: 4px;
+}
+input, select, .home-mode select {
+  background: #191620;
+  border-color: #a88db168;
+  border-radius: 9px 6px 11px 7px;
+  color: #efe5dc;
+  box-shadow: inset 0 2px 5px #07050d50;
+}
+.home-mode label, .field { color: #dfd2df; }
+.home-mode select { border-color: #a6c28299; }
+.room-item, .seat-row {
+  background: #17141e65;
+  border-color: #a18ab343;
+  border-radius: 11px 7px 13px 8px;
+}
+.room-code { color: #d4dfa7; }
+
+.table-surface {
+  border: 2px solid #87759c;
+  border-bottom: 5px solid #51425e;
+  border-radius: 29px 20px 32px 23px;
+  background:
+    radial-gradient(ellipse at 48% 35%, #57644426, transparent 68%),
+    linear-gradient(155deg, #282332, #1c1925 75%);
+  box-shadow: inset 0 0 65px #08061055, 0 5px 0 #0e0b15, 0 18px 35px #08061050;
+}
+.table-surface::before {
+  border: 1px solid #b8a0c449;
+  border-radius: 20px 14px 24px 16px;
+  box-shadow: none;
+}
+.player-station {
+  background: #15121e99;
+  border-color: #9b83ad50;
+  border-radius: 13px 8px 15px 9px;
+}
+.player-station.active {
+  border-color: #bdd998;
+  box-shadow: inset 0 0 0 2px #a6c28222, 0 0 18px #a6c28212;
+}
+.player-header { color: #dfd4e0; }
+.turn-chip {
+  border-color: #b8d18e99;
+  background: #9ab67a14;
+  color: #d5e6b7;
+  border-radius: 10px 7px 12px 8px;
+}
+.zone-label { color: #cbd6ac; letter-spacing: 1.5px; }
+.pile { border-color: #ac94bc66; background: #baa0ce05; }
+.pile.has-card { border-color: #b097bd8c; }
+.narrative { border-color: #b7a16f; background: linear-gradient(145deg, #34302e, #24202b); }
+.narrative .eyebrow { color: #d8c38d; }
+.narrative-text { color: #eee0c4; }
+.presentation { color: #c4b297; }
+.effect-panel { border-color: #b893cb; }
+.action-panel h3, .effect-panel h3, .challenge-panel h3 { line-height: 1.3; }
+.disabled-reason, .hand-hidden, .decks, .game-actions { color: #b6a9bd; }
+.hand-label { color: #c3b7ce; }
+.history summary { color: #d4c2df; }
+.history ol { color: #bfb0c5; }
+.dialog { background: linear-gradient(145deg, #302739, #211c2a); }
+.original-card { border-color: #a88cbb65; border-radius: 13px 8px 15px 9px; background: #292231; }
+.author-demon { border-top-width: 3px; }
+.toast { background: #372b40; border-color: #b79ac8; color: #eee1ec; }
+.footer { color: #a69aad; }
+
+@media (max-width: 620px) {
+  h1 { font-size: clamp(36px, 9.5vw, 52px); }
+  .hero-art { transform: scale(.72); }
+  .feature-icon { width: 32px; height: 32px; font-size: 18px; }
+  .table-surface { border-radius: 20px 13px 23px 16px; }
+}
+
+@media (max-width: 400px) {
+  .brand-logo-crop { width: 190px; margin-left: 0; }
+  .topbar { gap: 10px; }
+  .topnav { gap: 4px; }
+}

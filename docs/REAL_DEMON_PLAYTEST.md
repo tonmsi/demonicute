@@ -1,5 +1,7 @@
 # Demoni reali nel gioco — 0.3.7, 15 settembre 2026
 
+Aggiornamento del 1 dicembre 2026. Le modalità pubbliche usano una copia per identità nel mazzo Evocazioni. La composizione tecnica descritta più sotto documenta il playtest del 15 settembre.
+
 > Aggiornamento prevalente 0.3.9, 19 settembre 2026: il mazzo contiene tutte le 60 identità del workbook sostitutivo; 19 effetti sono automatizzati e 41 restano neutrali. ANEMOS usa la conferma successiva `Un magista a tua scelta scarta una carta.` Costi, stelle e timing della tabella storica sotto non sono più correnti. Vedi [ciclo effetti](DEMON_EFFECT_IMPLEMENTATION_2026-09-19.md).
 
 Il mazzo `author-playtest` contiene **12 Demoni** della lista autore, **46 Risorse originali** e **2 carte Fato**, senza carte fixture. Le altre **47 identità** restano consultabili nel catalogo con testi, costi, note e fonti; non sono distribuite finché i rispettivi effetti non sono implementati e verificati. Non è una selezione casuale o il raggiungimento del precedente obiettivo del 30%.

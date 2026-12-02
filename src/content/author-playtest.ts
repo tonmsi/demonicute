@@ -107,7 +107,7 @@ export const AUTHOR_PLAYTEST_CARD_DEFINITIONS: Readonly<Record<string, CardDefin
 /** Playtest conventions, explicitly separate from printed author card rules. */
 export const AUTHOR_PLAYTEST_POLICY = [
   'Carte autore: tutte le 60 identità Demone del workbook corrente sono estraibili dal Limbo; 60 effetti sono automatizzati.',
-  'Mazzo Tributo: 73 carte corrispondenti alle 73 righe del foglio rifornimenti; le copie identiche sono conservate. Restano tecniche le 16 copie per identità Demone, una copia per Fato e il Limbo da 5.',
+  'Mazzo Tributo: 73 carte corrispondenti alle 73 righe del foglio rifornimenti. Il mazzo Evocazioni contiene una copia per identità Demone e una per Fato. Il Limbo iniziale contiene 5 carte.',
   'Le Magie A si giocano dalla mano spendendo 1 azione e vengono scartate; Abracadabra e Psicacogia sono trattate come A per conferma esplicita dell’autore. Le Magie P si usano soltanto nella finestra descritta e vengono scartate.',
   'Il Limbo iniziale contiene soltanto Demoni; le due carte Fato vengono rimescolate nel mazzo Evocazioni dopo la preparazione del Limbo. Quantità e procedura sono convenzioni tecniche.',
   'Configurazione di prova: 2 azioni per turno, 4 postazioni, pile da massimo 3, mano iniziale da 5 e limite mano 6.',
@@ -138,7 +138,7 @@ export const AUTHOR_PLAYTEST_BLOCKERS = [
   'Sono disponibili soltanto le due carte Fato consegnate il 15 settembre; quantità, grafica e regole generali del mazzo Fato restano da confermare.',
 ];
 export const TOM_NO_ARTIFACTS_POLICY = [
-  `${TOM_NO_ARTIFACTS_DEMON_IDS.length} identità Demone e ${TOM_NO_ARTIFACTS_SUPPLY_IDS.length} Tributi. Il mazzo esclude Vodnik, Mazmurello, Leprechaun, Imp, Lenghelo e tutti i Manufatti.`,
+  `${TOM_NO_ARTIFACTS_DEMON_IDS.length} identità Demone in copia unica e ${TOM_NO_ARTIFACTS_SUPPLY_IDS.length} Tributi. Il mazzo esclude Vodnik, Mazmurello, Leprechaun, Imp, Lenghelo e tutti i Manufatti.`,
   ...AUTHOR_PLAYTEST_POLICY.filter(rule => !/^(Carte autore:|Mazzo Tributo:|Vodnik,|I Manufatti)/.test(rule)),
 ];
 export const TOM_NO_ARTIFACTS_BLOCKERS = AUTHOR_PLAYTEST_BLOCKERS.filter(rule => !rule.startsWith('Tutti i 12 Manufatti'));

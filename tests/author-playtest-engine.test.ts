@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { CardInstance, Command, Difficulty, GameAction, PlayerSetup } from '../src/shared/game.js';
 import { advanceTime, applyCommand, countPlayerStars, createGame, getView, PLAYER_ELEMENT_ORDER, stopGame, type GameState } from '../src/engine/index.js';
 import { CARD_DEFINITIONS, PRESET } from '../src/content/catalog.js';
-import { AUTHOR_FATE_IDS, AUTHOR_PLAYTEST_DEMON_IDS, AUTHOR_PLAYTEST_SUPPLY_IDS } from '../src/content/author-playtest.js';
+import { AUTHOR_FATE_IDS, AUTHOR_PLAYTEST_DEMON_IDS, AUTHOR_PLAYTEST_SUPPLY_IDS, FORCED_ENTRY_DEMON_IDS } from '../src/content/author-playtest.js';
 import { AUTHOR_PROVISIONAL_BOSSES } from '../src/content/author-bosses.js';
 import { findPayment, resourceValue, validatePayment } from '../src/engine/payments.js';
 import { AUTHOR_RESOURCE_ROWS } from '../src/content/author-resources.js';
@@ -49,6 +49,7 @@ test('tom no manufatti filters both decks while retaining author challenge rules
   assert.equal(tributeIds(state).length, 61);
   assert.deepEqual(tributeIds(state), tributeIds(base).filter(id => CARD_DEFINITIONS[id].category !== 'artifact'));
   assert.deepEqual(invocationIds(state), invocationIds(base).filter(id => !excluded.includes(id)));
+  assert.equal(new Set(invocationIds(state)).size, invocationIds(state).length);
   assert.deepEqual(state.capabilities, base.capabilities);
   assert.equal(getView(state, state.currentPlayerId).boss?.revealed, false);
   assert.ok(getView(state, state.currentPlayerId).legalActions.some(action => action.type === 'challengeBoss'));
@@ -102,6 +103,8 @@ test('author playtest uses only whitelisted real cards and keeps fixture decks i
   assert.notDeepEqual(state.supply, setup(43).supply);
   assert.equal(AUTHOR_PLAYTEST_DEMON_IDS.length, 60);
   assert.equal(AUTHOR_FATE_IDS.length, 2);
+  assert.deepEqual([...state.limbo, ...state.invocations].map(card => card.definitionId).sort(),
+    [...AUTHOR_PLAYTEST_DEMON_IDS, ...AUTHOR_FATE_IDS].sort());
   assert.ok(state.limbo.every(card => AUTHOR_PLAYTEST_DEMON_IDS.includes(card.definitionId)));
   assert.ok(state.invocations.every(card => AUTHOR_PLAYTEST_DEMON_IDS.includes(card.definitionId) || AUTHOR_FATE_IDS.includes(card.definitionId as typeof AUTHOR_FATE_IDS[number])));
   assert.deepEqual(state.invocations.filter(card => AUTHOR_FATE_IDS.includes(card.definitionId as typeof AUTHOR_FATE_IDS[number])).map(card => card.definitionId).sort(), [...AUTHOR_FATE_IDS].sort());
@@ -537,10 +540,14 @@ test('Mammon offers one optional draw after any Magist plays a Magic', () => {
 
 test('Kraken offers one optional draw when a Magist takes one or more cards from discard', () => {
   let state = setup(623);
-  setPile(state, 0, ['selkie', 'kraken'], 'bob');
+  setPile(state, 0, ['medusa', 'kraken'], 'bob');
   const tribute = state.players[0].hand.pop()!;
   state.discard.push(tribute);
   resetHand(state, ['author-resource-68']);
+  expose(state, demon('selkie'));
+  const plainRefill = state.invocations.findIndex(card => AUTHOR_PLAYTEST_DEMON_IDS.includes(card.definitionId) && !FORCED_ENTRY_DEMON_IDS.includes(card.definitionId));
+  assert.notEqual(plainRefill, -1);
+  [state.invocations[0], state.invocations[plainRefill]] = [state.invocations[plainRefill], state.invocations[0]];
   state = summon(state, demon('selkie'));
   assert.equal(state.pendingEffect?.kind, 'kraken-draw');
   assert.equal(state.pendingEffect?.actorId, 'bob');
@@ -1186,13 +1193,13 @@ test('all bot levels resolve private author choices using the filtered view and 
 
 
 test('Kraken requires another Water Demon in its own pile; recovery elsewhere does not suffice', () => {
-  for (const companion of [null, 'ryuto', 'selkie']) {
+  for (const companion of [null, 'ryuto', 'medusa']) {
     let state = setup(701);
     resetHand(state, ['author-resource-68']);
     setPile(state, 0, companion ? [companion, 'kraken'] : ['kraken'], 'bob');
     setPile(state, 1, ['kappa'], 'bob');
     state = summon(state, demon('selkie'));
-    assert.equal(state.pendingEffect?.kind ?? null, companion === 'selkie' ? 'kraken-draw' : null);
+    assert.equal(state.pendingEffect?.kind ?? null, companion === 'medusa' ? 'kraken-draw' : null);
   }
 });
 
@@ -1383,10 +1390,10 @@ test('Vodnik revealed by a refill enters automatically, resolves its Water Artif
 test('all five forced-entry Demons offer every Slot even when every Pile is at capacity', () => {
   for (const name of ['vodnik', 'mazmurello', 'leprechaun', 'lenghelo', 'imp']) {
     let state = setup(901);
-    for (let slot = 0; slot < PRESET.slotsPerPlayer; slot++) setPile(state, slot, ['selkie', 'ryuto', 'puka']);
-    const index = state.invocations.findIndex(card => card.definitionId === demon(name));
-    assert.notEqual(index, -1);
-    [state.invocations[0], state.invocations[index]] = [state.invocations[index], state.invocations[0]];
+    const fullPiles = [['selkie', 'ryuto', 'puka'], ['kappa', 'medusa', 'kraken'], ['stolas', 'bafometto', 'kukegen'], ['nekomata', 'moloch', 'huli']];
+    fullPiles.forEach((pile, slot) => setPile(state, slot, pile));
+    const index = state.limbo.indexOf(expose(state, demon(name)));
+    [state.invocations[0], state.limbo[index]] = [state.limbo[index], state.invocations[0]];
     const before = inventory(state);
     const player = state.players[0];
     revealInvocationMutable(state, player, state.limbo.length, state.lastNow + 1, {

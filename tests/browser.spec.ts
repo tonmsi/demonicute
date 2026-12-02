@@ -1,5 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// Human-readable presentation deliberately takes longer than the original animation timings.
+test.describe.configure({ timeout: 120_000 });
+
 async function home(page: Page) {
   await page.goto('/');
   await expect(page.locator('[data-page="create"]')).toBeVisible();
@@ -123,7 +126,7 @@ test('due browser e un bot: mosse vere, zoom separato, sincronizzazione e refres
     await expect(page.locator('[data-action="end-turn"]')).toBeEnabled();
     await page.locator('[data-action="end-turn"]').click();
     // Bot is between the host and guest in the logical seat order.
-    await expect(guest.locator('[data-action="draw"]')).toBeEnabled({ timeout: 22000 });
+    await expect(guest.locator('[data-action="draw"]')).toBeEnabled({ timeout: 45000 });
     await guest.screenshot({ path: 'artifacts/browser/guest-perspective.png', fullPage: true });
     await expect(page.locator('.base-challenges')).toContainText('senza sfide');
     await expect(page.locator('[data-challenge-action="challengeBoss"]')).toHaveCount(0);

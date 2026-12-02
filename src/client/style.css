@@ -227,3 +227,39 @@
 .ale-catalog{margin:32px 0}
 .ale-catalog .gallery-grid{margin-bottom:28px}
 .ale-catalog .original-card img{object-fit:contain}
+
+/* Keep the table's landmarks still when cards enter or leave a station. */
+.player-station{position:relative}
+.player-header{height:48px;align-items:flex-start;line-height:1.4;margin-bottom:9px}
+.player-header>span:first-child{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.player-header>.star{flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opponent-artifact{height:94px;min-height:94px;margin:0 0 8px;padding:5px 8px;border:1px dashed var(--line);border-radius:7px;justify-content:space-between;min-width:0}
+.opponent-artifact-copy{min-width:0;text-align:left}
+.opponent-artifact-copy>.hint{display:block;margin:0;font-size:9px}
+.opponent-artifact-copy>strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px;line-height:1.4;font-weight:500}
+.opponent-artifact>.card{width:56px;min-width:56px;height:80px;min-height:0;padding:2px;gap:0;flex-shrink:0}
+.opponent-artifact>.card>.card-artwork{height:100%;aspect-ratio:auto}
+.opponent-artifact>.card>:not(.card-artwork){display:none}
+.opponent-pile-button{height:154px;min-height:154px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.opponent-pile-button>.card-artwork{height:86px;min-height:0;flex-shrink:0;aspect-ratio:auto;margin:0 auto}
+.opponent-pile-button>.card-artwork>img{height:100%;object-fit:contain}
+.own-station .own-pile-button,.own-station .artifact-slot{height:320px;min-height:320px}
+.own-station .own-pile-button{overflow:hidden}
+.own-pile-card .card-artwork{max-height:150px}
+.own-pile-card .card-artwork>img{max-height:150px;object-fit:contain}
+.artifact-slot.has-artifact{justify-content:center}
+.artifact-slot.has-artifact>.card{min-height:0}
+.artifact-slot.has-artifact>.card>.card-artwork{max-height:150px}
+.artifact-slot.has-artifact>.card>.card-artwork>img{max-height:150px;object-fit:contain}
+.player-station>.move-value-delta,.player-station>.move-priority-label{position:absolute;top:35px;left:10px;right:10px;margin:0;padding:2px 5px;font-size:9px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+@media(max-width:760px){
+  .own-station .artifact-slot{height:112px;min-height:112px;flex-direction:row;gap:12px;padding:6px}
+  .artifact-slot.has-artifact>.card{width:68px;height:98px;min-height:0;gap:0;padding:2px;flex-shrink:0}
+  .artifact-slot.has-artifact>.card>.card-artwork{height:100%;aspect-ratio:auto}
+  .artifact-slot.has-artifact>.card>:not(.card-artwork){display:none}
+  .artifact-slot.has-artifact>.small{width:auto;max-width:145px}
+}
+@media(max-width:620px){
+  .own-station .own-pile-button{height:272px;min-height:272px}
+  .own-pile-card .card-artwork,.own-pile-card .card-artwork>img{max-height:110px}
+}

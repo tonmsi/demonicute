@@ -3,9 +3,10 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ChallengeRecord, Command, Difficulty, GameEvent, GameView, PlayerSetup, PresetId } from '../shared/game.js';
+import { BOT_NAMES } from '../shared/game.js';
 import { advanceTime, applyCommand, createGame, getView, stopGame, type GameState } from '../engine/index.js';
 import { chooseAction } from '../bots/index.js';
-import { CARD_DEFINITIONS, CATALOG_VERSION, PRESET, RULES_VERSION } from '../content/catalog.js';
+import { CARD_DEFINITIONS, CATALOG_VERSION, PRESET, PUBLIC_DEMON_COPIES, RULES_VERSION } from '../content/catalog.js';
 import { CHALLENGE_BLOCKERS, CHALLENGE_POLICY } from '../content/challenges.js';
 import { AUTHOR_FATE_IDS, AUTHOR_PLAYTEST_BLOCKERS, AUTHOR_PLAYTEST_DEMON_IDS, AUTHOR_PLAYTEST_POLICY } from '../content/author-playtest.js';
 import { AUTHOR_PROVISIONAL_BOSSES } from '../content/author-bosses.js';
@@ -52,8 +53,8 @@ export interface SessionSummary {
   reactionTimeouts: number; peakPendingChoices: number; maxTransitionEvents: number; peakAuditedEffects: number;
   challengeRecords: ChallengeRecord[];
 }
-type SimulationPreset = Omit<typeof PRESET, 'id' | 'label' | 'notes' | 'paymentPolicy' | 'exhaustionPolicy' | 'officialCardCount'> & {
-  id: PresetId; label: string; notes: readonly string[]; paymentPolicy: string; exhaustionPolicy: string; officialCardCount: number;
+type SimulationPreset = Omit<typeof PRESET, 'id' | 'label' | 'notes' | 'paymentPolicy' | 'exhaustionPolicy' | 'officialCardCount' | 'demonCopiesPerDefinition'> & {
+  id: PresetId; label: string; notes: readonly string[]; paymentPolicy: string; exhaustionPolicy: string; officialCardCount: number; demonCopiesPerDefinition: number;
   authorSubset?: { demons: number; elementResources: number; magics: number; automatedMagics: number; artifacts: number; fates: number; starshifters: number; provisionalBosses: number; fullyActiveDefinitions: number; partiallyActiveDefinitions: number; partialReason: string };
 };
 export interface SimulationReplay {
@@ -71,7 +72,7 @@ function presetConfiguration(id: PresetId): SimulationPreset {
     const automatedArtifacts = AUTHOR_TRIBUTE_CARDS.filter(card => card.category === 'artifact' && card.tribute?.automated).length;
     const fullyActiveDefinitions = 60 + AUTHOR_TRIBUTE_SUMMARY.elements + AUTHOR_TRIBUTE_SUMMARY.starshifters + AUTHOR_FATE_IDS.length + AUTHOR_MAGIC_IMPLEMENTED_IDS.length + automatedArtifacts;
     return {
-      ...PRESET, id, label: 'Demoni autore · playtest con policy tecniche', officialCardCount: fullyActiveDefinitions,
+      ...PRESET, id, label: 'Demoni autore · playtest con policy tecniche', officialCardCount: fullyActiveDefinitions, demonCopiesPerDefinition: PUBLIC_DEMON_COPIES,
       authorSubset: { demons: AUTHOR_PLAYTEST_DEMON_IDS.length, elementResources: AUTHOR_TRIBUTE_SUMMARY.elements, magics: AUTHOR_MAGIC_IDS.length, automatedMagics: AUTHOR_MAGIC_IMPLEMENTED_IDS.length, artifacts: AUTHOR_ARTIFACT_IDS.length, fates: AUTHOR_FATE_IDS.length, starshifters: AUTHOR_TRIBUTE_SUMMARY.starshifters, provisionalBosses: AUTHOR_PROVISIONAL_BOSSES.length, fullyActiveDefinitions, partiallyActiveDefinitions: 0 + (AUTHOR_TRIBUTE_SUMMARY.artifacts - automatedArtifacts) + AUTHOR_PROVISIONAL_BOSSES.length + (AUTHOR_MAGIC_IDS.length - AUTHOR_MAGIC_IMPLEMENTED_IDS.length), partialReason: 'Spostastelle attivo nei duelli e nella rotazione; 60 effetti Demone, 10 Magie e 7 Manufatti sono automatizzati; Richiamo magico usa l’effetto provvisorio del 24 settembre; 5 effetti Manufatto restano neutrali; i 20 Boss sono provvisori e privi di effetti e immagini.' },
       notes: [...AUTHOR_PLAYTEST_POLICY, ...AUTHOR_PLAYTEST_BLOCKERS], paymentPolicy: 'summed resource values at least equal to cost; elemental minimum required; excess has no change', exhaustionPolicy: 'finite supply; Nekomata explicitly shuffles herself into invocation deck',
     };
@@ -212,7 +213,7 @@ export function simulateSession(options: SimulationOptions): SimulationReplay {
   if (preset !== 'technical-fixtures' && preset !== 'challenge-fixtures' && preset !== 'author-playtest') throw new TypeError('Preset disponibili: author-playtest, technical-fixtures, challenge-fixtures.');
   const reactionPolicy = options.reactionPolicy ?? 'decide';
   if (reactionPolicy !== 'decide' && reactionPolicy !== 'timeout') throw new TypeError('reactions: decide oppure timeout.');
-  const players: PlayerSetup[] = Array.from({ length: options.players }, (_, index) => ({ id: `bot-${index + 1}`, name: `Bot ${index + 1}`, kind: 'bot', difficulty: options.difficulty }));
+  const players: PlayerSetup[] = BOT_NAMES.slice(0, options.players).map((name, index) => ({ id: `bot-${index + 1}`, name, kind: 'bot', difficulty: options.difficulty }));
   const engineOptions: SimulationReplay['metadata']['options'] = { maxTurns: options.maxTurns ?? PRESET.defaultMaxTurns, maxActions: options.maxActions ?? PRESET.defaultMaxActions, now: 0, preset };
   let state = createGame(players, options.seed, engineOptions);
   const limits = safetyConfiguration(preset, options, state.maxActions);
