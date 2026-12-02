@@ -12,6 +12,6 @@ export interface RoomView {
 }
 export interface RoomListing { roomId: string; code: string; name: string; capacity: number; occupied: number }
 export interface CreateOptions { name: string; capacity: number; isPrivate: boolean; bots: Difficulty[]; botsOnly?: boolean; paceMs?: number; maxTurns?: number; presetId?: PresetId }
-export type LobbyAction = { type: 'ready'; ready: boolean } | { type: 'addBot'; difficulty: Difficulty } | { type: 'removeBot'; id: string } | { type: 'removeSeat'; id: string } | { type: 'start' } | { type: 'stop' };
+export type LobbyAction = { type: 'ready'; ready: boolean } | { type: 'addBot'; difficulty: Difficulty; name?: string } | { type: 'removeBot'; id: string } | { type: 'removeSeat'; id: string } | { type: 'start' } | { type: 'stop' };
 export interface SessionProfile { publicId: string; nickname: string }
 export type GameMessage = Command;

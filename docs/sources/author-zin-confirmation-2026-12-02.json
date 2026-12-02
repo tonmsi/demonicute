@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-02",
+  "source": "Conferma esplicita autore nella conversazione",
+  "demon": "ZIN",
+  "confirmation": "Non deve tornare automaticamente ma solo se dovesse venir coperto da un altro demone.",
+  "application": "Resta nella Pila alla evocazione. Ritorna nel Limbo quando un altro Demone lo copre. Il recupero Elemento conserva il timing A del workbook; fonti storiche invariate."
+}

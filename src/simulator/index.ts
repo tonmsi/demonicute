@@ -64,6 +64,7 @@ export interface SimulationReplay {
     options: { maxTurns: number; maxActions: number; now: number; preset: PresetId };
     reactionPolicy: 'decide' | 'timeout'; privacy: string; virtualTimeUnit: string; safetyLimits: SafetyLimits;
   };
+  reviewNotes?: string[];
   commands: ReplayCommand[]; steps: ReplayStep[]; events: GameEvent[];
   challengeHistory: ChallengeRecord[]; finalStateHash: string; summary: SessionSummary;
 }
@@ -228,6 +229,7 @@ export function simulateSession(options: SimulationOptions): SimulationReplay {
     if (category === 'stalled' || category === 'safety' && pendingChoiceCount(state)) summary.problematicPendingChoices++;
     state = stopGame(state, now, safeReason);
   };
+  const reviewNotes: string[] = [];
   while (state.phase === 'playing') {
     if (steps.length >= limits.timelineSteps) { halt('safety', 'Audit tecnico: limite dei passi della timeline raggiunto.'); break; }
     const previous = state;
@@ -244,11 +246,25 @@ export function simulateSession(options: SimulationOptions): SimulationReplay {
       if (!view.legalActions.length) { halt('stalled', 'Scelta obbligatoria bloccata: nessun attore dispone di un comando legale.'); break; }
       let item: ReplayCommand;
       try {
-        const action = chooseAction(view, options.difficulty);
+        // Keep synthetic fixture coverage independent of the named public profiles.
+        const decisionView = preset === 'author-playtest' ? view : {
+          ...view, players: view.players.map(player => player.id === actorId ? { ...player, name: 'Bot fixture' } : player),
+        };
+        const action = chooseAction(decisionView, options.difficulty);
         item = { actorId, command: { id: `simulation-${commands.length + 1}`, expectedVersion: state.version, action }, now: state.lastNow + 1 };
       } catch (error) { halt('error', `Errore bot: ${error instanceof Error ? error.message : 'sconosciuto'}`); break; }
       const result = applyCommand(state, actorId, item.command, item.now);
       if (!result.ok || result.duplicate) { halt('error', `Comando bot rifiutato: ${result.error ?? 'duplicato'}`, item); break; }
+      const action = item.command.action;
+      const self = view.players.find(player => player.id === actorId);
+      if (self && action.type === 'resolveDemonCard' && view.pendingEffect?.kind === 'artifact-unto-target' &&
+        self.piles.some(pile => pile.some(card => card.instanceId === action.cardId))) {
+        reviewNotes.push(`Turno ${state.turnNumber}: ${self.name} ha usato L�unto sulla propria Pila.`);
+      }
+      if (self && action.type === 'summon' && self.piles[action.slot].length) {
+        const after = getView(result.state, actorId).players.find(player => player.id === actorId);
+        if (after && after.stars < self.stars) reviewNotes.push(`Turno ${state.turnNumber}: ${self.name} ha impilato e perso ${self.stars - after.stars} stelle immediate (controllare l�effetto).`);
+      }
       measureCommand(summary, view, item);
       commands.push(item);
       steps.push({ type: 'command', ...item });
@@ -258,6 +274,17 @@ export function simulateSession(options: SimulationOptions): SimulationReplay {
     if (safety && state.phase === 'playing') { halt('safety', safety); break; }
   }
   finalizeSummary(summary, state, steps);
+  for (const challenge of state.challengeHistory) {
+    const name = players.find(player => player.id === challenge.attackerId)?.name ?? challenge.attackerId;
+    if (challenge.kind === 'duel' && challenge.result?.outcome === 'attacker-wins' && !challenge.result.gemTransfers.length) {
+      reviewNotes.push(`${challenge.id}: ${name} ha vinto un duello senza ottenere Gemme.`);
+    }
+    const attack = challenge.counts.find(count => count.playerId === challenge.attackerId)?.after;
+    const defense = challenge.bossCount?.final ?? challenge.counts.find(count => count.playerId === challenge.defenderId)?.after;
+    if (challenge.result?.outcome === 'defender-wins' && attack !== undefined && defense !== undefined && defense - attack >= 3) {
+      reviewNotes.push(`${challenge.id}: ${name} ha dichiarato una sfida persa ${attack}�${defense} (verificare le reazioni).`);
+    }
+  }
   return {
     metadata: {
       formatVersion: 2, codeVersion: CODE_VERSION, rulesVersion: RULES_VERSION, catalogVersion: CATALOG_VERSION,
@@ -266,7 +293,7 @@ export function simulateSession(options: SimulationOptions): SimulationReplay {
       virtualTimeUnit: 'Millisecondi virtuali: +1 per comando; timeout facoltativi avanzano esattamente alla scadenza. Nessuna attesa reale.',
       safetyLimits: limits,
     },
-    commands, steps, events: state.events, challengeHistory: state.challengeHistory, finalStateHash: stateHash(state), summary,
+    reviewNotes, commands, steps, events: state.events, challengeHistory: state.challengeHistory, finalStateHash: stateHash(state), summary,
   };
 }
 
@@ -404,6 +431,7 @@ async function main(): Promise<void> {
   const summaries: SessionSummary[] = [];
   const computeStarted = performance.now();
   let computeMs = 0;
+  const reviews: string[] = [];
   for (let index = 0; index < sessions; index++) {
     const sessionStarted = performance.now();
     const replay = simulateSession({ ...options, seed: (options.seed + index) >>> 0 });
@@ -412,7 +440,10 @@ async function main(): Promise<void> {
     summaries.push(replay.summary);
     const name = `session-${String(index + 1).padStart(4, '0')}`;
     await writeFile(resolve(out, `${name}.replay.json`), JSON.stringify(replay, null, 2) + '\n', 'utf8');
-    await writeFile(resolve(out, `${name}.txt`), sessionText(replay.summary), 'utf8');
+    const review = replay.reviewNotes ?? [];
+    const reviewText = review.length ? review.map(note => `- ${note}`).join('\n') : 'Nessun caso rilevato dai controlli automatici.';
+    reviews.push(...review.map(note => `Seed ${replay.metadata.seed}: ${note}`));
+    await writeFile(resolve(out, `${name}.txt`), `${sessionText(replay.summary)}\n\nMosse da rivedere\n${reviewText}\n`, 'utf8');
   }
   const peakMetrics = ['peakPendingChoices', 'maxTransitionEvents', 'peakAuditedEffects'];
   const numericTotals = Object.fromEntries(CSV_COLUMNS.filter(key => typeof summaries[0]?.[key] === 'number' && !['seed', 'participants'].includes(key)).map(key => [key, peakMetrics.includes(key) ? Math.max(...summaries.map(summary => summary[key] as number)) : summaries.reduce((sum, summary) => sum + (summary[key] as number), 0)]));
@@ -433,12 +464,12 @@ async function main(): Promise<void> {
     `Vittorie a cinque Gemme: ${summaries.filter(summary => summary.winner).length}. Gli esiti delle singole sfide restano analizzati separatamente.`,
     options.preset === 'author-playtest' ? `Demoni autore nel mazzo: ${AUTHOR_PLAYTEST_DEMON_IDS.length}/60 identità; 60 effetti automatizzati, nessuna fixture nei mazzi. Quantità e policy di setup sono tecniche.` : 'Carte ufficiali: 0; denominatore ufficiale sconosciuto. Le fixture non contano nella copertura.',
     'Seed e replay completi sono debug locale riservato; non condividere durante partite online.',
-    '', ...summaries.map(sessionText),
+    '', `Mosse da rivedere: ${reviews.length} (indizi, non errori di gioco).`, ...reviews, '', ...summaries.map(sessionText),
   ].join('\n');
   await writeFile(resolve(out, 'batch.json'), JSON.stringify(batch, null, 2) + '\n', 'utf8');
   await writeFile(resolve(out, 'batch.csv'), summariesCsv(summaries), 'utf8');
   await writeFile(resolve(out, 'batch.txt'), report, 'utf8');
-  console.log(`${batch.totals.sessions} sessioni · ${batch.totals.turns} turni · ${batch.totals.acceptedCommands} comandi · ${batch.totals.challengesDeclared} sfide · ${batch.totals.errors} errori · ${summaries.filter(summary => summary.winner).length} vittorie a cinque Gemme.\nReport e replay riservati: ${out}\nCalcolo: ${computeMs.toFixed(2)} ms; il tempo online non è misurato.`);
+  console.log(`${batch.totals.sessions} sessioni · ${batch.totals.turns} turni · ${batch.totals.acceptedCommands} comandi · ${batch.totals.challengesDeclared} sfide · ${batch.totals.errors} errori · ${summaries.filter(summary => summary.winner).length} vittorie a cinque Gemme.\nMosse da rivedere: ${reviews.length}.\nReport e replay riservati: ${out}\nCalcolo: ${computeMs.toFixed(2)} ms; il tempo online non è misurato.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

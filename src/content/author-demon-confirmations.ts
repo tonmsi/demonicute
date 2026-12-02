@@ -21,6 +21,8 @@ export const CURRENT_AUTHOR_DEMONS: readonly AuthorDemon[] = Object.freeze(AUTHO
   if (confirmed.name === 'AMY') confirmed.effectRaw += ' Il bonus dura finche Amy resta nella Cerchia e non viene coperta da un’altra carta nella Pila.';
   if (confirmed.name === 'KOTOBUKI') confirmed.effectRaw = confirmed.effectRaw.replace(/DEUS/gi, 'Boss');
   if (confirmed.name === 'BELLETH') confirmed.name = 'BELETH';
+  // Author correction, 2026-12-02; the original workbook row stays intact.
+  if (confirmed.name === 'ZIN') confirmed.conditionRaw = 'Se viene coperto da un altro Demone, ZIN torna nel Limbo.';
   if (confirmed.name === 'KRAKEN') confirmed.effectRaw = 'Ogni volta che viene attivato un effetto che fa prendere almeno una carta dagli scarti, puoi pescare una carta (fino al limite di carte in mano).';
   return Object.freeze(confirmed);
 }));

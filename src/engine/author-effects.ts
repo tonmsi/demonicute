@@ -188,7 +188,7 @@ function nextStellaOfferMutable(state: GameState, effect: PendingAuthorEffect, n
     const magic = actor && stellaCard(actor);
     if (!actor || !magic) continue;
     state.pendingEffect = { ...effect, actorId, sourceCardId: magic.instanceId, sourceDefinitionId: magic.definitionId, kind: 'magic-stella-offer' };
-    tools.event(state, 'magicReactionPrompt', `Stoppastella: ${actor.name} puÃ² annullare lo Spostastelle.`, now, actor.id);
+    tools.event(state, 'magicReactionPrompt', `Stoppastella: ${actor.name} può annullare lo Spostastelle.`, now, actor.id);
     return;
   }
   const continuation = effect.starshifterContinuation!;
@@ -236,6 +236,15 @@ function resumeKarmaContinuationMutable(state: GameState, continuation: NonNulla
     queueEffect(state, { actorId: owner.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'ora-replace', targetCardId: continuation.revealedId, targetIndex: continuation.targetIndex });
   }
 }
+function karmaExplanation(state: GameState, effect: PendingAuthorEffect): string {
+  const owner = state.players.find(player => player.id === effect.targetPlayerId)!;
+  const card = owner.piles.flat().find(card => card.instanceId === effect.targetCardId);
+  const name = card ? CARD_DEFINITIONS[card.definitionId].name : 'il Demone';
+  const target = `${name} di ${owner.name}`;
+  return effect.karmaContinuation?.kind === 'sibilla'
+    ? `annulla il cambio della carta appena pescata con ${target} e blocca ${name} fino a fine turno. La pescata normale resta valida.`
+    : `annulla questa attivazione dell'effetto di ${target} e blocca ${name} fino a fine turno.`;
+}
 function nextKarmaOfferMutable(state: GameState, effect: PendingAuthorEffect, now: number, tools: EffectTools): void {
   while (effect.reactionQueue?.length) {
     const actorId = effect.reactionQueue.shift()!;
@@ -243,7 +252,7 @@ function nextKarmaOfferMutable(state: GameState, effect: PendingAuthorEffect, no
     const magic = actor && karmaCard(actor);
     if (!actor || !magic) continue;
     state.pendingEffect = { ...effect, actorId, sourceCardId: magic.instanceId, sourceDefinitionId: magic.definitionId, kind: 'magic-karma-offer' };
-    tools.event(state, 'magicReactionPrompt', `Karma istantaneo: ${actor.name} puÃ² prevenire lâ€™effetto e bloccare il Demone.`, now, actor.id);
+    tools.event(state, 'magicReactionPrompt', `Karma istantaneo: ${actor.name} puo reagire. Se conferma, ${karmaExplanation(state, effect)}`, now, actorId);
     return;
   }
   const continuation = effect.karmaContinuation!;
@@ -262,7 +271,7 @@ function beginKarmaReactionMutable(state: GameState, owner: PlayerState, card: C
   const magic = karmaCard(state.players.find(player => player.id === actorId)!)!;
   const pending: PendingAuthorEffect = { actorId, sourceCardId: magic.instanceId, sourceDefinitionId: magic.definitionId, kind: 'magic-karma-offer', targetCardId: card.instanceId, targetPlayerId: owner.id, reactionQueue, karmaContinuation: continuation };
   queueEffect(state, pending);
-  tools.event(state, 'magicReactionPrompt', `Karma istantaneo: ${state.players.find(player => player.id === actorId)!.name} puÃ² prevenire lâ€™effetto e bloccare il Demone.`, now, actorId);
+    tools.event(state, 'magicReactionPrompt', `Karma istantaneo: ${state.players.find(player => player.id === actorId)!.name} puo reagire. Se conferma, ${karmaExplanation(state, pending)}`, now, actorId);
   return true;
 }
 export function beginKarmaForActionMutable(state: GameState, owner: PlayerState, card: CardInstance, now: number, tools: EffectTools, effectOverride?: CardDefinition['effect']): boolean {
@@ -284,13 +293,13 @@ function nextPranayamaOfferMutable(state: GameState, effect: PendingAuthorEffect
     const card = actor ? pranayamaCard(actor) : undefined;
     if (!actor || !card) continue;
     state.pendingEffect = { ...effect, actorId, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'magic-pranayama-offer' };
-    tools.event(state, 'magicReactionPrompt', `Pranayama: ${actor.name} puÃ² sostituire la pescata scegliendo fra le prime due carte.`, now, actor.id);
+    tools.event(state, 'magicReactionPrompt', `Pranayama: ${actor.name} può sostituire la pescata scegliendo fra le prime due carte.`, now, actor.id);
     return;
   }
   const drawer = state.players.find(player => player.id === effect.targetPlayerId)!;
   state.pendingEffect = null;
   const drawn = tools.draw(state, drawer);
-  tools.event(state, 'draw', drawn ? `${drawer.name} pesca una risorsa.` : `${drawer.name} non puÃ² pescare.`, now, drawer.id);
+  tools.event(state, 'draw', drawn ? `${drawer.name} pesca una risorsa.` : `${drawer.name} non può pescare.`, now, drawer.id);
 }
 export function beginPranayamaDrawMutable(state: GameState, drawer: PlayerState, now: number, tools: EffectTools): boolean {
   if (state.supply.length < 2) return false;
@@ -348,11 +357,11 @@ function beginFateMutable(state: GameState, player: PlayerState, card: CardInsta
   state.discard.push(card);
   const hasChoice = kind === 'fate-good-samaritan' ? goodSamaritanActions(state, player).length > 0 : holyInquisitionActions(player).length > 0;
   if (!hasChoice) {
-    tools.event(state, 'fateResolved', `${CARD_DEFINITIONS[card.definitionId].name}: nessun bersaglio disponibile; lâ€™Imprevisto non produce altri effetti.`, now, player.id);
+    tools.event(state, 'fateResolved', `${CARD_DEFINITIONS[card.definitionId].name}: nessun bersaglio disponibile; l’Imprevisto non produce altri effetti.`, now, player.id);
     return false;
   }
   queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind, targetIndex: index });
-  tools.event(state, 'fatePrompt', `${CARD_DEFINITIONS[card.definitionId].name}: completa la scelta dellâ€™Imprevisto.`, now, player.id);
+  tools.event(state, 'fatePrompt', `${CARD_DEFINITIONS[card.definitionId].name}: completa la scelta dell’Imprevisto.`, now, player.id);
   return true;
 }
 export function activateRevealedFateMutable(state: GameState, player: PlayerState, card: CardInstance, now: number, tools: EffectTools): void {
@@ -422,6 +431,7 @@ export function canActivateAuthorAction(state: GameState, player: PlayerState, c
     const pile = player.piles.find(candidate => candidate.at(-1)?.instanceId === card.instanceId);
     return Boolean(pile && pile.length > 1 && state.players.some(target => target.id !== player.id && target.hand.length > 0));
   }
+  if (effect === 'author-zin') return state.discard.some(candidate => searchMatches(candidate, 'element'));
   if (effect === 'author-bunjip') return state.players.some(owner => owner.piles.some(pile => pile.at(-1) && pile.at(-1)!.instanceId !== card.instanceId));
   if (effect === 'author-samael') return state.players.flatMap(owner => owner.piles).filter(pile => pile.at(-1)).some((pile, i, all) => all.some((other, j) => i !== j && CARD_DEFINITIONS[pile.at(-1)!.definitionId].element === CARD_DEFINITIONS[other.at(-1)!.definitionId].element));
   if (effect === 'author-lucifero') { const pile=player.piles.find(pile=>pile.at(-1)?.instanceId===card.instanceId); return Boolean(pile && pile.length>1 && state.players.some(owner=>owner.piles.some(p=>p.at(-1)&&CARD_DEFINITIONS[p.at(-1)!.definitionId].timing==='E'))); }
@@ -478,7 +488,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
   };
   if (['el-coco-choice', 'jinn-choice', 'belfagor-offer', 'akerbeltz-rotate', 'behemoth-rotate'].includes(effect.kind)) return {
     actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-    prompt: effect.kind === 'el-coco-choice' ? 'Scegli: scarta una carta per tenere El Coco nella Cerchia, oppure rimettilo nel Limbo.' : effect.kind === 'jinn-choice' ? 'Scegli: recuperare uno Spostastelle dagli scarti oppure pescare 2 Tributi.' : effect.kind === 'akerbeltz-rotate' ? 'Vuoi scoprire il Boss e ruotarlo di 2 posizioni in senso orario?' : effect.kind === 'behemoth-rotate' ? 'Vuoi ruotare il Boss coperto di 1 posizione prima della sfida?' : 'Vuoi bloccare il Demone appena entrato e annullarne l?effetto Entrata? Belfagor verr? bloccato.', options: [],
+    prompt: effect.kind === 'el-coco-choice' ? 'Scegli: scarta una carta per tenere El Coco nella Cerchia, oppure rimettilo nel Limbo.' : effect.kind === 'jinn-choice' ? 'Scegli: recuperare uno Spostastelle dagli scarti oppure pescare 2 Tributi.' : effect.kind === 'akerbeltz-rotate' ? 'Vuoi scoprire il Boss e ruotarlo di 2 posizioni in senso orario?' : effect.kind === 'behemoth-rotate' ? 'Vuoi ruotare il Boss coperto di 1 posizione prima della sfida?' : 'Vuoi bloccare il Demone appena entrato e annullarne l’effetto Entrata? Belfagor verra bloccato.', options: [],
   };
   if (['krampus-limbo', 'leprechaun-artifact', 'bunjip-target', 'el-coco-discard', 'samael-first', 'samael-second', 'lucifero-cost', 'lucifero-entry', 'euridice-cost', 'euridice-active', 'euridice-limbo'].includes(effect.kind)) {
     let cards: CardInstance[] = [];
@@ -493,7 +503,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
     else if (effect.kind === 'lucifero-cost') cards = player.piles.find(pile => pile.at(-1)?.instanceId === effect.sourceCardId)?.slice(0, -1) ?? [];
     else if (effect.kind === 'lucifero-entry') cards = state.players.flatMap(owner => owner.piles.flatMap(pile => pile.at(-1) ? [pile.at(-1)!] : [])).filter(card => CARD_DEFINITIONS[card.definitionId].timing === 'E' && !card.blocked);
     else if (effect.kind === 'euridice-limbo') cards = state.limbo.filter(card => CARD_DEFINITIONS[card.definitionId].stars <= (effect.targetIndex ?? 0));
-    return { actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind, prompt: 'Completa la scelta richiesta dall?effetto.', options: cards.map(card => ({ definitionId: card.definitionId, count: 1, cardId: card.instanceId })) };
+    return { actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind, prompt: 'Completa la scelta richiesta dall’effetto.', options: cards.map(card => ({ definitionId: card.definitionId, count: 1, cardId: card.instanceId })) };
   }
   if (effect.kind === 'raktabija-save') return {
     actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
@@ -524,7 +534,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
   }
   if (effect.kind === 'mammon-draw' || effect.kind === 'kraken-draw' || effect.kind === 'banshee-draw' || effect.kind === 'leviatano-draw') return {
     actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-    prompt: effect.kind === 'mammon-draw' ? 'Ãˆ stata usata una Magia: vuoi pescare una carta?' : effect.kind === 'kraken-draw' ? 'Un Magista ha preso carte dagli scarti: vuoi pescare una carta?' : effect.kind === 'banshee-draw' ? 'Ãˆ stata rubata una carta dalla mano di un Magista: vuoi pescare una carta?' : 'Un Demone Ã¨ stato bloccato: vuoi pescare una carta?',
+    prompt: effect.kind === 'mammon-draw' ? 'È stata usata una Magia: vuoi pescare una carta?' : effect.kind === 'kraken-draw' ? 'Un Magista ha preso carte dagli scarti: vuoi pescare una carta?' : effect.kind === 'banshee-draw' ? 'È stata rubata una carta dalla mano di un Magista: vuoi pescare una carta?' : 'Un Demone è stato bloccato: vuoi pescare una carta?',
     options: [],
   };
   if (effect.kind === 'arpia-limbo') return {
@@ -536,7 +546,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
   if (effect.kind === 'belzebu-cost') {
     const pile = player.piles.find(candidate => candidate.at(-1)?.instanceId === effect.sourceCardId);
     return { actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-      prompt: 'Scegli un Demone sotto BelzebÃ¹ da liberare come costo.',
+      prompt: 'Scegli un Demone sotto Belzebù da liberare come costo.',
       options: (pile?.slice(0, -1) ?? []).map(card => ({ definitionId: card.definitionId, count: 1, cardId: card.instanceId })) };
   }
   if (effect.kind === 'belzebu-target' || effect.kind === 'lilith-target') return {
@@ -671,7 +681,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
     const target = state.discard.find(card => card.instanceId === effect.targetCardId);
     return {
       actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-      prompt: `Vuoi annullare lâ€™attivazione di ${target ? CARD_DEFINITIONS[target.definitionId].name : 'questo Spostastelle'}?`,
+      prompt: `Vuoi annullare l’attivazione di ${target ? CARD_DEFINITIONS[target.definitionId].name : 'questo Spostastelle'}?`,
       options: target ? [{ definitionId: target.definitionId, count: 1, cardId: target.instanceId }] : [],
     };
   }
@@ -679,7 +689,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
     const target = state.players.flatMap(player => player.piles.flat()).find(card => card.instanceId === effect.targetCardId);
     return {
       actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-      prompt: `Vuoi annullare l'attivazione dell'effetto di ${target ? CARD_DEFINITIONS[target.definitionId].name : 'questo Demone'} e bloccare quel Demone?`,
+      prompt: `Vuoi usare Karma istantaneo? Se confermi, ${karmaExplanation(state, effect)}`,
       options: target ? [{ definitionId: target.definitionId, count: 1, cardId: target.instanceId, targetPlayerId: effect.targetPlayerId }] : [],
     };
   }
@@ -689,7 +699,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
   };
   if (effect.kind === 'magic-pranayama-choose') return {
     actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-    prompt: 'Scegli una delle prime due carte da tenere. Lâ€™altra verrÃ  data al Magista che aveva scelto di pescare.',
+    prompt: 'Scegli una delle prime due carte da tenere. L’altra verrà data al Magista che aveva scelto di pescare.',
     options: state.supply.slice(0, 2).map(card => ({ definitionId: card.definitionId, count: 1, cardId: card.instanceId, targetPlayerId: effect.targetPlayerId })),
   };
   if (effect.kind === 'pazuzu-return') return {
@@ -699,7 +709,7 @@ export function pendingAuthorEffectView(state: GameState, viewerId: string): Pen
   };
   if (effect.kind === 'magic-abracadabra-give') return {
     actorId: effect.actorId, sourceCardId: effect.sourceCardId, sourceName: CARD_DEFINITIONS[effect.sourceDefinitionId].name, kind: effect.kind,
-    prompt: 'Scegli una carta della tua nuova mano da dare al Magista con cui lâ€™hai scambiata.',
+    prompt: 'Scegli una carta della tua nuova mano da dare al Magista con cui l’hai scambiata.',
     options: player.hand.map(card => ({ definitionId: card.definitionId, count: 1, cardId: card.instanceId, targetPlayerId: effect.targetCardId })),
   };
   if (effect.kind === 'fate-good-samaritan') return {
@@ -954,7 +964,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
     const target = state.players.find(candidate => candidate.id === action.targetId)!;
     if (effect.kind === 'belzebu-target') {
       state.pendingEffect = { ...effect, kind: 'belzebu-steal', targetPlayerId: target.id };
-      tools.event(state, 'actionEffectStep', `BelzebÃ¹: ${player.name} guarda privatamente la mano di ${target.name} e sceglie una carta.`, now, actorId);
+      tools.event(state, 'actionEffectStep', `Belzebù: ${player.name} guarda privatamente la mano di ${target.name} e sceglie una carta.`, now, actorId);
       return;
     }
     if (effect.kind === 'lilith-target') {
@@ -982,7 +992,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       for (let index = 0; index < count; index++) player.hand.push(target.hand.splice(Math.floor(tools.random(state) * target.hand.length), 1)[0]);
       if (count > 0) triggerBansheeAfterTheftMutable(state, player.id);
       const compensated = tools.draw(state, target);
-      tools.event(state, 'entryEffectResolved', `Ziz: ${player.name} prende ${count} carte casuali da ${target.name}; ${compensated ? 'il Magista pesca una carta.' : 'la pesca compensativa non Ã¨ possibile.'}`, now, actorId);
+      tools.event(state, 'entryEffectResolved', `Ziz: ${player.name} prende ${count} carte casuali da ${target.name}; ${compensated ? 'il Magista pesca una carta.' : 'la pesca compensativa non è possibile.'}`, now, actorId);
       finishEffect(state);
       return;
     }
@@ -1002,7 +1012,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       else { while (!state.pendingEffect || state.pendingEffect === effect) { if (state.limbo.length >= 5 || !state.invocations.length) break; state.pendingEffect = null; revealInvocationMutable(state, player, state.limbo.length, now, tools); if (state.pendingEffect) break; } if (!state.pendingEffect) finishEffect(state); }
       tools.event(state, 'entryEffectResolved', `Krampus: ${CARD_DEFINITIONS[chosen.definitionId].name} messo sotto Krampus.`, now, actorId); return;
     }
-    if (effect.kind === 'leprechaun-artifact') { const source = player.piles.flat().find(card => card.instanceId === effect.sourceCardId)!; source.copiedEffect = CARD_DEFINITIONS[target!.definitionId].effect; source.copiedEffectSourceId = target!.instanceId; source.copiedEffectPersistent = true; tools.event(state,'entryEffectResolved',`Leprechaun copia l?abilit? di ${CARD_DEFINITIONS[target!.definitionId].name}.`,now,actorId); finishEffect(state); return; }
+    if (effect.kind === 'leprechaun-artifact') { const source = player.piles.flat().find(card => card.instanceId === effect.sourceCardId)!; source.copiedEffect = CARD_DEFINITIONS[target!.definitionId].effect; source.copiedEffectSourceId = target!.instanceId; source.copiedEffectPersistent = true; tools.event(state,'entryEffectResolved',`Leprechaun copia l’abilita di ${CARD_DEFINITIONS[target!.definitionId].name}.`,now,actorId); finishEffect(state); return; }
     if (effect.kind === 'bunjip-target') {
       const sourceLoc = allPiles.find(item => item.pile.some(card => card.instanceId === effect.sourceCardId))!; const si=sourceLoc.pile.findIndex(card=>card.instanceId===effect.sourceCardId); const ti=targetLocation!.pile.findIndex(card=>card.instanceId===action.cardId);
       [sourceLoc.pile[si],targetLocation!.pile[ti]]=[targetLocation!.pile[ti],sourceLoc.pile[si]]; finishEffect(state);
@@ -1013,10 +1023,10 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
     if (effect.kind === 'samael-first') { state.pendingEffect={...effect,kind:'samael-second',targetCardId:action.cardId}; return; }
     if (effect.kind === 'samael-second') { const firstLoc=allPiles.find(item=>item.pile.some(card=>card.instanceId===effect.targetCardId))!; const fi=firstLoc.pile.findIndex(card=>card.instanceId===effect.targetCardId); const si=targetLocation!.pile.findIndex(card=>card.instanceId===action.cardId); [firstLoc.pile[fi],targetLocation!.pile[si]]=[targetLocation!.pile[si],firstLoc.pile[fi]]; const own=player.piles.find(pile=>pile.some(card=>card.instanceId===effect.sourceCardId)); own?.forEach(card=>blockDemonMutable(state,card,actorId)); tools.event(state,'actionEffectResolved','Samael scambia i due Demoni e blocca la propria Pila.',now,actorId); finishEffect(state); return; }
     if (effect.kind === 'lucifero-cost') { const loc=targetLocation!; loc.pile.splice(loc.pile.findIndex(card=>card.instanceId===action.cardId),1); state.invocations.push(target!); state.pendingEffect={...effect,kind:'lucifero-entry'}; return; }
-    if (effect.kind === 'lucifero-entry') { const sourceLoc=allPiles.find(item=>item.pile.some(card=>card.instanceId===effect.sourceCardId))!; const selectedDefinition=CARD_DEFINITIONS[target!.definitionId]; const named=selectedDefinition.description.toLocaleLowerCase('it').includes(selectedDefinition.name.toLocaleLowerCase('it')); if(named) applyAuthorEntryMutable(state,targetLocation!.owner,target!,targetLocation!.slot,now,tools); else applyAuthorEntryMutable(state,player,sourceLoc.pile.find(card=>card.instanceId===effect.sourceCardId)!,sourceLoc.slot,now,tools,selectedDefinition.effect); tools.event(state,'actionEffectResolved',`Lucifero usa l?abilit? Entrata di ${selectedDefinition.name}.`,now,actorId); if(!state.pendingEffect) finishEffect(state); return; }
+    if (effect.kind === 'lucifero-entry') { const sourceLoc=allPiles.find(item=>item.pile.some(card=>card.instanceId===effect.sourceCardId))!; const selectedDefinition=CARD_DEFINITIONS[target!.definitionId]; const named=selectedDefinition.description.toLocaleLowerCase('it').includes(selectedDefinition.name.toLocaleLowerCase('it')); if(named) applyAuthorEntryMutable(state,targetLocation!.owner,target!,targetLocation!.slot,now,tools); else applyAuthorEntryMutable(state,player,sourceLoc.pile.find(card=>card.instanceId===effect.sourceCardId)!,sourceLoc.slot,now,tools,selectedDefinition.effect); tools.event(state,'actionEffectResolved',`Lucifero usa l’abilita Entrata di ${selectedDefinition.name}.`,now,actorId); if(!state.pendingEffect) finishEffect(state); return; }
     if (effect.kind === 'euridice-cost') { const i=player.hand.findIndex(card=>card.instanceId===action.cardId); state.discard.push(player.hand.splice(i,1)[0]); const active=player.piles.map(pile=>pile.at(-1)).filter((card):card is CardInstance=>Boolean(card&&card.instanceId!==effect.sourceCardId)).sort((a,b)=>CARD_DEFINITIONS[a.definitionId].stars-CARD_DEFINITIONS[b.definitionId].stars)[0]; if(!active){finishEffect(state);return;} state.pendingEffect={...effect,kind:'euridice-active'}; return; }
     if (effect.kind === 'euridice-active') { state.pendingEffect={...effect,kind:'euridice-limbo',targetCardId:action.cardId,targetIndex:CARD_DEFINITIONS[target!.definitionId].stars}; return; }
-    if (effect.kind === 'euridice-limbo') { const li=state.limbo.findIndex(card=>card.instanceId===action.cardId); const [limbo]=state.limbo.splice(li,1); const activeLoc=allPiles.find(item=>item.pile.some(card=>card.instanceId===effect.targetCardId))!; const ai=activeLoc.pile.findIndex(card=>card.instanceId===effect.targetCardId); const [active]=activeLoc.pile.splice(ai,1,limbo); state.limbo.push(active); state.pendingEffect=null; tools.event(state,'actionEffectResolved','Euridice scambia il Demone attivo con quello scelto nel Limbo e ne attiva l?effetto Entrata.',now,actorId); if (!beginKarmaForPlacedEntryMutable(state,player,limbo,activeLoc.slot,now,tools) && !beginBelfagorForEntryMutable(state,player,limbo,now,tools)) applyAuthorEntryMutable(state,player,limbo,activeLoc.slot,now,tools); if(!state.pendingEffect)finishEffect(state); return; }
+    if (effect.kind === 'euridice-limbo') { const li=state.limbo.findIndex(card=>card.instanceId===action.cardId); const [limbo]=state.limbo.splice(li,1); const activeLoc=allPiles.find(item=>item.pile.some(card=>card.instanceId===effect.targetCardId))!; const ai=activeLoc.pile.findIndex(card=>card.instanceId===effect.targetCardId); const [active]=activeLoc.pile.splice(ai,1,limbo); state.limbo.push(active); state.pendingEffect=null; tools.event(state,'actionEffectResolved','Euridice scambia il Demone attivo con quello scelto nel Limbo e ne attiva l’effetto Entrata.',now,actorId); if (!beginKarmaForPlacedEntryMutable(state,player,limbo,activeLoc.slot,now,tools) && !beginBelfagorForEntryMutable(state,player,limbo,now,tools)) applyAuthorEntryMutable(state,player,limbo,activeLoc.slot,now,tools); if(!state.pendingEffect)finishEffect(state); return; }
   }
   if (action.type === 'resolveDemonCard') {
     if (['block-demon', 'unblock-demon', 'block-pile', 'unblock-pile'].includes(effect.kind)) {
@@ -1045,7 +1055,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       state.invocations.push(released);
       const windigo = pile.at(-1)!;
       windigo.bonusStars = (windigo.bonusStars ?? 0) + CARD_DEFINITIONS[released.definitionId].stars;
-      tools.event(state, 'entryEffectResolved', `Windigo: ${CARD_DEFINITIONS[released.definitionId].name} liberato; +${CARD_DEFINITIONS[released.definitionId].stars} LVâ˜….`, now, actorId);
+      tools.event(state, 'entryEffectResolved', `Windigo: ${CARD_DEFINITIONS[released.definitionId].name} liberato; +${CARD_DEFINITIONS[released.definitionId].stars} LV★.`, now, actorId);
       finishEffect(state);
       return;
     }
@@ -1087,7 +1097,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       const [cost] = pile.splice(pile.findIndex(candidate => candidate.instanceId === action.cardId), 1);
       state.invocations.push(cost);
       state.pendingEffect = { ...effect, kind: 'belzebu-target' };
-      tools.event(state, 'actionEffectStep', `BelzebÃ¹: ${CARD_DEFINITIONS[cost.definitionId].name} liberato come costo; scegli un Magista avversario.`, now, actorId);
+      tools.event(state, 'actionEffectStep', `Belzebù: ${CARD_DEFINITIONS[cost.definitionId].name} liberato come costo; scegli un Magista avversario.`, now, actorId);
       return;
     }
     if (effect.kind === 'belzebu-steal') {
@@ -1096,7 +1106,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       const [stolen] = target.hand.splice(index, 1);
       player.hand.push(stolen);
       triggerBansheeAfterTheftMutable(state, player.id);
-      tools.event(state, 'actionEffectResolved', `BelzebÃ¹: ${player.name} ruba una carta scelta dalla mano di ${target.name}.`, now, actorId);
+      tools.event(state, 'actionEffectResolved', `Belzebù: ${player.name} ruba una carta scelta dalla mano di ${target.name}.`, now, actorId);
       finishEffect(state);
       return;
     }
@@ -1164,7 +1174,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
     const target = owner.piles.flat().find(card => card.instanceId === action.cardId)!;
     if (CARD_DEFINITIONS[target.definitionId].effect === 'author-raktabija' && owner.hand.length > 0) {
       state.pendingEffect = { actorId: owner.id, sourceCardId: target.instanceId, sourceDefinitionId: target.definitionId, kind: 'raktabija-save', targetCardId: target.instanceId, targetPlayerId: owner.id, releaseContext: 'author' };
-      tools.event(state, 'passiveEffectPrompt', 'Raktabija dovrebbe essere liberato: il proprietario puÃ² scartare una carta per lasciarlo attivo.', now, owner.id);
+      tools.event(state, 'passiveEffectPrompt', 'Raktabija dovrebbe essere liberato: il proprietario può scartare una carta per lasciarlo attivo.', now, owner.id);
       return;
     }
     if (protectedFromSource(state, owner, effect)) { finishEffect(state); return; }
@@ -1235,7 +1245,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
     const other = pair.find(card => card.instanceId !== action.cardId)!;
     player.hand.push(chosen);
     target.hand.push(other);
-    tools.event(state, 'magicResolved', `Pranayama: ${player.name} tiene una delle due carte e assegna lâ€™altra a ${target.name}; la pescata normale Ã¨ sostituita.`, now, actorId);
+    tools.event(state, 'magicResolved', `Pranayama: ${player.name} tiene una delle due carte e assegna l’altra a ${target.name}; la pescata normale è sostituita.`, now, actorId);
     finishEffect(state);
     return;
   }
@@ -1243,7 +1253,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
     const target = state.players.find(candidate => candidate.id === effect.targetCardId)!;
     const index = player.hand.findIndex(card => card.instanceId === action.cardId);
     target.hand.push(player.hand.splice(index, 1)[0]);
-    tools.event(state, 'magicResolved', `Abracadabra: ${player.name} completa lo scambio e dÃ  una carta a ${target.name}.`, now, actorId);
+    tools.event(state, 'magicResolved', `Abracadabra: ${player.name} completa lo scambio e dà una carta a ${target.name}.`, now, actorId);
     finishEffect(state);
     return;
   }
@@ -1301,7 +1311,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       const magicIndex = player.hand.findIndex(card => card.instanceId === effect.sourceCardId);
       state.discard.push(player.hand.splice(magicIndex, 1)[0]);
       state.pendingEffect = null;
-      tools.event(state, 'magicResolved', `Stoppastella: ${player.name} annulla lâ€™attivazione dello Spostastelle, giÃ  scartato.`, now, actorId);
+      tools.event(state, 'magicResolved', `Stoppastella: ${player.name} annulla l’attivazione dello Spostastelle, già scartato.`, now, actorId);
       tools.cancelStarshifter(state, actorId);
       if (CARD_DEFINITIONS[effect.sourceDefinitionId].starshifter) triggerOriasAfterStarshifterMutable(state, player, now, tools);
       if (!state.pendingEffect) finishEffect(state);
@@ -1320,7 +1330,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
       if (demon) blockDemonMutable(state, demon, actorId);
       const continuation = effect.karmaContinuation!;
       state.pendingEffect = null;
-      tools.event(state, 'magicResolved', `Karma istantaneo: ${demon ? CARD_DEFINITIONS[demon.definitionId].name : 'il Demone'} ha questa attivazione annullata e viene bloccato fino a fine turno.`, now, actorId);
+      tools.event(state, 'magicResolved', `${player.name} usa Karma istantaneo: ${karmaExplanation(state, effect)}`, now, actorId);
       if (continuation.kind === 'entry') revealInvocationMutable(state, owner, continuation.limboIndex, now, tools);
       if (!state.pendingEffect) finishEffect(state);
       return;
@@ -1376,7 +1386,7 @@ export function resolveAuthorEffectMutable(state: GameState, actorId: string, ac
     const target = state.players.find(candidate => candidate.id === action.targetId)!;
     const index = player.hand.findIndex(card => card.instanceId === action.cardId);
     target.hand.push(player.hand.splice(index, 1)[0]);
-    tools.event(state, 'fateResolved', `Buon Samaritano: ${player.name} dÃ  una carta a ${target.name}.`, now, actorId);
+    tools.event(state, 'fateResolved', `Buon Samaritano: ${player.name} dà una carta a ${target.name}.`, now, actorId);
     if (effect.targetIndex !== undefined) revealInvocationMutable(state, player, effect.targetIndex, now, tools);
     finishEffect(state);
     return;
@@ -1438,7 +1448,7 @@ export function beginBelfagorForEntryMutable(state: GameState, owner: PlayerStat
     const source = activeEffect(player, 'author-belfagor');
     if (source && source.instanceId !== card.instanceId && (player.id === owner.id || !protectedByAmuleto(owner))) {
       queueEffect(state, { actorId: player.id, sourceCardId: source.instanceId, sourceDefinitionId: source.definitionId, kind: 'belfagor-offer', targetCardId: card.instanceId, targetPlayerId: owner.id });
-      tools.event(state, 'passiveEffectPrompt', 'Belfagor pu? bloccare il Demone entrato e annullarne l?effetto Entrata.', now, player.id);
+      tools.event(state, 'passiveEffectPrompt', "Belfagor puo bloccare il Demone entrato e annullarne l'effetto Entrata.", now, player.id);
       return true;
     }
   }
@@ -1453,12 +1463,15 @@ export function applyAuthorActionMutable(state: GameState, player: PlayerState, 
   if (effect === 'action-draw') {
     tools.draw(state, player);
     tools.event(state, 'actionEffect', `${CARD_DEFINITIONS[card.definitionId].name} attiva un effetto A e pesca una Risorsa.`, now, player.id);
+  } else if (effect === 'author-zin') {
+    queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'choose-discard', search: 'element' });
+    tools.event(state, 'actionEffect', 'ZIN: scegli una carta Elemento dagli scarti. ZIN resta nella Pila.', now, player.id);
   } else if (effect === 'author-medusa') {
     const next = state.supply[0];
     const drawn = tools.draw(state, player);
     const water = next && (CARD_DEFINITIONS[next.definitionId].tribute?.elements ?? [CARD_DEFINITIONS[next.definitionId].element]).includes('Acqua');
     if (drawn && water && state.players.some(owner => owner.piles.some(pile => pile.length > 0 && pile.some(card => !card.blocked)))) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'block-pile' });
-    tools.event(state, 'actionEffect', drawn && next ? `Medusa rivela ${CARD_DEFINITIONS[next.definitionId].name}${water ? '; scegli una Pila da bloccare.' : '; non Ã¨ Acqua.'}` : 'Medusa: nessun Tributo da rivelare.', now, player.id);
+    tools.event(state, 'actionEffect', drawn && next ? `Medusa rivela ${CARD_DEFINITIONS[next.definitionId].name}${water ? '; scegli una Pila da bloccare.' : '; non è Acqua.'}` : 'Medusa: nessun Tributo da rivelare.', now, player.id);
   } else if (effect === 'author-huli') {
     state.pendingEffect = { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'discard-for-huli', search: 'huli-discard' };
     tools.event(state, 'actionEffect', 'Huli: scegli una carta da scartare, poi recupera uno Spostastelle dagli scarti.', now, player.id);
@@ -1482,7 +1495,7 @@ export function applyAuthorActionMutable(state: GameState, player: PlayerState, 
     tools.event(state, 'actionEffect', `${CARD_DEFINITIONS[card.definitionId].name} liberato ${released.returnsToLimbo ? 'nel Limbo' : 'in fondo al mazzo Evocazioni'}: scegli un Demone Aria dal Limbo e lo Slot in cui aggiungerlo.`, now, player.id);
   } else if (effect === 'author-bafometto') {
     card.temporaryBonusStars = 2;
-    tools.event(state, 'actionEffect', 'Bafometto: +2 LVâ˜… fino alla fine del turno; riattivarlo non cumula il bonus.', now, player.id);
+    tools.event(state, 'actionEffect', 'Bafometto: +2 LV★ fino alla fine del turno; riattivarlo non cumula il bonus.', now, player.id);
   } else if (effect === 'author-yowie') {
     player.temporaryEarthWildcard = true;
     tools.event(state, 'actionEffect', 'Yowie: le carte Tributo che includono Terra valgono come Etere jolly nei pagamenti fino alla fine del turno.', now, player.id);
@@ -1497,7 +1510,7 @@ export function applyAuthorActionMutable(state: GameState, player: PlayerState, 
     tools.event(state, 'actionEffect', 'Echidna: scegli da una a due Pile diverse e un Demone LV1 da portare in cima in ciascuna.', now, player.id);
   } else if (effect === 'author-belzebu') {
     state.pendingEffect = { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'belzebu-cost' };
-    tools.event(state, 'actionEffect', 'BelzebÃ¹: scegli un Demone sotto questa carta da liberare, poi scegli un Magista e guarda privatamente la sua mano.', now, player.id);
+    tools.event(state, 'actionEffect', 'Belzebù: scegli un Demone sotto questa carta da liberare, poi scegli un Magista e guarda privatamente la sua mano.', now, player.id);
   } else if (effect === 'author-bunjip') {
     state.pendingEffect = { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'bunjip-target' };
   } else if (effect === 'author-samael') {
@@ -1537,18 +1550,10 @@ export function applyAuthorEntryMutable(state: GameState, player: PlayerState, c
       const water = next && (CARD_DEFINITIONS[next.definitionId].tribute?.elements ?? [CARD_DEFINITIONS[next.definitionId].element]).includes('Acqua');
       const candidates = state.players.some(owner => (owner.id === player.id || !protectedByAmuleto(owner)) && owner.piles.some(pile => pile.at(-1) && CARD_DEFINITIONS[pile.at(-1)!.definitionId].stars === 1));
       if (drawn && water && candidates) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'kappa-release' });
-      tools.event(state, 'entryEffect', drawn && next ? `Kappa rivela ${CARD_DEFINITIONS[next.definitionId].name}${water ? candidates ? '; scegli un Demone attivo LV1 da liberare.' : '; nessun LV1 attivo disponibile.' : '; non Ã¨ Acqua.'}` : 'Kappa: nessuna carta Tributo da rivelare.', now, player.id);
+      tools.event(state, 'entryEffect', drawn && next ? `Kappa rivela ${CARD_DEFINITIONS[next.definitionId].name}${water ? candidates ? '; scegli un Demone attivo LV1 da liberare.' : '; nessun LV1 attivo disponibile.' : '; non è Acqua.'}` : 'Kappa: nessuna carta Tributo da rivelare.', now, player.id);
       return;
     }
-    case 'author-zin': {
-      const pile = player.piles[slot];
-      pile.splice(pile.findIndex(candidate => candidate.instanceId === card.instanceId), 1);
-      state.limbo.push(card);
-      const available = state.discard.some(candidate => searchMatches(candidate, 'element'));
-      if (available) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'choose-discard', search: 'element' });
-      tools.event(state, 'entryEffect', available ? 'Zin entra nel Limbo invece di restare nella Pila; scegli una carta Elemento dagli scarti.' : 'Zin entra nel Limbo invece di restare nella Pila; nessun Elemento recuperabile.', now, player.id);
-      return;
-    }
+    case 'author-zin': return; // A recovery is activated separately; covering handles the return.
     case 'author-arpia': {
       const pile = player.piles[slot];
       const candidates = state.limbo.filter(candidate => CARD_DEFINITIONS[candidate.definitionId].category === 'demon' && CARD_DEFINITIONS[candidate.definitionId].stars === 1);
@@ -1573,7 +1578,7 @@ export function applyAuthorEntryMutable(state: GameState, player: PlayerState, c
     }
     case 'author-puka':
       state.actionsRemaining++;
-      tools.event(state, 'entryEffect', 'Puka: ottenuta unâ€™azione extra.', now, player.id);
+      tools.event(state, 'entryEffect', 'Puka: ottenuta un’azione extra.', now, player.id);
       return;
     case 'author-jakalope': case 'author-basan': {
       const effect: PendingAuthorEffect = {
@@ -1594,7 +1599,7 @@ export function applyAuthorEntryMutable(state: GameState, player: PlayerState, c
       const drawnDefinition = next && CARD_DEFINITIONS[next.definitionId];
       const fire = drawn && drawnDefinition && (drawnDefinition.tribute?.elements ?? [drawnDefinition.element]).includes('Fuoco');
       if (fire) { card.bonusStars = (card.bonusStars ?? 0) + 2; card.amyBonusStars = (card.amyBonusStars ?? 0) + 2; }
-      tools.event(state, 'entryEffect', drawn && next ? `Amy rivela ${CARD_DEFINITIONS[next.definitionId].name}${fire ? ', Fuoco; +2 LVâ˜… applicati.' : ', non Fuoco.'}` : 'Amy: nessuna Risorsa disponibile da rivelare.', now, player.id);
+      tools.event(state, 'entryEffect', drawn && next ? `Amy rivela ${CARD_DEFINITIONS[next.definitionId].name}${fire ? ', Fuoco; +2 LV★ applicati.' : ', non Fuoco.'}` : 'Amy: nessuna Risorsa disponibile da rivelare.', now, player.id);
       return;
     }
     case 'author-kotobuki': {
@@ -1638,7 +1643,7 @@ export function applyAuthorEntryMutable(state: GameState, player: PlayerState, c
     case 'author-anemos': {
       const hasTarget = state.players.some(target => target.hand.length > 0);
       if (hasTarget) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'anemos-target' });
-      tools.event(state, 'entryEffect', hasTarget ? 'Anemos: scegli un Magista; quel Magista sceglierÃ  una carta da scartare.' : 'Anemos: nessun Magista ha carte da scartare.', now, player.id);
+      tools.event(state, 'entryEffect', hasTarget ? 'Anemos: scegli un Magista; quel Magista sceglierà una carta da scartare.' : 'Anemos: nessun Magista ha carte da scartare.', now, player.id);
       return;
     }
     case 'author-nue': {
@@ -1648,19 +1653,19 @@ export function applyAuthorEntryMutable(state: GameState, player: PlayerState, c
       const air = Boolean(drawn && drawnDefinition && (drawnDefinition.tribute?.elements ?? [drawnDefinition.element]).includes('Aria'));
       const hasTarget = air && state.players.some(target => target.id !== player.id && target.hand.length > 0);
       if (hasTarget) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'nue-target' });
-      tools.event(state, 'entryEffect', drawn && next ? `Nue rivela ${CARD_DEFINITIONS[next.definitionId].name}${air ? hasTarget ? '; scegli un Magista da cui rubare una carta casuale.' : '; Aria, ma nessun furto Ã¨ possibile.' : '; non Aria.'}` : 'Nue: nessuna Risorsa disponibile da rivelare.', now, player.id);
+      tools.event(state, 'entryEffect', drawn && next ? `Nue rivela ${CARD_DEFINITIONS[next.definitionId].name}${air ? hasTarget ? '; scegli un Magista da cui rubare una carta casuale.' : '; Aria, ma nessun furto è possibile.' : '; non Aria.'}` : 'Nue: nessuna Risorsa disponibile da rivelare.', now, player.id);
       return;
     }
     case 'author-ziz': {
       const hasTarget = state.players.some(target => target.id !== player.id && target.hand.length > 0);
       if (hasTarget) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'ziz-target' });
-      tools.event(state, 'entryEffect', hasTarget ? 'Ziz: scegli un Magista da cui prendere due carte casuali; poi quel Magista pescherÃ  una carta.' : 'Ziz: nessun bersaglio disponibile o mano al limite tecnico.', now, player.id);
+      tools.event(state, 'entryEffect', hasTarget ? 'Ziz: scegli un Magista da cui prendere due carte casuali; poi quel Magista pescherà una carta.' : 'Ziz: nessun bersaglio disponibile o mano al limite tecnico.', now, player.id);
       return;
     }
     case 'author-ammit': {
       const hasTarget = state.players.some(target => target.piles.some(pile => pile.length > 0));
       if (hasTarget) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'ammit-target' });
-      tools.event(state, 'entryEffect', hasTarget ? 'Ammit: scegli un Magista; quel Magista libererÃ  un proprio Demone attivo.' : 'Ammit: nessun Demone attivo da liberare.', now, player.id);
+      tools.event(state, 'entryEffect', hasTarget ? 'Ammit: scegli un Magista; quel Magista libererà un proprio Demone attivo.' : 'Ammit: nessun Demone attivo da liberare.', now, player.id);
       return;
     }
     case 'author-vodnik': case 'author-glasyabo': {
@@ -1674,7 +1679,7 @@ export function applyAuthorEntryMutable(state: GameState, player: PlayerState, c
       const search: NonNullable<PendingAuthorEffect['search']> = definition.effect === 'author-vodnik' ? 'artifact' : 'magic';
       const available = condition && state.discard.some(candidate => searchMatches(candidate, search));
       if (available) queueEffect(state, { actorId: player.id, sourceCardId: card.instanceId, sourceDefinitionId: card.definitionId, kind: 'choose-discard', search });
-      tools.event(state, 'entryEffect', drawn && next ? `${definition.name} rivela ${CARD_DEFINITIONS[next.definitionId].name}${condition ? available ? `; scegli ${search === 'artifact' ? 'un Manufatto' : 'una Magia'} dagli scarti.` : '; nessuna carta corrispondente disponibile negli scarti.' : '; la condizione non Ã¨ soddisfatta.'}` : `${definition.name}: nessuna Risorsa disponibile da rivelare.`, now, player.id);
+      tools.event(state, 'entryEffect', drawn && next ? `${definition.name} rivela ${CARD_DEFINITIONS[next.definitionId].name}${condition ? available ? `; scegli ${search === 'artifact' ? 'un Manufatto' : 'una Magia'} dagli scarti.` : '; nessuna carta corrispondente disponibile negli scarti.' : '; la condizione non è soddisfatta.'}` : `${definition.name}: nessuna Risorsa disponibile da rivelare.`, now, player.id);
       return;
     }
     case 'author-imp': {

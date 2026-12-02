@@ -90,7 +90,7 @@ const demons: CardDefinition[] = CURRENT_AUTHOR_DEMONS.map(row => {
     ...(cost.costElement && cost.costMinimum !== null
       ? { costRequirement: { element: cost.costElement, minimum: cost.costMinimum } } : {}),
     imagePath: cost.imagePath, fixture: false,
-    source: `${row.id === 'author-demon-anemos' ? 'docs/sources/author-anemos-confirmation-2026-09-19.json; testo confermato successivamente. ' : row.id === 'author-demon-el-coco' ? 'docs/sources/author-el-coco-confirmation-2026-10-10.json; testo confermato successivamente. ' : `${row.source.locator}; `}costo: ${cost.costSourceLabel}. Testo e note integrali nel catalogo autore.`,
+    source: `${row.id === 'author-demon-zin' ? 'docs/sources/author-zin-confirmation-2026-12-02.json; ritorno nel Limbo solo quando coperto. ' : ''}${row.id === 'author-demon-anemos' ? 'docs/sources/author-anemos-confirmation-2026-09-19.json; testo confermato successivamente. ' : row.id === 'author-demon-el-coco' ? 'docs/sources/author-el-coco-confirmation-2026-10-10.json; testo confermato successivamente. ' : `${row.source.locator}; `}costo: ${cost.costSourceLabel}. Testo e note integrali nel catalogo autore.`,
   });
 });
 const resources: CardDefinition[] = AUTHOR_RESOURCE_ROWS.map(row => Object.freeze({

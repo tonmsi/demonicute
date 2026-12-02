@@ -43,6 +43,22 @@ export interface GameState {
 }
 export interface CommandResult { ok: boolean; state: GameState; error?: string; duplicate?: boolean }
 
+/** Zin returns only when a previously active copy becomes covered. */
+function returnCoveredZinMutable(before: GameState, state: GameState, now: number): void {
+  if (state.phase !== 'playing') return;
+  for (const owner of before.players) for (const previousPile of owner.piles) {
+    const previous = previousPile.at(-1);
+    if (!previous || previous.blocked || CARD_DEFINITIONS[previous.definitionId].effect !== 'author-zin') continue;
+    for (const player of state.players) for (const pile of player.piles) {
+      const index = pile.findIndex(card => card.instanceId === previous.instanceId);
+      if (index < 0 || index === pile.length - 1 || pile[index].blocked) continue;
+      const covering = pile.at(-1)!;
+      const [zin] = pile.splice(index, 1);
+      state.limbo.push(zin);
+      event(state, 'passiveEffectResolved', `ZIN di ${player.name} viene coperto da ${CARD_DEFINITIONS[covering.definitionId].name} e torna nel Limbo.`, now, player.id);
+    }
+  }
+}
 function releaseDepartedKarma(state: GameState): void {
   const activeIds = new Set(state.players.flatMap(player => player.piles.flatMap(pile => pile.at(-1) ? [pile.at(-1)!.instanceId] : [])));
   const owners = new Map(state.players.flatMap(player => player.piles.flat().map(card => [card.instanceId, player.id] as const)));
@@ -471,9 +487,9 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
   if (command.action.type === 'challengeMagist' && !state.capabilities.magistDuels) return fail('Duelli Magisti disabilitati in questo preset.');
   const print = fingerprint(command);
   const receipt = state.receipts.find(receipt => receipt.actorId === actorId && receipt.id === command.id);
-  if (receipt) return receipt.fingerprint === print ? { ok: true, state, duplicate: true } : fail('ID comando giÃ  usato con un contenuto diverso.');
+  if (receipt) return receipt.fingerprint === print ? { ok: true, state, duplicate: true } : fail('ID comando già usato con un contenuto diverso.');
   if (command.expectedVersion !== state.version) return fail('Versione non aggiornata: sincronizza lo stato e riprova.');
-  if (state.phase !== 'playing') return fail(state.winner ? 'La partita Ã¨ terminata con un vincitore.' : 'La partita Ã¨ terminata senza vincitore.');
+  if (state.phase !== 'playing') return fail(state.winner ? 'La partita è terminata con un vincitore.' : 'La partita è terminata senza vincitore.');
   if (!validTime(now) || now < state.lastNow) return fail('Timestamp non valido o precedente allo stato corrente.');
   const action = command.action;
   const interceptSpecchio = (): CommandResult | undefined => {
@@ -510,7 +526,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
   }
   if (action.type === 'manualCard' || action.type === 'manualBoss') return fail('I movimenti manuali sono disponibili soltanto nel tavolo manuale.');
   if (state.pendingEffect) {
-    if ((action.type !== 'aleChoose' && action.type !== 'resolveEffect' && action.type !== 'resolveBelleth' && action.type !== 'resolveOptionalEffect' && action.type !== 'resolveDemonRotation' && action.type !== 'resolveFateGive' && action.type !== 'resolveFateDemon' && action.type !== 'resolveMagicGive' && action.type !== 'resolvePranayama' && action.type !== 'resolveAnemosTarget' && action.type !== 'resolveDemonPlayer' && action.type !== 'resolveDemonCard' && action.type !== 'resolveDemonSlot' && action.type !== 'resolveForcedEntry' && action.type !== 'resolveEchidnaPile' && action.type !== 'resolveEchidna' && action.type !== 'resolveArtifactDiscard' && action.type !== 'resolveArtifactPlace' && action.type !== 'resolveCrystal' && action.type !== 'resolveTengu' && action.type !== 'resolveHocus') || !authorEffectLegalActions(state, actorId).some(candidate => fingerprint({ ...command, action: candidate }) === print)) return fail('Completa la scelta dellâ€™effetto con unâ€™opzione disponibile.');
+    if ((action.type !== 'aleChoose' && action.type !== 'resolveEffect' && action.type !== 'resolveBelleth' && action.type !== 'resolveOptionalEffect' && action.type !== 'resolveDemonRotation' && action.type !== 'resolveFateGive' && action.type !== 'resolveFateDemon' && action.type !== 'resolveMagicGive' && action.type !== 'resolvePranayama' && action.type !== 'resolveAnemosTarget' && action.type !== 'resolveDemonPlayer' && action.type !== 'resolveDemonCard' && action.type !== 'resolveDemonSlot' && action.type !== 'resolveForcedEntry' && action.type !== 'resolveEchidnaPile' && action.type !== 'resolveEchidna' && action.type !== 'resolveArtifactDiscard' && action.type !== 'resolveArtifactPlace' && action.type !== 'resolveCrystal' && action.type !== 'resolveTengu' && action.type !== 'resolveHocus') || !authorEffectLegalActions(state, actorId).some(candidate => fingerprint({ ...command, action: candidate }) === print)) return fail('Completa la scelta dell’effetto con un’opzione disponibile.');
     const mirror = interceptSpecchio(); if (mirror) return mirror;
     const next = structuredClone(state);
     next.version++;
@@ -519,6 +535,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
     next.receipts.push({ actorId, id: command.id, fingerprint: print });
     resolveAuthorEffectMutable(next, actorId, action, now, effectTools(now));
     if (next.phase === 'playing' && next.acceptedCommands >= next.maxActions) endMutable(next, now, `Limite tecnico: ${next.maxActions} comandi accettati (fine turno incluso).`);
+    returnCoveredZinMutable(state, next, now);
     releaseDepartedKarma(next);
     if (!skipAleHooks) aleAfterCommand(state, next, actorId, now, effectTools(now));
     enforceHandLimitMutable(next);
@@ -529,8 +546,8 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
     if (state.challenge?.window && now >= state.challenge.window.expiresAt) return fail('Finestra facoltativa scaduta; sincronizza il tempo di gioco.');
     const legal = legalActions(state, actorId);
     if (!legal.some(candidate => fingerprint({ ...command, action: candidate }) === print)) {
-      if (action.type === 'challengeCommit' && action.cardId && player.hand.some(card => card.instanceId === action.cardId && CARD_DEFINITIONS[card.definitionId].modifier?.kind === 'per-gem-undefined')) return fail('âˆ’1 per Gemma bloccato: formula non definita.');
-      return fail('Azione sfida non legale: verifica partecipante, fase, carta, scelta giÃ  impegnata e disponibilitÃ  della posta.');
+      if (action.type === 'challengeCommit' && action.cardId && player.hand.some(card => card.instanceId === action.cardId && CARD_DEFINITIONS[card.definitionId].modifier?.kind === 'per-gem-undefined')) return fail('−1 per Gemma bloccato: formula non definita.');
+      return fail('Azione sfida non legale: verifica partecipante, fase, carta, scelta già impegnata e disponibilità della posta.');
     }
     const mirror = interceptSpecchio(); if (mirror) return mirror;
     const next = structuredClone(state);
@@ -559,12 +576,13 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
     }
     if (!next.challenge) checkVictoryMutable(next, now);
     if (next.phase === 'playing' && next.acceptedCommands >= next.maxActions) endMutable(next, now, `Limite tecnico: ${next.maxActions} comandi accettati (fine turno incluso).`);
+    returnCoveredZinMutable(state, next, now);
     releaseDepartedKarma(next);
     if (!skipAleHooks) aleAfterCommand(state, next, actorId, now, effectTools(now));
     enforceHandLimitMutable(next);
     return { ok: true, state: next };
   }
-  if (state.currentPlayerId !== actorId) return fail('Non Ã¨ il tuo turno.');
+  if (state.currentPlayerId !== actorId) return fail('Non è il tuo turno.');
   if (action.type !== 'endTurn' && action.type !== 'installArtifact' && state.actionsRemaining <= 0) return fail('Azioni esaurite: termina il turno.');
   switch (action.type) {
     case 'draw':
@@ -575,7 +593,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
       if (!card) return fail('Demone non presente nel Limbo.');
       if (player.piles[action.slot].length >= PRESET.pileLimit) return fail('Pila piena: massimo 3 carte.');
       const definition = CARD_DEFINITIONS[card.definitionId];
-      if (definition.category !== 'demon') return fail('La carta non Ã¨ un demone.');
+      if (definition.category !== 'demon') return fail('La carta non è un demone.');
       if (action.useFamiliar && (state.presetId !== ALE_BETA || !player.familiar || player.familiar.blocked)) return fail('Famiglio non disponibile.');
       const paymentError = validatePayment(player.hand, aleFamiliarDiscount(player, summonDefinition(player, definition, state.turnNumber), action.useFamiliar), action.paymentIds, player.temporaryEarthWildcard ? 'Terra' : undefined);
       if (paymentError) return fail(paymentError);
@@ -583,16 +601,16 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
     }
     case 'activate': {
       const card = player.piles.map(pile => pile.at(-1)).find(card => card?.instanceId === action.cardId);
-      if (!card) return fail('Solo un Demone A in cima alla tua Pila puÃ² attivarsi.');
-      if (card.blocked) return fail('Questo Demone Ã¨ bloccato e non puÃ² attivare effetti.');
-      if (card.actionUsedTurn === state.turnNumber && card.definitionId !== 'ale-dullahan') return fail('Ogni effetto A puÃ² essere usato al massimo una volta per turno.');
+      if (!card) return fail('Solo un Demone A in cima alla tua Pila può attivarsi.');
+      if (card.blocked) return fail('Questo Demone è bloccato e non può attivare effetti.');
+      if (card.actionUsedTurn === state.turnNumber && card.definitionId !== 'ale-dullahan') return fail('Ogni effetto A può essere usato al massimo una volta per turno.');
       const effect = CARD_DEFINITIONS[card.definitionId].effect;
       if (effect !== 'action-draw' && !canActivateAuthorAction(state, player, card) && !(card.definitionId.startsWith('ale-') && card.copiedEffectPersistent && canActivateArtifact(state, player, card))) return fail(effect === 'author-huli' ? 'Huli richiede una carta da scartare e uno Spostastelle recuperabile.' : 'Questo Demone non ha un effetto A attivabile.');
-      if (effect === 'action-draw' && !canDraw(state, player)) return fail('La fixture A non puÃ² pescare: mano piena o mazzo esaurito.');
+      if (effect === 'action-draw' && !canDraw(state, player)) return fail('La fixture A non può pescare: mano piena o mazzo esaurito.');
       break;
     }
     case 'playMagic':
-      if (!magicLegalActions(state, player).some(candidate => fingerprint({ ...command, action: candidate }) === print)) return fail('Questa Magia non puÃ² essere giocata con i bersagli o Tributi indicati.');
+      if (!magicLegalActions(state, player).some(candidate => fingerprint({ ...command, action: candidate }) === print)) return fail('Questa Magia non può essere giocata con i bersagli o Tributi indicati.');
       break;
     case 'installArtifact': {
       const card = player.hand.find(card => card.instanceId === action.cardId);
@@ -600,7 +618,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
       break;
     }
     case 'activateArtifact':
-      if (player.artifact?.instanceId !== action.cardId || !canActivateArtifact(state, player)) return fail('Questo Manufatto non puÃ² essere attivato ora.');
+      if (player.artifact?.instanceId !== action.cardId || !canActivateArtifact(state, player)) return fail('Questo Manufatto non può essere attivato ora.');
       break;
   }
   const mirror = interceptSpecchio(); if (mirror) return mirror;
@@ -617,8 +635,9 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
   switch (action.type) {
     case 'draw':
       if (!beginPranayamaDrawMutable(next, current, now, effectTools(now))) {
-        drawResource(next, current, now);
+        drawResource(next, current, now, false);
         event(next, 'draw', `${current.name} pesca una risorsa.`, now, actorId);
+        triggerSibillaAfterDrawMutable(next, current, current.hand.at(-1)!, now, effectTools(now));
       }
       break;
     case 'summon': {
@@ -648,6 +667,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
         paymentInstanceIds: paymentHand.filter(paid => payments.has(paid.instanceId)).map(paid => paid.instanceId),
         ...(action.useFamiliar && current.familiar ? { familiarDefinitionId: current.familiar.definitionId } : {}),
       });
+      returnCoveredZinMutable(state, next, now);
       const hasEntryEffect = definition.effect === 'entry-draw' || (definition.timing === 'E' && definition.effect !== 'none');
       if (hasEntryEffect && beginKarmaForEntryMutable(next, current, card, action.slot, index, now, effectTools(now))) break;
        if (hasEntryEffect && beginBelfagorForEntryMutable(next, current, card, now, effectTools(now))) break;
@@ -697,10 +717,10 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
         next.boss!.revealed = true;
         next.boss!.orientation = (next.boss!.orientation + 1) % next.boss!.sides.length;
         current.temporaryTotalStars = (current.temporaryTotalStars ?? 0) + 2;
-        event(next, 'magicResolved', `${current.name} usa Richiamo magico (effetto provvisorio): scopre il Boss, lo ruota di 1 posizione in senso orario e aggiunge 2 â˜… al proprio totale fino a fine turno.`, now, actorId);
+        event(next, 'magicResolved', `${current.name} usa Richiamo magico (effetto provvisorio): scopre il Boss, lo ruota di 1 posizione in senso orario e aggiunge 2 ★ al proprio totale fino a fine turno.`, now, actorId);
       } else if (definition.effect === 'author-magic-hocus') {
         next.pendingEffect = { actorId, sourceCardId: magic.instanceId, sourceDefinitionId: magic.definitionId, kind: 'hocus-move', hocusMovedIds: [] };
-        event(next, 'magicEffect', `${current.name} usa Hocus Pocus: puÃ² spostare fino a 2 Demoni non attivi fra le proprie pile.`, now, actorId);
+        event(next, 'magicEffect', `${current.name} usa Hocus Pocus: può spostare fino a 2 Demoni non attivi fra le proprie pile.`, now, actorId);
       } else if (definition.effect === 'author-magic-illuminazione') {
         const target = current.piles.flat().find(card => card.instanceId === action.demonId)!;
         const source = next.players.flatMap(player => player.piles.flat()).find(card => card.instanceId === action.sourceCardId)!;
@@ -708,7 +728,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
         target.copiedEffect = sourceDefinition.effect;
         if (sourceDefinition.effect === 'ale-demon') target.aleCopiedDefinitionId = source.definitionId;
         target.copiedEffectSourceId = source.instanceId;
-        event(next, 'magicResolved', `${current.name} usa Illuminazione: ${CARD_DEFINITIONS[target.definitionId].name} aggiunge lâ€™effetto di ${sourceDefinition.name} fino a fine turno.`, now, actorId);
+        event(next, 'magicResolved', `${current.name} usa Illuminazione: ${CARD_DEFINITIONS[target.definitionId].name} aggiunge l’effetto di ${sourceDefinition.name} fino a fine turno.`, now, actorId);
         if (sourceDefinition.timing === 'A') {
           if (!beginKarmaForActionMutable(next, current, target, now, effectTools(now), sourceDefinition.effect)) applyAuthorActionMutable(next, current, target, now, effectTools(now), sourceDefinition.effect);
         }
@@ -722,8 +742,8 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
       current.artifact = current.hand.splice(index, 1)[0];
       if (previous) next.discard.push(previous);
       event(next, 'artifactInstalled', previous
-        ? `${current.name} gioca ${CARD_DEFINITIONS[current.artifact.definitionId].name}: sostituisce ${CARD_DEFINITIONS[previous.definitionId].name}, che viene scartato. Il nuovo Manufatto resta attivo finchÃ© non viene sostituito o distrutto.`
-        : `${current.name} gioca ${CARD_DEFINITIONS[current.artifact.definitionId].name}: resta attivo finchÃ© non viene sostituito o distrutto.`, now, actorId);
+        ? `${current.name} gioca ${CARD_DEFINITIONS[current.artifact.definitionId].name}: sostituisce ${CARD_DEFINITIONS[previous.definitionId].name}, che viene scartato. Il nuovo Manufatto resta attivo finché non viene sostituito o distrutto.`
+        : `${current.name} gioca ${CARD_DEFINITIONS[current.artifact.definitionId].name}: resta attivo finché non viene sostituito o distrutto.`, now, actorId);
       break;
     }
     case 'activateArtifact': { activateArtifactMutable(next, current, current.artifact!, now); break; }
@@ -754,6 +774,7 @@ export function applyCommand(state: GameState, actorId: string, input: Command, 
       break;
   }
   if (next.phase === 'playing' && next.acceptedCommands >= next.maxActions) endMutable(next, now, `Limite tecnico: ${next.maxActions} comandi accettati (fine turno incluso).`);
+  returnCoveredZinMutable(state, next, now);
   releaseDepartedKarma(next);
     if (!skipAleHooks) aleAfterCommand(state, next, actorId, now, effectTools(now));
     enforceHandLimitMutable(next);
@@ -787,6 +808,7 @@ export function advanceTime(state: GameState, now: number): CommandResult {
   next.version++;
   next.lastNow = now;
   expireChallengeWindowMutable(next, now);
+  returnCoveredZinMutable(state, next, now);
   releaseDepartedKarma(next);
     aleAfterCommand(state, next, state.challenge.attackerId, now, effectTools(now));
     enforceHandLimitMutable(next);

@@ -633,14 +633,22 @@ test('Windigo, Kappa and Zin resolve their literal entry choices', () => {
   assert.ok(!state.players[1].piles[0].length);
 
   state = setup(629);
-  const element = state.players[0].hand.pop()!;
-  state.discard.push(element);
   resetHand(state, ['author-resource-68']);
+  const elementIndex = state.supply.findIndex(card => CARD_DEFINITIONS[card.definitionId].category === 'resource');
+  const [element] = state.supply.splice(elementIndex, 1);
+  state.discard.push(element);
   const limboBefore = state.limbo.length;
   state = summon(state, demon('zin'));
-  assert.ok(state.limbo.some(card => card.definitionId === demon('zin')));
+  const zin = state.players[0].piles[0].at(-1)!;
+  assert.equal(zin.definitionId, demon('zin'));
+  assert.ok(!state.limbo.some(card => card.instanceId === zin.instanceId));
+  assert.equal(state.pendingEffect, null);
+  assert.equal(state.limbo.length, limboBefore);
+  state = act(state, { type: 'activate', cardId: zin.instanceId });
   assert.equal(state.pendingEffect?.kind, 'choose-discard');
-  assert.ok(state.limbo.length >= limboBefore);
+  state = act(state, { type: 'resolveEffect', definitionId: element.definitionId });
+  assert.ok(state.players[0].hand.some(card => card.instanceId === element.instanceId));
+  assert.equal(state.players[0].piles[0].at(-1)?.instanceId, zin.instanceId);
 });
 
 test('blocked Demons lose stars and effects and automatically unblock at end turn', () => {
@@ -1419,4 +1427,32 @@ test('all five forced-entry Demons offer every Slot even when every Pile is at c
     assert.equal(retry.duplicate, true);
     assert.equal(retry.state.players[0].piles[3].length, PRESET.pileLimit + 1);
   }
+});
+
+for (const covering of ['bafometto', 'jinn']) test(`ZIN returns only when covered by ${covering}, including transient entry`, () => {
+  let state = setup(902);
+  setPile(state, 0, ['zin']);
+  const zin = state.players[0].piles[0][0];
+  const fire = AUTHOR_RESOURCE_ROWS.find(row => row.element === 'Fuoco' && row.value === 6)!.id;
+  resetHand(state, [fire, fire]);
+  const before = inventory(state);
+  const actions = state.actionsRemaining;
+  state = summon(state, demon(covering));
+  assert.ok(state.limbo.some(card => card.instanceId === zin.instanceId));
+  assert.ok(!state.players[0].piles.flat().some(card => card.instanceId === zin.instanceId));
+  assert.equal(state.actionsRemaining, actions - 1);
+  assert.deepEqual(inventory(state), before);
+  assert.equal(state.events.filter(event => event.text.startsWith('ZIN di ')).length, 1);
+});
+
+test('blocked ZIN does not return when covered', () => {
+  let state = setup(903);
+  setPile(state, 0, ['zin']);
+  const zin = state.players[0].piles[0][0];
+  zin.blocked = true;
+  const fire = AUTHOR_RESOURCE_ROWS.find(row => row.element === 'Fuoco' && row.value === 6)!.id;
+  resetHand(state, [fire, fire]);
+  state = summon(state, demon('bafometto'));
+  assert.equal(state.players[0].piles[0][0].instanceId, zin.instanceId);
+  assert.ok(!state.limbo.some(card => card.instanceId === zin.instanceId));
 });

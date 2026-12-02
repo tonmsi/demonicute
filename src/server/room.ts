@@ -146,10 +146,11 @@ export class DemonicuteRoom extends Room {
     return false;
   }
   private fail(client: Client, message: string) { client.send('error', { message }); }
-  private addBot(difficulty: Difficulty) {
-    const name = BOT_NAMES.find(candidate => !this.seats.some(seat => seat.kind === 'bot' && seat.name === candidate));
-    if (!name) return;
+  private addBot(difficulty: Difficulty, requestedName?: unknown): boolean {
+    const name = BOT_NAMES.find(candidate => (requestedName === undefined || candidate === requestedName) && !this.seats.some(seat => seat.kind === 'bot' && seat.name === candidate));
+    if (!name) return false;
     this.seats.push({ id: `bot-${randomUUID()}`, name, kind: 'bot', difficulty, connected: true, ready: true });
+    return true;
   }
   private lobbyCommand(client: Client, message: unknown) {
     const id = this.identities.get(client.sessionId);
@@ -173,7 +174,7 @@ export class DemonicuteRoom extends Room {
       if (id !== this.hostId) return this.fail(client, 'Questo comando è riservato all’host.');
       if (m.type === 'addBot') {
         if (this.seats.length >= this.capacity || !isDifficulty(m.difficulty)) return this.fail(client, 'Nessun posto disponibile o difficoltà non valida.');
-        this.addBot(m.difficulty);
+        if (!this.addBot(m.difficulty, m.name)) return this.fail(client, 'Bot non disponibile. Scegline un altro.');
       } else if (m.type === 'removeBot') {
         const index = this.seats.findIndex(s => s.id === m.id && s.kind === 'bot');
         if (index < 0) return this.fail(client, 'Bot non trovato.');

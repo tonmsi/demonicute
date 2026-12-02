@@ -1,3 +1,75 @@
+## Rilascio della versione locale su GitHub e Render - 2 dicembre 2026
+
+Preparata su richiesta dell'autore la pubblicazione dell'intera copia locale: correzioni ZIN e Karma/SIBILLA, codifica UTF-8 dei messaggi, nuovi profili e scelta dei bot in lobby, strategia su L'unto e annotazioni dei report. Inclusi i moduli `bot-l.ts`, `bot-t.ts`, `bot-z.ts`, la conferma autore per ZIN e la regressione di codifica. Nessun aggiornamento delle dipendenze o delle variabili email/replay di Render.
+
+Verifiche eseguite su questa copia: `npm run build` con typecheck riuscito; `npm test` 325/325; sette prove browser di accesso/rientro, catalogo/zoom, partita autore e Tributi, tutte superate. `npm run simulate -- --sessions 10 --players 3 --seed 42`: 327 turni, 1.829 comandi, 147 sfide, zero errori e dieci vittorie a cinque Gemme; 31 note strategiche da rivedere, non errori del motore. Prima del riavvio recuperato da Render un nuovo replay nella cartella locale privata. Rimane il precedente avviso Vite sul bundle oltre 500 kB. Push previsto su `main` seguito da Manual Deploy del commit verificato; stato Live da controllare nel dashboard. Nessuna dichiarazione di alpha completa.
+
+## Scelte di L'unto e revisione dei replay
+
+I bot scartano L'unto se il blocco non apre un duello favorevole nello stesso turno. A quattro Gemme valutano prima un attacco vincibile o una preparazione con evocazione o Bafometto. I report di simulazione includono note su auto-blocco, impilamenti che riducono le stelle, duelli vinti senza Gemme e sconfitte con margine di almeno tre stelle. Le fixture CLI usano la strategia di base. Verifiche: compilazione, 39 test bot/simulatore e 10 simulazioni a cinque bot senza errori, con 26 note da rivedere.
+
+## Bersaglio di L'unto per i bot
+
+I bot evitano di attivare L'unto se possono colpire solo le proprie Pile. Quando risolvono l'effetto, scelgono tra i bersagli avversari legali il Demone attivo con più stelle effettive. Verificati typecheck, compilazione e 29 test bot.
+
+## Scelta del bot: descrizioni e difficoltà iniziale
+
+Difficile è selezionato all'apertura della creazione stanza e nella lobby. Il sottotesto nella lobby segue la scelta del nome del bot. Build di produzione superata.
+
+## Profilo Bot Z
+
+Bot Z usa furti di Gemme e carte, poi privilegia i duelli con Gemme in palio rispetto al Boss. Riprende da F i criteri di attacco e da T lo sviluppo orientato alle carte. Preferisce le pescate tramite effetti disponibili alla pesca normale. Compilazione, 28 test bot e 10 simulazioni a cinque bot senza errori (172 sfide e nove vittorie a cinque Gemme).
+
+## Bot A sviluppa prima di sfidare
+
+Sotto 8 stelle Bot A non dichiara sfide e passa sulle reazioni Boss. Una volta raggiunta la soglia, privilegia il duello legale contro il rivale battibile con più Gemme, considerando anche un modificatore. Compilazione, 27 test bot e 10 simulazioni a quattro bot superati (134 sfide, zero errori e nove vittorie a cinque Gemme).
+
+## Bot T: elementi e riserva difensiva
+
+Tra evocazioni della stessa priorità e con lo stesso livello, Bot T preferisce un elemento già presente nelle proprie Pile. Confronta i pagamenti della stessa evocazione e conserva quando possibile il maggior bonus personale di stelle disponibile. Protegge i modificatori anche nella restituzione di Abracadabra e nello scarto per limite mano. Compilazione, 26 test bot e 10 simulazioni a quattro bot superati (142 sfide e zero errori).
+
+## Bot T: Boss e duelli vicino alla vittoria
+
+Bot T sfida il Boss da 4 stelle con uno Spostastelle. Può sfidare il Boss coperto senza Spostastelle da 10 stelle. Per i duelli richiede 4 Gemme proprie o del bersaglio e un margine visibile di almeno 3 stelle, anche con un modificatore. Typecheck, 25 test bot e 10 simulazioni a quattro bot superati (140 sfide e zero errori).
+
+## Bot F duella solo per una Gemma
+
+Bot F richiede almeno una Gemma al bersaglio anche quando questo ha la mano vuota. Restano i criteri sul vantaggio di stelle. Compilazione e due test mirati di Bot F superati, compresa la regressione contro un rivale senza Gemme e senza carte.
+
+## Profilo Bot L — 2 dicembre 2026
+
+Bot L valuta i bersagli con stelle + tre per Gemma + mezzo punto per carta in mano. Usa questa priorità per gli effetti ostili e le Magie mirate, compreso Abracadabra se lascia un guadagno netto. Favorisce gli effetti condizionati da pesca e rivelazione, anche copiandoli con Illuminazione. Evoca solo per aumentare le stelle della Cerchia; a pari guadagno preferisce Acqua. Compilazione, 24 test bot e 10 simulazioni a quattro bot superati (160 sfide, zero errori).
+
+## Bot F prepara l'attacco in due azioni
+
+Se non può già attaccare, Bot F valuta le evocazioni legali e Bafometto con almeno due azioni disponibili. Nella stima toglie le carte del pagamento e preferisce conservare Spostastelle e modificatori che aumentano le stelle o migliorano il margine di sfida. La seconda azione viene ricalcolata dallo stato effettivo. Typecheck, 23 test bot e 10 simulazioni a quattro bot superati (172 sfide, zero errori).
+
+## Evocazioni di Bot F
+
+Quando non trova un'evocazione da 3 stelle adatta, Bot F prova con un Demone da 2 prima di pescare. Evita di coprire una cima altrettanto forte o più forte. Typecheck superato.
+
+## Profilo Bot F — 2 dicembre 2026
+
+Bot F privilegia evocazioni da 3 stelle e pesca. Per sfidare il Boss vuole almeno 5 stelle e uno Spostastelle: se il Boss è scoperto e non è già superato, vuole due Spostastelle e una rotazione vincente. Nei duelli sceglie un rivale senza carte che supera già, oppure un rivale con Gemme che può superare di almeno 3 con un modificatore. Usa Bafometto se il bonus rende disponibile un attacco e restano azioni. Verifiche: compilazione, 22 test bot e 10 simulazioni a quattro bot, 138 sfide, zero errori e dieci vittorie a cinque Gemme.
+
+## Profilo Bot T — 2 dicembre 2026
+
+Bot T privilegia evocazioni da 1–2 stelle che recuperano il costo in carte o riducono la mano avversaria. Da tre Pile occupate prevalgono le evocazioni da 3 stelle; Lucifero usa una Pila da 1 o 2 stelle se resta un effetto Entrata da copiare. Abracadabra è prioritario se migliora la mano dopo la restituzione. Build runtime, 21 test bot e 10 simulazioni verificate: zero errori e nove vittorie a cinque Gemme.
+
+## Scelta dei bot in lobby — 2 dicembre 2026
+
+L'host sceglie separatamente nome e difficoltà. I nomi già assegnati ai bot della stanza sono esclusi dalla lista e rifiutati dal server. Le configurazioni iniziali con bot automatici restano compatibili. Build di produzione superata.
+
+## 2 dicembre 2026 - ZIN, Karma/SIBILLA e codifica dei messaggi
+
+Correzione autore per ZIN in `docs/sources/author-zin-confirmation-2026-12-02.json`: resta nella Pila alla evocazione; torna nel Limbo solo quando un altro Demone copre una copia precedentemente attiva e non bloccata. La copertura viene rilevata anche nelle scelte di effetti e nelle sostituzioni di sfida; per le evocazioni il ritorno precede gli effetti Entrata della carta sovrapposta. Il recupero di un Elemento dagli scarti usa il timing A gia indicato nel workbook, una azione separata, senza riportare ZIN nel Limbo. I movimenti diretti del tavolo manuale non attivano questo automatismo. Catalogo, zoom e carte al tavolo condividono la condizione confermata; la riga workbook storica resta intatta. Incrementate le versioni di regole e catalogo.
+
+Ricostruito prima delle modifiche il record online `84efa798-d33e-4715-b8ed-605367dfff68`: tutte le transizioni coincidono con lo stato finale salvato. Al passo 101 Bot A pesca normalmente e si offre a Chat Karma contro SIBILLA; al passo 102 Chat conferma. La normale pescata non viene annullata: Karma impedisce il cambio della carta offerto da SIBILLA e blocca SIBILLA fino a fine turno. Ora la cronologia della pescata normale precede la reazione; offerta, domanda privata e risultato nominano Demone/proprietario e chiariscono che la carta pescata resta valida.
+
+Riparati accenti, apostrofi e simboli UTF-8 interpretati come Windows-1252 nei due moduli del motore, oltre ai punti interrogativi gia presenti al posto di lettere/apostrofi in alcuni messaggi. Aggiunta regressione sulla codifica dei moduli distribuiti. Il record originale e i testi delle fonti storiche non sono riscritti.
+
+Verifiche eseguite: build con typecheck superata; suite completa Node 315/315; dopo le ultime rifiniture dei testi, ripetizione mirata di motore, Magie, presentazione carte e codifica 86/86. Browser 4/4: catalogo e zoom di ZIN, accesso alla modalita senza Manufatti, partita autore con due browser e catalogo Tributi. Dieci simulazioni a tre Magisti con seed iniziale 42: 267 turni, 2.200 comandi, 135 sfide, zero errori e zero scelte pendenti problematiche; nove vittorie a cinque Gemme e una sessione arrestata al limite tecnico di 1.000 comandi. Replay della prima simulazione verificato: 166 comandi, 331 eventi e 16 sfide identici, stesso stato finale e vincitore. Resta l'avviso Vite sul bundle oltre 500 kB. Correzioni locali, nessun nuovo commit o deploy Render eseguito in questo intervento; nessuna dichiarazione di alpha completa.
+
 ## Pubblicazione della copia locale — 2 dicembre 2026
 
 Preparazione del rilascio su `main` delle modifiche già presenti in `demo_due`: tavolo e mano aggiornati, presentazione delle mosse e delle sfide, nomi e strategia dei bot, una copia per identità nei mazzi pubblici e reazioni facoltative da 30 secondi. Inclusi i nuovi moduli CSS/TypeScript, la documentazione e le regressioni utilizzate dalla versione locale.

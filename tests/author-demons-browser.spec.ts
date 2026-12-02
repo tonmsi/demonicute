@@ -22,6 +22,14 @@ test('Catalogo autore: 60 Demoni aggiornati, costi compatti, simboli e immagini 
   await expect(cards).toHaveCount(1);
   await expect(cards.locator('.demon-effect-symbol')).toContainText('A');
   await expect(cards.locator('.demon-effect')).not.toContainText('____');
+  await query.fill('Zin');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.locator('.demon-effect-symbol')).toContainText('A');
+  await expect(cards.locator('.demon-effect')).toContainText('Se viene coperto da un altro Demone, ZIN torna nel Limbo.');
+  await expect(cards.locator('.demon-effect')).not.toContainText('INVECE DI IMPILARLA');
+  await cards.getByRole('button', { name: 'Ingrandisci ZIN' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Se viene coperto da un altro Demone, ZIN torna nel Limbo.');
+  await page.keyboard.press('Escape');
   await query.fill('Pazuzu');
   await expect(cards).toHaveCount(1);
   await expect(cards.locator('.demon-effect-symbol')).toContainText('E');

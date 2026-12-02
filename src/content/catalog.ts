@@ -6,8 +6,8 @@ import { AUTHOR_MANUAL_CARD_DEFINITIONS } from './author-manual.js';
 import { ALE_BETA_CARD_DEFINITIONS } from './ale-beta.js';
 
 /** Author playtest is public; legacy fixtures remain only for automated regression tests. */
-export const CATALOG_VERSION = 'author-tributes-ale-beta-2026-11-29-v14';
-export const RULES_VERSION = 'addendum-1-ale-beta-confirmations-16';
+export const CATALOG_VERSION = 'author-tributes-ale-beta-2026-12-02-v15';
+export const RULES_VERSION = 'addendum-1-ale-beta-confirmations-17';
 export const PUBLIC_DEMON_COPIES = 1;
 export const PRESET = Object.freeze({
   id: 'technical-fixtures',

@@ -137,12 +137,23 @@ test('Karma istantaneo can prevent a triggered P effect', () => {
   const sibilla = state.invocations.splice(demonIndex, 1)[0];
   state.players[0].piles[0].push(sibilla);
   take(state, 'bob', 'author-magic-karma');
+  const handBefore = state.players[0].hand.length;
+  const eventsBefore = state.events.length;
   state = act(state, 'alice', { type: 'draw' });
+  assert.equal(state.players[0].hand.length, handBefore + 1);
+  assert.deepEqual(state.events.slice(eventsBefore).map(event => event.type), ['draw', 'magicReactionPrompt']);
+  assert.match(state.events.at(-1)!.text, /SIBILLA di Alice/);
+  assert.match(state.events.at(-1)!.text, /La pescata normale resta valida/);
+  assert.match(getView(state, 'bob').pendingEffect!.prompt ?? '', /cambio della carta appena pescata/);
   assert.equal(state.pendingEffect?.kind, 'magic-karma-offer');
   state = act(state, 'bob', { type: 'resolveOptionalEffect', accept: true });
   assert.equal(state.players[0].piles[0][0].blocked, true);
   assert.equal(state.pendingEffect, null);
   assert.equal(state.players[0].effectUses.sibillaChangedTurn, null);
+  assert.equal(state.players[0].hand.length, handBefore + 1);
+  assert.match(state.events.at(-1)!.text, /Bob usa Karma istantaneo/);
+  assert.match(state.events.at(-1)!.text, /SIBILLA di Alice/);
+  assert.match(state.events.at(-1)!.text, /La pescata normale resta valida/);
 });
 
 test('Karma istantaneo prevents an E effect while the summon and Limbo refill still complete', () => {
